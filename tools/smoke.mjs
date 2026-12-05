@@ -189,15 +189,22 @@ let browser;
 try {
     await waitForServer(URL_BASE);
     browser = await launch();
-    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    // Live runs block the service worker: requests it makes are invisible to page.on('response').
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, ...(LIVE ? { serviceWorkers: 'block' } : {}) });
     page = await context.newPage();
 
     let current = 'boot';
     page.on('pageerror', e => observed.push({ step: current, kind: 'pageerror', text: normalise(e.message) }));
     page.on('console', m => {
-        if (m.type() === 'error') observed.push({ step: current, kind: 'console', text: normalise(m.text()) });
+        // Live runs also say which frame logged it (embedded players log their own errors).
+        if (m.type() === 'error') observed.push({ step: current, kind: 'console', text: normalise(m.text())
+            + (LIVE && m.location()?.url ? ` [at ${m.location().url}]` : '') });
     });
     page.on('dialog', d => d.dismiss().catch(() => {}));
+    // Live runs: name the URL of every failed response (console errors don't).
+    if (LIVE) page.on('response', r => {
+        if (r.status() >= 400) observed.push({ step: current, kind: 'http', text: `${r.status()} ${r.url()}` });
+    });
     // Deterministic runs: seeded Math.random (mulberry32) and a fake clock (see header).
     await context.addInitScript(() => {
         let a = 0x1768;
@@ -274,7 +281,7 @@ const now = [...new Set(observed.map(sig))].sort();
 
 if (exitCode === 0 && LIVE) {
     const fatal = observed.filter(o => o.kind === 'pageerror' || o.kind === 'smoke');
-    const consoleErrors = [...new Set(observed.filter(o => o.kind === 'console').map(sig))];
+    const consoleErrors = [...new Set(observed.filter(o => o.kind === 'console' || o.kind === 'http').map(sig))];
     console.log(`smoke --live: ${STEPS.length} steps, ${fatal.length} failures, ${consoleErrors.length} distinct console errors`);
     for (const s of consoleErrors) console.log(`  console: ${s}`);
     for (const o of fatal) console.log(`  FAIL: ${sig(o)}`);

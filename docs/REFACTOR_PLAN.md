@@ -455,19 +455,28 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 | 3.2 ∥ | `api/nexus.js`: URL, enabled flag, live-status fetch, event key. Polling and applying status to the screens are UI → phase 4 (home/schedule); `saveNexusEventKeyOverride` is a form handler → bracket. | done |
 | 3.3 ∥ | `api/relay.js` (18 declarations). `sendAgentCommand` re-renders the tracks tab → stays for 4.1. | done |
 
-### Phase 4 — Features (one branch each; ∥ where sections don't overlap)
+### Phase 4 — Features (done on one branch, one commit per group)
+
+The screens turned out to be one strongly connected component: nine packages calling
+each other in cycles (only the watch list was a leaf). So the package-by-package rule
+"never import from main.js" was relaxed *during* the phase: a moved module could import
+what it still needed from main.js (a circular import — safe because function
+declarations are hoisted and moved modules only define things at load), and main.js
+exported those names through one bridge line that `tools/decls.mjs move` maintained and
+re-wired as names moved on. At the end no module imports main.js and the bridge is gone.
+
 | # | Package | Status |
 |---|---|---|
-| 4.1 ∥ | `features/rtrack/` gallery-review + relay-control + tracks-tab | todo |
-| 4.2 ∥ | `features/rtrack/` tracks-data, offline-routes, field-render, fullscreen, watch, inspector | todo |
-| 4.3 | `features/rtrack/route-metrics.js` + `team-detail/routes.js` (after 2.4, 4.2) | todo |
-| 4.4 ∥ | `features/picks/` picklist + draft | todo |
-| 4.5 ∥ | `features/watchlist/` | todo |
-| 4.6 | `features/team-detail/` (rest) | todo |
-| 4.7 ∥ | `features/schedule/` | todo |
-| 4.8 ∥ | `features/home/` | todo |
-| 4.9 ∥ | `features/scouting/` | todo |
-| 4.10 ∥ | `features/event/`, `features/tools/` | todo |
+| 4.1–4.3 | `features/rtrack/`: gallery-review, relay-control, tracks-tab, tracks-data, offline-routes, field-render, inspector, fullscreen, watch, route-metrics | done (`94fc659`) |
+| 4.9 | `features/scouting/`: notes, fusion, adjustments, archive, curation, data-tab, sync | done (`5a13f37`) |
+| 4.6 | `features/team-detail/`: index, overview, matches, scouting, pit, tba, epa, routes | done (`a413eec`) |
+| 4.7 | `features/schedule/`: schedule, bracket, match-prep, match-detail, video, nexus-live (+ `check1768QueueNotifications` → core/notify) | done (`fc27988`) |
+| 4.8, 4.10a | `features/home/` (banner, team-finder, dashboard), `features/event/` (selector, sync, local-epa, clear) | done (`8fb6cbe`) |
+| 4.4, 4.5, 4.10b | `features/picks/`, `features/watchlist/`, `features/tools/`, and `features/shell.js` (switchView, setUIMode, toggleQuipsEnabled — the router calls every screen, so it sits in the feature layer, not core) | done (`abd4017`) |
+
+Result: main.js 15,153 → 494 lines, all startup code (imports, load-time listeners,
+`bootApp`). Caught on the way: two moved modules were imported by nothing, so their
+`window.*` handlers never registered — `tests/module-graph.test.js` now guards that.
 
 ### Phase 5 — Boot
 | # | Package | Status |
