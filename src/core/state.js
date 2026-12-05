@@ -51,4 +51,8 @@ export const state = {
 
     // route tracks manifest (rtrack/tracks-data, scouting sync, adjustments)
     _tracksManifest: null,
+
+    // navigation (nav, match detail, team detail tabs)
+    _activeMatchKey: null,
+    lastDetailTab: 'overview',
 };

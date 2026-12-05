@@ -14,6 +14,13 @@
 //       It does NOT add the imports <to> itself needs -- run `npm run lint` and add
 //       what no-undef reports. It never edits anything except <from> and <to>.
 //
+//   node tools/decls.mjs deps <file> [<name> ...]
+//       For each named top-level declaration (default: all), the top-level names of
+//       <file> it uses (`needs`) and the declarations that use it (`used by`). Names
+//       that <file> imports are not listed: they already live in a module. A group
+//       can move out only if everything it `needs` moves with it or is already in a
+//       module -- never import from main.js.
+//
 // Declarations come from a real parse (espree, the parser ESLint uses), so ranges are
 // exact whatever the formatting, regex literals or template strings. Recognised
 // top-level shapes (optionally `export`ed): function / async function / class /
@@ -24,6 +31,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 import * as espree from 'espree';
+import { analyze } from 'eslint-scope';
 
 const BANNER = /^\/\/ (\d+\. |─{2,}|═)/;
 
@@ -90,6 +98,55 @@ function list(file) {
             const d = decls[di++];
             console.log(`${String(d.line + 1).padStart(6)}-${String(d.end + 1).padEnd(6)} ${d.kind.padEnd(8)} ${d.name}`);
         }
+    }
+}
+
+// Dependency graph between the top-level declarations of one file.
+// Returns Map(name -> { needs: Set, usedBy: Set }), keyed by declared name.
+function graph(lines) {
+    const ast = espree.parse(lines.join('\n'), { ecmaVersion: 'latest', sourceType: 'module', range: true, loc: true });
+    const mod = analyze(ast, { ecmaVersion: 2022, sourceType: 'module' }).globalScope.childScopes.find(s => s.type === 'module');
+    // top-level statements and the names they declare, ordered by position
+    const owners = ast.body.map(n => ({ range: n.range, names: declared(n).map(d => d.name) })).filter(o => o.names.length);
+    const ownerAt = pos => owners.find(o => o.range[0] <= pos && pos < o.range[1]);
+    // window.* handlers are globals, not module variables: map their name to the owner
+    const windowOwner = new Map();
+    for (const o of owners) for (const n of o.names) windowOwner.set(n, o);
+    const g = new Map();
+    for (const o of owners) for (const n of o.names) g.set(n, { needs: new Set(), usedBy: new Set() });
+    const link = (from, to) => {
+        for (const a of from.names) for (const b of to.names) {
+            if (a === b) continue;
+            g.get(a).needs.add(b);
+            g.get(b).usedBy.add(a);
+        }
+    };
+    const scopes = [];
+    (function collect(s) { scopes.push(s); s.childScopes.forEach(collect); })(mod);
+    for (const s of scopes) {
+        for (const ref of s.references) {
+            const from = ownerAt(ref.identifier.range[0]);
+            if (!from) continue;
+            const v = ref.resolved;
+            if (v && v.scope === mod) {
+                if (v.defs.some(d => d.type === 'ImportBinding')) continue;   // already in a module
+                const to = ownerAt(v.defs[0].name.range[0]);
+                if (to && to !== from) link(from, to);
+            } else if (!v && windowOwner.has(ref.identifier.name)) {
+                const to = windowOwner.get(ref.identifier.name);
+                if (to !== from) link(from, to);   // bare call to a window.* handler
+            }
+        }
+    }
+    return g;
+}
+
+function deps(file, names) {
+    const g = graph(read(file).lines);
+    for (const name of names.length ? names : [...g.keys()]) {
+        const e = g.get(name);
+        if (!e) { console.log(`${name}: not a top-level declaration in ${file}`); continue; }
+        console.log(`${name}\n    needs:   ${[...e.needs].sort().join(' ') || '-'}\n    used by: ${[...e.usedBy].sort().join(' ') || '-'}`);
     }
 }
 
@@ -179,9 +236,11 @@ const pos = args.filter(a => a !== '--dry-run');
 try {
     if (cmd === 'list') list(pos[0] || 'main.js');
     else if (cmd === 'move' && pos.length >= 3) move(pos[0], pos[1], pos.slice(2), dry);
+    else if (cmd === 'deps' && pos.length >= 1) deps(pos[0], pos.slice(1));
     else {
         console.error('usage: node tools/decls.mjs list [file]\n'
-            + '       node tools/decls.mjs move <from> <to> <name>... [--dry-run]');
+            + '       node tools/decls.mjs move <from> <to> <name>... [--dry-run]\n'
+            + '       node tools/decls.mjs deps <file> [<name>...]');
         process.exit(2);
     }
 } catch (e) {

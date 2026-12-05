@@ -7,6 +7,10 @@ import { db } from './src/core/db.js';
 import { TBA_BASE, TBA_KEY, NEXUS_KEY, YT_KEY } from './src/core/env.js';
 import { parseCSV, escapeMobileText, _fmtAgo, galleryEsc, _dfPct } from './src/core/format.js';
 import { state } from './src/core/state.js';
+import { pushCurrentRightPanel, popRightPanel, pushNavState, cmpMatch, shortKey, setStepNav, attachStepSwipe, stepTo, setTeamNav, setMatchNav, navLayerOpen, navLayerClosed, navLayerBack } from './src/core/nav.js';
+import { _firedNotifIds, fireNotif, initNotifications } from './src/core/notify.js';
+import { initUIMode, getQuipUserSeed, initColorMode, positionMobileTabBars, positionMobileSubTabs } from './src/core/ui-prefs.js';
+import { TIER_STYLE, tierBadge, OWN_TEAM, ownStar, epaRankTier, mobileTeamChip, initTeamChips } from './src/ui/team-chips.js';
 
 // 1. DATABASE SETUP -> src/core/db.js
 
@@ -17,62 +21,7 @@ const _tbaCache = new Map(); // endpoint → { etag, data }
 // To add events, edit the eventSources field in the appropriate games/ config file.
 
 // ── NOTIFICATIONS ─────────────────────────────────────────────────────────────
-const _firedNotifIds = new Set(); // prevents re-firing within a session
 
-function fireNotif(title, body, tag, vibrate = false) {
-    if (localStorage.getItem('notifEnabled') !== 'true') return;
-    if (Notification.permission === 'granted') {
-        new Notification(title, { body, tag, icon: '/favicon.ico' });
-    }
-    if (document.visibilityState !== 'visible') {
-        document.title = `🔔 ${title}`;
-    }
-    if (vibrate && navigator.vibrate) {
-        navigator.vibrate([300, 150, 300, 150, 300]);
-    }
-}
-
-function updateNotifBtn() {
-    const btn   = document.getElementById('notifBtn');
-    const label = document.getElementById('notifBtnLabel');
-    if (!btn) return;
-    const enabled = localStorage.getItem('notifEnabled') === 'true';
-    const blocked = Notification.permission === 'denied';
-    btn.style.opacity = enabled ? '1' : '0.35';
-    btn.title = blocked
-        ? 'Notifications blocked — allow in browser settings'
-        : enabled ? 'Notifications on (click to disable)' : 'Notifications off (click to enable)';
-    if (label) label.textContent = blocked ? 'Blocked' : enabled ? 'On' : 'Off';
-}
-
-function initNotifications() {
-    updateNotifBtn();
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') document.title = '1768 Scouting';
-    });
-}
-
-window.toggleNotifications = async function () {
-    if (!('Notification' in window)) { alert('Your browser does not support notifications.'); return; }
-    const enabled = localStorage.getItem('notifEnabled') === 'true';
-    if (!enabled) {
-        if (Notification.permission === 'denied') {
-            alert('Notifications are blocked. Allow them in your browser settings, then try again.');
-            return;
-        }
-        if (Notification.permission !== 'granted') {
-            const perm = await Notification.requestPermission();
-            if (perm !== 'granted') return;
-        }
-        localStorage.setItem('notifEnabled', 'true');
-    } else {
-        localStorage.setItem('notifEnabled', 'false');
-    }
-    updateNotifBtn();
-};
-
-
-window.currentFocusedTeam = null;
 
 // ── NEXUS INTEGRATION ─────────────────────────────────────────────────────────
 // Polls a Cloudflare Worker relay (nexus-relay/worker.js) that receives
@@ -689,32 +638,6 @@ function getScoutingComments(teamNumber, eventKey) {
         .sort((a, b) => a.matchNumber - b.matchNumber);
 }
 
-const TIER_BG  = { S: '#f59e0b', A: '#4ade80', B: '#a855f7', C: '#64748b' };
-const TIER_STYLE = {
-    S: { color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
-    A: { color: '#4ade80', bg: 'rgba(74,222,128,0.07)' },
-    B: { color: '#a855f7', bg: 'rgba(168,85,247,0.06)' },
-    C: { color: '#64748b', bg: 'rgba(100,116,139,0.03)' },
-};
-function tierBadge(tier, extraClass = '', label = '') {
-    const bg = TIER_BG[tier] || TIER_BG.C;
-    const fg = tier === 'C' ? '#f8fafc' : '#0f172a';
-    const text = label ? `${tier} ${label}` : tier;
-    return `<span class="${extraClass}" style="display:inline-block;padding:1px 7px;border-radius:4px;font-size:0.72em;font-weight:800;background:${bg};color:${fg};letter-spacing:0.06em;vertical-align:middle;">${text}</span>`;
-}
-const OWN_TEAM = '1768';
-function ownStar(tn) {
-    return String(tn) === OWN_TEAM
-        ? `<span style="color:#fbbf24;font-size:0.65em;vertical-align:middle;margin-left:3px;line-height:1;">★</span>`
-        : '';
-}
-
-function epaRankTier(allTeams, myVal, fieldFn) {
-    const vals = allTeams.map(fieldFn).filter(v => v != null && !isNaN(v)).sort((a, b) => b - a);
-    const rank = vals.findIndex(v => v <= myVal + 0.001);
-    const r = rank < 0 ? vals.length : rank;
-    return r < 8 ? 'S' : r < 20 ? 'A' : r < 32 ? 'B' : 'C';
-}
 
 
 async function fetchTBA(endpoint) {
@@ -735,60 +658,8 @@ async function fetchTBA(endpoint) {
     return data;
 }
 
-function mobileTeamChip(teamNumber, alliance) {
-    const team = String(teamNumber);
-    const own = team === OWN_TEAM ? ' is-own' : '';
-    return `<button class="mobile-team-chip ${alliance}${own}" data-team="${escapeMobileText(team)}"
-        aria-label="Open team ${escapeMobileText(team)} details"
-        onclick="openMobileTeamProfile('${encodeURIComponent(team)}')">${escapeMobileText(team)}${team === OWN_TEAM ? ' ★' : ''}</button>`;
-}
 
-// Long-press a mobile schedule chip to highlight the team (like the desktop table's
-// click); a plain tap keeps opening its profile via the chip's own onclick. Delegated
-// on document rather than wired per-chip, so it keeps working across every re-render
-// of the match cards without re-attaching anything.
-const CHIP_LONG_PRESS_MS = 500;
-const CHIP_MOVE_CANCEL_PX = 10;
-let _chipPressTimer = null, _chipPressXY = null, _chipSuppressClick = false;
-
-function _chipPressStart(e) {
-    const chip = e.target.closest('.mobile-team-chip');
-    if (!chip || !e.isPrimary) return;
-    _chipPressXY = { x: e.clientX, y: e.clientY };
-    clearTimeout(_chipPressTimer);
-    _chipPressTimer = setTimeout(() => {
-        _chipPressTimer = null;
-        _chipSuppressClick = true;          // eat the click the browser fires after pointerup
-        if (navigator.vibrate) navigator.vibrate(12);
-        window.highlightTeam(chip.dataset.team);
-    }, CHIP_LONG_PRESS_MS);
-}
-function _chipPressMove(e) {
-    if (!_chipPressTimer || !_chipPressXY) return;
-    // A finger sliding off the chip is a scroll, not a hold -- don't hijack it.
-    if (Math.hypot(e.clientX - _chipPressXY.x, e.clientY - _chipPressXY.y) > CHIP_MOVE_CANCEL_PX) {
-        clearTimeout(_chipPressTimer);
-        _chipPressTimer = null;
-    }
-}
-function _chipPressEnd() {
-    clearTimeout(_chipPressTimer);
-    _chipPressTimer = null;
-}
-document.addEventListener('pointerdown', _chipPressStart);
-document.addEventListener('pointermove', _chipPressMove);
-document.addEventListener('pointerup', _chipPressEnd);
-document.addEventListener('pointercancel', _chipPressEnd);
-// Capture phase, ahead of the chip's own onclick attribute, so a long-press's resulting
-// click never reaches openMobileTeamProfile.
-document.addEventListener('click', e => {
-    if (!_chipSuppressClick) return;
-    _chipSuppressClick = false;
-    if (e.target.closest('.mobile-team-chip')) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-    }
-}, true);
+initTeamChips();   // long-press listeners (src/ui/team-chips.js)
 
 function renderMobileScheduleCards(matches) {
     const host = document.getElementById('mobileScheduleCards');
@@ -967,8 +838,6 @@ window.displaySchedule = async function () {
     if (document.getElementById('home-tab-live')?.style.display !== 'none') renderLiveEventHome();
 };
 
-
-const rightPanelHistory = [];
 
 let _scheduleCountdownInterval = null;
 
@@ -1648,7 +1517,7 @@ window.viewMatchDetail = async function (matchKey) {
     const blueWon = match.blueScore > match.redScore;
 
     document.getElementById('matchDetailLabel').innerText = `Match Details: Qual ${match.matchNumber}`;
-    _activeMatchKey = matchKey;
+    state._activeMatchKey = matchKey;
 
     const redScoreEl = document.getElementById('redTotalScore');
     const blueScoreEl = document.getElementById('blueTotalScore');
@@ -5575,7 +5444,7 @@ window.setGloballyIgnored = async function (matchKey, ignored) {
         if (state.activeTeamData) await renderOverview(state.activeTeamData, state.activeTBAData);
     }
     // Refresh the performance chart if the matches tab is open
-    if (lastDetailTab === 'matches' && state.activeTeamData) {
+    if (state.lastDetailTab === 'matches' && state.activeTeamData) {
         await renderMatchesTab(state.activeTeamData.teamNumber, 'matches-tab-perf-chart');
     }
 };
@@ -7475,94 +7344,8 @@ window.toggleWLSection = function (section) {
     }
 };
 
-function pushCurrentRightPanel() {
-    if (!document.body.classList.contains('split-ui')) return;
-    for (const id of ['teamDetailView', 'matchDetailView', 'matchPrepView']) {
-        const el = document.getElementById(id);
-        const d = el?.style.display;
-        if (d && d !== 'none') {
-            rightPanelHistory.push({ id, display: d });
-            el.style.display = 'none';
-            return;
-        }
-    }
-}
-
-function popRightPanel() {
-    if (rightPanelHistory.length === 0) return false;
-    const { id, display } = rightPanelHistory.pop();
-    document.getElementById(id).style.display = display;
-    return true;
-}
-
-// Push a history entry so the native back gesture can dismiss overlays
-function pushNavState(overlay) {
-    // One entry per OVERLAY, not per item: stepping to the next team or match re-opens the
-    // same overlay, and an entry for each would make Back walk back through every one.
-    if (history.state?.overlay === overlay) return;
-    history.pushState({ overlay }, '');
-}
-
 // ── PREVIOUS / NEXT in the team, match and route headers ─────────────────────
-// Arrow buttons in each header, and a horizontal swipe on the header itself. Swipes are
-// kept to the header on purpose: the pages below scroll sideways (tables, charts) and the
-// route inspector pans its plots, so a swipe there already means something.
-const _matchOrderRe = /_(qm|ef|qf|sf|f)(\d+)(?:m(\d+))?$/;
-function matchOrder(key) {
-    const m = _matchOrderRe.exec(String(key));
-    if (!m) return [9, 0, 0];
-    return [{ qm: 0, ef: 1, qf: 2, sf: 3, f: 4 }[m[1]], Number(m[2]), Number(m[3] || 0)];
-}
-const cmpMatch = (a, b) => {
-    const x = matchOrder(a), y = matchOrder(b);
-    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || String(a).localeCompare(String(b));
-};
-const shortKey = (k) => String(k).replace(/^[^_]+_/, '');
 
-// prev / next: { label, title, go } or null (disabled)
-function setStepNav(host, prev, next) {
-    if (!host) return;
-    host.textContent = '';
-    for (const [dir, it] of [['prev', prev], ['next', next]]) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'step-btn'; b.dataset.dir = dir; b.disabled = !it;
-        const lbl = document.createElement('span');
-        lbl.className = 'lbl'; lbl.textContent = it ? it.label : '';
-        if (dir === 'prev') { b.append('\u2039', lbl); lbl.textContent = it ? ' ' + it.label : ''; }
-        else { lbl.textContent = it ? it.label + ' ' : ''; b.append(lbl, '\u203a'); }
-        b.title = it ? (dir === 'prev' ? 'Previous: ' : 'Next: ') + it.title : (dir === 'prev' ? 'No previous' : 'No next');
-        if (it) b.onclick = (e) => { e.stopPropagation(); it.go(); };
-        host.appendChild(b);
-    }
-}
-
-function attachStepSwipe(el, getNav) {
-    if (!el || el._stepSwipe) return;
-    el._stepSwipe = true;
-    el.style.touchAction = 'pan-y';
-    let x0 = null, y0 = 0, t0 = 0;
-    el.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button, a, input, select, textarea')) { x0 = null; return; }
-        x0 = e.clientX; y0 = e.clientY; t0 = performance.now();
-    });
-    el.addEventListener('pointerup', (e) => {
-        if (x0 === null) return;
-        const dx = e.clientX - x0, dy = e.clientY - y0, dt = performance.now() - t0;
-        x0 = null;
-        if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || dt > 700) return;
-        const nav = getNav();
-        (dx < 0 ? nav?.next : nav?.prev)?.go();      // swipe left = next, right = previous
-    });
-    el.addEventListener('pointercancel', () => { x0 = null; });
-}
-
-// A second tap while one step is still loading is ignored, not queued.
-let _stepBusy = false;
-async function stepTo(fn) {
-    if (_stepBusy) return;
-    _stepBusy = true;
-    try { await fn(); } finally { _stepBusy = false; }
-}
 
 // Tracked matches (manifest + relay) for an event, in match order.
 async function routeMatchKeys(eventKey) {
@@ -7579,89 +7362,7 @@ async function routeNeighbors(key, navKeys = null) {
     return { prev: i > 0 ? keys[i - 1] : null, next: (i >= 0 && i < keys.length - 1) ? keys[i + 1] : null };
 }
 
-let _teamNav = null, _matchNav = null, _activeMatchKey = null;
-async function setTeamNav(team) {
-    const host = document.getElementById('detailNav');
-    if (!host) return;
-    setStepNav(host, null, null);
-    let nums = [];
-    try { nums = (await db.teams.where('eventKey').equals(team.eventKey).toArray()).map(t => Number(t.teamNumber)).sort((a, b) => a - b); } catch { /* no event */ }
-    if (Number(state.activeTeamNumber) !== Number(team.teamNumber)) return;      // a newer team took over
-    const i = nums.indexOf(Number(team.teamNumber));
-    const mk = (n) => n == null ? null : { label: String(n), title: `Team ${n}`, go: () => stepTo(async () => {
-        await window.viewTeamDetail(n, lastDetailTab);        // stay on the same tab: compare team to team
-        document.querySelectorAll('#teamDetailView .detail-tab-content').forEach(c => { c.scrollTop = 0; });
-    }) };
-    _teamNav = { prev: i > 0 ? mk(nums[i - 1]) : null, next: (i >= 0 && i < nums.length - 1) ? mk(nums[i + 1]) : null };
-    setStepNav(host, _teamNav.prev, _teamNav.next);
-    attachStepSwipe(host.parentElement, () => _teamNav);
-}
-async function setMatchNav(match) {
-    const host = document.getElementById('matchNav');
-    if (!host) return;
-    setStepNav(host, null, null);
-    let list = [];
-    try {
-        list = (await db.matches.where('eventKey').equals(match.eventKey).toArray())
-            .filter(m => m.key === match.key || (Number(m.redScore) >= 0 && Number(m.blueScore) >= 0))   // played ones, like the schedule
-            .sort((a, b) => cmpMatch(a.key, b.key));
-    } catch { /* no event */ }
-    if (_activeMatchKey !== match.key) return;
-    const i = list.findIndex(m => m.key === match.key);
-    const mk = (m) => m && { label: 'Q' + m.matchNumber, title: `Qual ${m.matchNumber}`, go: () => stepTo(async () => {
-        await window.viewMatchDetail(m.key);
-        const v = document.getElementById('matchDetailView');
-        if (v) { v.scrollTop = 0; v.querySelector('.modal-content')?.scrollTo?.(0, 0); }
-    }) };
-    _matchNav = { prev: i > 0 ? mk(list[i - 1]) : null, next: (i >= 0 && i < list.length - 1) ? mk(list[i + 1]) : null };
-    setStepNav(host, _matchNav.prev, _matchNav.next);
-    attachStepSwipe(host.parentElement, () => _matchNav);
-}
 
-// LAYERED OVERLAYS (the route inspector, full-screen routes, the gallery review panel):
-// the phone's Back must do what the on-screen Close does, and Close must not leave a dead
-// Back press behind. pushNavState above leaves its history entry in place when an overlay
-// is closed by its own button, so the next Back appears to do nothing; layers keep their
-// entry honest instead --
-//   open   push one entry (once per layer; replacing an open layer reuses it)
-//   Back   the popstate handler closes the topmost layer, which is already one step back
-//   Close  the layer's own close calls navLayerClosed, which steps history back over its
-//          entry so Back is not wasted
-const _navLayers = [];       // [{ id, close, isOpen, viaBack }], oldest first
-let _navExpectPop = false;   // the next popstate is OUR history.back(), not the user's
-
-function navLayerOpen(id, close, isOpen = () => true) {
-    const have = _navLayers.find(l => l.id === id);
-    if (have) { have.close = close; have.isOpen = isOpen; return; }
-    history.pushState({ overlay: id }, '');
-    _navLayers.push({ id, close, isOpen, viaBack: false });
-}
-
-function navLayerClosed(id) {
-    const i = _navLayers.findIndex(l => l.id === id);
-    if (i < 0) return;
-    const [layer] = _navLayers.splice(i, 1);
-    if (layer.viaBack || history.state?.overlay !== id) return;   // Back already consumed it
-    _navExpectPop = true;
-    history.back();
-    // if the browser never reports the pop, do not swallow the user's next Back
-    setTimeout(() => { _navExpectPop = false; }, 800);
-}
-
-// Returns true when a layer took the Back press.
-function navLayerBack() {
-    if (_navExpectPop) { _navExpectPop = false; return true; }
-    while (_navLayers.length) {
-        const layer = _navLayers[_navLayers.length - 1];
-        if (!layer.isOpen()) { _navLayers.pop(); continue; }   // closed some other way
-        layer.viaBack = true;
-        layer.close();
-        const k = _navLayers.indexOf(layer);
-        if (k >= 0) _navLayers.splice(k, 1);
-        return true;
-    }
-    return false;
-}
 
 // Native back gesture/button: close the topmost visible overlay
 window.addEventListener('popstate', () => {
@@ -7692,35 +7393,6 @@ window.setUIMode = function (mode, persist = true) {
     displaySchedule();
 };
 
-function initUIMode() {
-    const saved = localStorage.getItem('uiMode');
-    const hasManualPreference = localStorage.getItem('uiModeManual') === 'true' || saved === 'mobile' || saved === 'split';
-    const mobileWidth = window.matchMedia('(max-width: 768px)');
-    const autoMode = () => (mobileWidth.matches || /Mobi|Android|iPhone/i.test(navigator.userAgent)) ? 'mobile' : 'desktop';
-    const apply = (mode, persist = false) => {
-        window.setUIMode(mode, persist);
-        window.switchHomeTab(mode === 'mobile' ? 'live' : 'setup');
-    };
-    if (saved && hasManualPreference) apply(saved, true);
-    else {
-        apply(autoMode());
-        mobileWidth.addEventListener('change', event => {
-            if (localStorage.getItem('uiModeManual') !== 'true') apply(event.matches ? 'mobile' : 'desktop');
-        });
-    }
-}
-
-window.setColorMode = function (mode) {
-    localStorage.setItem('colorMode', mode);
-    document.body.classList.toggle('light-mode', mode === 'light');
-    document.getElementById('darkModeBtn')?.classList.toggle('active', mode === 'dark');
-    document.getElementById('lightModeBtn')?.classList.toggle('active', mode === 'light');
-};
-
-window.toggleConfigPanel = function () {
-    document.getElementById('config-panel')?.classList.toggle('open');
-};
-
 document.addEventListener('click', e => {
     const panel = document.getElementById('config-panel');
     const btn   = document.getElementById('configBtn');
@@ -7729,15 +7401,6 @@ document.addEventListener('click', e => {
     }
 });
 
-window.rerollQuip = function () {
-    const container = document.getElementById('detailTeamQuip');
-    const textEl = document.getElementById('detailTeamQuipText');
-    if (!container || !container.dataset.tier || !textEl) return;
-    // Re-roll always uses random tier-based quip, bypassing any event-specific quip
-    textEl.textContent = getTeamQuip(Number(container.dataset.team), container.dataset.tier, true);
-    container.dataset.hasEventQuip = 'false';
-};
-
 window.toggleQuipsEnabled = function () {
     const nowEnabled = !(localStorage.getItem('quipsEnabled') === 'true');
     localStorage.setItem('quipsEnabled', String(nowEnabled));
@@ -7745,20 +7408,6 @@ window.toggleQuipsEnabled = function () {
     if (el) el.style.display = nowEnabled ? '' : 'none';
     renderDevTab();
 };
-
-function getQuipUserSeed() {
-    let seed = parseInt(localStorage.getItem('quipUserSeed'), 10);
-    if (!seed || isNaN(seed)) {
-        seed = Math.floor(Math.random() * 0xffffffff);
-        localStorage.setItem('quipUserSeed', String(seed));
-    }
-    return seed;
-}
-
-function initColorMode() {
-    const saved = localStorage.getItem('colorMode') || 'dark';
-    window.setColorMode(saved);
-}
 
 window.switchView = function (viewId, btn) {
     // In split mode, showing the team detail uses pushCurrentRightPanel to save
@@ -7833,31 +7482,6 @@ window.toggleDataChart = function () {
         .forEach(id => { const el = document.getElementById(id); if (el) el.textContent = label; });
 };
 
-function positionMobileTabBars() {
-    if (!document.body.classList.contains('mobile-ui')) return;
-    const nav = document.querySelector('.mobile-bottom-nav');
-    if (!nav) return;
-    requestAnimationFrame(() => {
-        const navTop = nav.getBoundingClientRect().top;
-        const primaryBottom = window.innerHeight - navTop;
-        // Position every visible primary tab bar flush against the nav bar
-        document.querySelectorAll('.app-view > .detail-tabs').forEach(el => {
-            el.style.bottom = primaryBottom + 'px';
-        });
-        // Force reflow, then position sub-tabs flush against dataTabs specifically
-        const dataTabs = document.getElementById('dataTabs');
-        if (dataTabs) {
-            const tabTop = dataTabs.getBoundingClientRect().top;
-            const subBottom = window.innerHeight - tabTop;
-            ['tbaTabs', 'scoutingSubTabs'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.style.bottom = subBottom + 'px';
-            });
-        }
-    });
-}
-// Keep old name as alias so existing call sites don't break
-const positionMobileSubTabs = positionMobileTabBars;
 
 window.switchDataTab = function (tab) {
     currentDataTab = tab;
@@ -14212,40 +13836,10 @@ async function renderDraft() {
     }).join('') || '<p style="color:#64748b;font-size:0.9em;padding:12px;">All teams placed.</p>';
 }
 
-window.updateDetailBackButton = function () {
-    const btn = document.getElementById('detailBackBtn');
-    if (!btn) return;
-
-    // Change the label based on where the user was previously
-    if (window.previousView === 'matchPrepView') {
-        btn.innerText = '← Back';
-    } else if (window.previousView === 'teamView') {
-        btn.innerText = '← Back to Statbotics';
-    } else {
-        btn.innerText = '← Back';
-    }
-};
-
-window.goBack = function () {
-    if (document.body.classList.contains('split-ui')) {
-        document.getElementById('teamDetailView').style.display = 'none';
-        if (!popRightPanel()) {
-            document.getElementById('splitRightPanel').style.display = 'flex';
-        }
-        return;
-    }
-    // Always hide the overlay explicitly — it may have been opened in split mode
-    // before the user switched to desktop, leaving currentView pointing at the
-    // left-panel view instead of teamDetailView.
-    document.getElementById('teamDetailView').style.display = 'none';
-    window.switchView(window.previousView);
-};
 
 
 
 
-
-let lastDetailTab = 'overview';
 
 const PHOTO_STYLE = 'width:220px; min-width:220px; height:auto; max-height:320px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a; display:block;';
 
@@ -14524,12 +14118,12 @@ function renderPitTab(teamNumber) {
 
 window.switchDetailTab = async function (tab) {
     // Destroy charts when navigating away from Matches tab
-    if (lastDetailTab === 'matches' && tab !== 'matches') {
+    if (state.lastDetailTab === 'matches' && tab !== 'matches') {
         destroyChart('rpTimeline');
         destroyChart('teamMatches');
         state.wlMatchesRenderedFor = null;
     }
-    lastDetailTab = tab;
+    state.lastDetailTab = tab;
     const tabs = ['overview', 'matches', 'data', 'routes'];
     tabs.forEach(t => {
         const el = document.getElementById(`tab-${t}`);
@@ -17252,7 +16846,7 @@ window.setIgnoredMatch = async function (teamNumber, matchKey) {
         await refreshEPADisplays(teamNumber);
     }
     // Refresh the performance chart if the matches tab is currently open for this team
-    if (lastDetailTab === 'matches' && state.activeTeamData?.teamNumber === pk) {
+    if (state.lastDetailTab === 'matches' && state.activeTeamData?.teamNumber === pk) {
         await renderMatchesTab(pk, 'matches-tab-perf-chart');
     }
 };
