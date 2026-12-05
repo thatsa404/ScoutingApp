@@ -19,7 +19,10 @@
 //
 // It also fingerprints the page's visible text after every step, so a refactor that
 // silently changes a number fails too. To make that repeatable, Math.random is seeded
-// (the watch list is a Monte Carlo simulation) and the clock is frozen.
+// (the watch list is a Monte Carlo simulation) and the page runs on a fake clock that
+// the test advances by fixed amounts: timers and Chart.js animations still complete,
+// but the time the page sees is identical on every run. (A FROZEN clock would leave
+// every chart on its first animation frame.)
 // Screenshots and page text go to tools/.smoke/ (git-ignored).
 
 /* global document */ // used only inside page.evaluate() callbacks, which run in the browser
@@ -102,6 +105,15 @@ function normalise(text) {
         .slice(0, 300);
 }
 
+// Let real I/O (IndexedDB, fetches) finish, then advance the page's fake clock so its
+// timers and animations run -- by the same amount every time.
+let page;
+async function settle(realMs) {
+    await page.waitForTimeout(realMs);
+    await page.clock.runFor(3000);
+    await page.waitForTimeout(150);   // paint
+}
+
 async function waitForServer(url, ms = 20000) {
     const until = Date.now() + ms;
     while (Date.now() < until) {
@@ -137,7 +149,7 @@ try {
     await waitForServer(URL_BASE);
     browser = await launch();
     const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
-    const page = await context.newPage();
+    page = await context.newPage();
 
     let current = 'boot';
     page.on('pageerror', e => observed.push({ step: current, kind: 'pageerror', text: normalise(e.message) }));
@@ -145,7 +157,7 @@ try {
         if (m.type() === 'error') observed.push({ step: current, kind: 'console', text: normalise(m.text()) });
     });
     page.on('dialog', d => d.dismiss().catch(() => {}));
-    // Deterministic runs: seeded Math.random (mulberry32) and a frozen clock.
+    // Deterministic runs: seeded Math.random (mulberry32) and a fake clock (see header).
     await context.addInitScript(() => {
         let a = 0x1768;
         Math.random = () => {
@@ -155,14 +167,16 @@ try {
             return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
     });
-    await page.clock.setFixedTime(new Date('2026-12-05T12:00:00'));
+    await page.clock.install({ time: new Date('2026-12-05T12:00:00') });
+    // install() alone keeps ticking with real time; pause so time moves ONLY via settle().
+    await page.clock.pauseAt(new Date('2026-12-05T12:00:01'));
     await context.route('**/*', route => {
         const u = new URL(route.request().url());
         return u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? route.continue() : route.abort();
     });
 
     await page.goto(URL_BASE, { waitUntil: 'load' });
-    await page.waitForTimeout(1500);
+    await settle(1500);
 
     for (const step of STEPS) {
         current = step.name;
@@ -189,13 +203,18 @@ try {
                 observed.push({ step: current, kind: 'pageerror', text: normalise(e.message) });
             }
         }
-        await page.waitForTimeout(step.settle ?? 600);
+        await settle(step.settle ?? 600);
         const file = `${SHOTS}/${String(STEPS.indexOf(step)).padStart(2, '0')}-${step.name.replace(/[^\w]+/g, '_').slice(0, 50)}.png`;
         await page.screenshot({ path: file }).catch(() => {});
         const text = await page.evaluate(() => document.body.innerText).catch(() => '');
+        // Charts draw on <canvas>, which innerText can't see: fingerprint their pixels too.
+        const pixels = await page.evaluate(() => [...document.querySelectorAll('canvas')]
+            .filter(c => c.offsetParent && c.width && c.height)
+            .map(c => `${c.id || '?'}:${c.toDataURL()}`)).catch(() => []);
         writeFileSync(file.slice(0, -4) + '.txt', text);
-        texts[`${String(STEPS.indexOf(step)).padStart(2, '0')} ${step.name}`] =
-            createHash('sha1').update(text).digest('hex').slice(0, 12);
+        const key = `${String(STEPS.indexOf(step)).padStart(2, '0')} ${step.name}`;
+        texts[key] = createHash('sha1').update(text).digest('hex').slice(0, 12)
+            + (pixels.length ? ` +${pixels.length} canvas ${createHash('sha1').update(pixels.join('|')).digest('hex').slice(0, 12)}` : '');
     }
 } catch (e) {
     console.error(`smoke: harness failure: ${e.message}`);
@@ -222,7 +241,7 @@ if (exitCode === 0) {
         for (const s of gone) console.log(`  gone: ${s}`);
         for (const s of added) console.log(`  NEW:  ${s}`);
         const changed = Object.keys(baseline.texts ?? {}).filter(k => baseline.texts[k] !== texts[k]);
-        for (const k of changed) console.log(`  CHANGED page text after step ${k} (see tools/.smoke/*.txt)`);
+        for (const k of changed) console.log(`  CHANGED page text or chart pixels after step ${k}: ${baseline.texts[k]} -> ${texts[k]}`);
         if (added.length || changed.length) exitCode = 1;
         else console.log('smoke: OK (no new errors; page text identical at every step). Screenshots in tools/.smoke/');
     }
