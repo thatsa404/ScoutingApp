@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "updatedAt": "2026-10-14T16:39:48Z",
+ "updatedAt": "2026-10-24T17:16:11Z",
  "gallery": {
   "2026necmp": {
    "1768": 588,
@@ -4850,6 +4850,279 @@
    "bytes": 168791,
    "exportedAt": "2026-09-14T13:01:59Z",
    "galleryKnown": 6,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm1",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 1,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "6731",
+    "9990",
+    "166",
+    "8724",
+    "1768",
+    "1100"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "reviewed-gallery",
+   "meanCustody": 0.8572,
+   "maxSpeed": {
+    "mps": 5.08,
+    "team": "9990",
+    "t": 136.8,
+    "acrossGap": true
+   },
+   "labelConflicts": {
+    "n": 2,
+    "t": 61.333
+   },
+   "bytes": 262863,
+   "exportedAt": "2026-10-24T14:39:30Z",
+   "galleryKnown": 0,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm2",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 2,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "138",
+    "4905",
+    "9998",
+    "1058",
+    "246"
+   ],
+   "absent": [
+    "9997"
+   ],
+   "curated": true,
+   "identityEvidence": "anchors-only",
+   "meanCustody": 0.851,
+   "maxSpeed": {
+    "mps": 3.95,
+    "team": "9998",
+    "t": 80.1,
+    "acrossGap": true
+   },
+   "labelConflicts": {
+    "n": 6,
+    "t": 2.933
+   },
+   "bytes": 111660,
+   "exportedAt": "2026-10-24T14:43:27Z",
+   "galleryKnown": 0,
+   "galleryTotal": 5
+  },
+  {
+   "key": "2026nhrr_qm3",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 3,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "3467",
+    "1922",
+    "6328",
+    "2423",
+    "10973",
+    "6324"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "reviewed-gallery",
+   "meanCustody": 0.7852,
+   "maxSpeed": {
+    "mps": 3.88,
+    "team": "2423",
+    "t": 153.1,
+    "acrossGap": true
+   },
+   "labelConflicts": {
+    "n": 4,
+    "t": 16.667
+   },
+   "bytes": 247280,
+   "exportedAt": "2026-10-24T14:49:12Z",
+   "galleryKnown": 0,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm4",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 4,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "2876",
+    "2262",
+    "190",
+    "88",
+    "1073",
+    "8708"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "reviewed-gallery",
+   "meanCustody": 0.7621,
+   "maxSpeed": {
+    "mps": 4.4,
+    "team": "88",
+    "t": 17.3,
+    "acrossGap": true
+   },
+   "labelConflicts": {
+    "n": 1,
+    "t": 91.067
+   },
+   "bytes": 231434,
+   "exportedAt": "2026-10-24T14:58:36Z",
+   "galleryKnown": 0,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm5",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 5,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "5813",
+    "151",
+    "811",
+    "1474",
+    "238",
+    "131"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "reviewed-gallery",
+   "meanCustody": 0.7991,
+   "maxSpeed": {
+    "mps": 4.66,
+    "team": "811",
+    "t": 137.3,
+    "acrossGap": true
+   },
+   "labelConflicts": {
+    "n": 5,
+    "t": 3.133
+   },
+   "bytes": 252824,
+   "exportedAt": "2026-10-24T15:50:06Z",
+   "galleryKnown": 0,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm6",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 6,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "9990",
+    "501",
+    "1058",
+    "319",
+    "3467",
+    "10973"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "curated+reviewed-gallery",
+   "meanCustody": 0.8307,
+   "maxSpeed": {
+    "mps": 4.86,
+    "team": "319",
+    "t": 133.1,
+    "acrossGap": true
+   },
+   "labelConflicts": {
+    "n": 4,
+    "t": 6.067
+   },
+   "bytes": 252912,
+   "exportedAt": "2026-10-24T15:57:10Z",
+   "galleryKnown": 0,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm7",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 7,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "8708",
+    "166",
+    "8724",
+    "88",
+    "6328",
+    "4905"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "curated+reviewed-gallery",
+   "meanCustody": 0.7886,
+   "maxSpeed": {
+    "mps": 3.86,
+    "team": "4905",
+    "t": 54.3,
+    "acrossGap": false
+   },
+   "labelConflicts": {
+    "n": 8,
+    "t": 2.6
+   },
+   "bytes": 251630,
+   "exportedAt": "2026-10-24T17:15:37Z",
+   "galleryKnown": 0,
+   "galleryTotal": 6
+  },
+  {
+   "key": "2026nhrr_qm8",
+   "eventKey": "2026nhrr",
+   "compLevel": "qm",
+   "setNumber": 1,
+   "matchNumber": 8,
+   "videoId": "f8kXT0sOO1w",
+   "teams": [
+    "1073",
+    "811",
+    "1474",
+    "246",
+    "6324",
+    "1768"
+   ],
+   "absent": [],
+   "curated": true,
+   "identityEvidence": "curated+reviewed-gallery",
+   "meanCustody": 0.6944,
+   "maxSpeed": {
+    "mps": 4.11,
+    "team": "1073",
+    "t": 28.7,
+    "acrossGap": false
+   },
+   "labelConflicts": {
+    "n": 5,
+    "t": 14.533
+   },
+   "bytes": 223413,
+   "exportedAt": "2026-10-24T17:10:24Z",
+   "galleryKnown": 0,
    "galleryTotal": 6
   }
  ]
