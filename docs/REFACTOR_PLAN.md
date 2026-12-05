@@ -20,7 +20,7 @@ calculations become unit-testable.
 **Non-goals (do not do these inside a refactor package):**
 - No behaviour changes, bug fixes, renames or "while I'm here" cleanups. Moves must be
   mechanical so a reviewer can trust them. If you spot a bug, note it in section 10 and
-  fix it in its own PR.
+  fix it on its own branch.
 - No new framework, no TypeScript, no bundler changes.
 - `index.html` keeps its inline `onclick="foo()"` handlers. Replacing them is optional
   phase 6.
@@ -32,12 +32,16 @@ calculations become unit-testable.
 ## 2. Ground rules
 
 1. **`npm run check` passes before every commit** (lint + tests + build). CI runs the
-   same on every PR (`.github/workflows/check.yml`).
-2. **One work package = one branch = one PR**, branched from up-to-date `main`. Keep PRs
-   small (ideally under ~1,500 moved lines).
-3. **Move first, change later.** A move PR contains only cut/paste, `export`, `import`,
+   same on every push to a branch (`.github/workflows/check.yml`, the "Check" run in
+   the repo's Actions tab).
+2. **One work package = one branch**, named `refactor/<package #>-<area>` (e.g.
+   `refactor/2.1-ceiling-opr`) and branched from up-to-date `main`. There are no pull
+   requests: a branch is merged into `main` once its Check run is green (section 7,
+   step 9). Keep branches small (ideally under ~1,500 moved lines).
+   **Every push to `main` deploys the live site**, so only merge a branch that is done.
+3. **Move first, change later.** A move branch contains only cut/paste, `export`, `import`,
    and the minimum glue in section 5 (state object, `init()`, chart registry). Anything
-   else goes in a follow-up PR.
+   else goes on a follow-up branch.
 4. **Never import from `main.js`** (or later `src/main.js`). Dependencies point inward:
    `features → analytics/api → core`. If a module needs something still in `main.js`,
    move that thing first or pass it in as a parameter.
@@ -45,7 +49,7 @@ calculations become unit-testable.
    call these by bare name. Move the assignment into the module that owns it, unchanged.
 6. **Game knowledge goes in `games/`, not `src/`.** If a package touches a 2026-specific
    item listed in `games/NEW_GAME_CHECKLIST.md` §2, move the code as-is and tick the
-   checklist item only in a separate PR that adds the config hook.
+   checklist item only on a separate branch that adds the config hook.
 7. **Claim before you start; release when merged** (section 9). Two packages may run at
    once only if their source sections don't overlap. The second to merge rebases.
    Conflicts are then confined to the `import` block at the top of `main.js`: keep both
@@ -226,7 +230,7 @@ src/
     ceiling.js               fitExponentialGrowth, getBootstrappedCeiling
     opr.js                   computeLocalOPR, gaussianElim
     local-epa.js             computeLocalEPA (separate db reads from the maths if feasible
-                             in a FOLLOW-UP PR; first move it as-is)
+                             on a FOLLOW-UP branch; first move it as-is)
     match-influence.js       computeMatchInfluences
     watchlist.js             [WATCH LIST ENGINE] getEffectiveThresholds, wl* functions
     calibration.js           btNormalCDF, btP, btChi, btSpiegelhalter, btHosmerLemeshow, btWilson
@@ -343,8 +347,8 @@ src/
                              _rmSort, routeQuadrantChart, renderAutoRoutines
 ```
 
-If a declaration isn't listed, put it with its main caller and add it to this map in
-your PR.
+If a declaration isn't listed, put it with its main caller and add it to this map on
+your branch.
 
 ---
 
@@ -368,9 +372,19 @@ your PR.
    your package touches.
 7. Analytics packages: add tests in `tests/` using `tests/fixtures.js` (real archives in
    `public/scouting/`). Aim for at least one real-data test per exported function.
-8. Commit with the message `refactor(<area>): move <what> to src/<path>`. Open a PR
-   whose description lists what moved and the smoke test done. Mark the package "in
-   review" in section 9.
+8. Commit with the message `refactor(<area>): move <what> to src/<path>`. In the commit
+   body, list what moved and the smoke test done. Push the branch and wait for its
+   **Check** run to pass (Actions tab). Mark the package "ready" in section 9.
+9. **Merge** (one package at a time, since `main` deploys on push):
+   ```bash
+   git switch main && git pull --ff-only
+   git switch <branch> && git rebase main && npm run check
+   git switch main && git merge --ff-only <branch>
+   git push origin main          # deploys; confirm the "Deploy to GitHub Pages" run passes
+   git branch -d <branch> && git push origin --delete <branch>
+   ```
+   If the rebase conflicts, it will be in `main.js`'s `import` block: keep both sides.
+   Then mark the package "done (commit)" in section 9.
 
 ---
 
@@ -397,7 +411,7 @@ You only need the sections your package touches, plus "Reload".
 
 ## 9. Phases and status board
 
-Status: `todo` → `claimed (who, branch)` → `in review (PR #)` → `done (commit)`.
+Status: `todo` → `claimed (who, branch)` → `ready (branch, Check green)` → `done (commit)`.
 Packages marked **∥** can run alongside any other ∥ package in the same phase.
 
 ### Phase 0 — Safety net
@@ -406,7 +420,7 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 | 0.1 | ESLint (`no-undef` etc.), `npm run lint` | done (branch `refactor/phase-0-safety-net`) |
 | 0.2 | Vitest + `tools/vitest.mjs` + tests for `games/` (19 tests) | done (same) |
 | 0.3 | `tools/decls.mjs` (list/move), trial-run on `computeLocalOPR` | done (same) |
-| 0.4 | CI: `check.yml` on PRs; lint+test before deploy; Node 22 | done (same) |
+| 0.4 | CI: `check.yml` on branch pushes; lint+test before deploy; Node 22 | done (same) |
 | 0.5 | `package.json` `"type": "module"` | done (same) |
 
 ### Phase 1 — Core (sequential; everything depends on it)
@@ -433,7 +447,7 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 | 3.2 ∥ | `api/nexus.js` | todo |
 | 3.3 ∥ | `api/relay.js` | todo |
 
-### Phase 4 — Features (one PR each; ∥ where sections don't overlap)
+### Phase 4 — Features (one branch each; ∥ where sections don't overlap)
 | # | Package | Status |
 |---|---|---|
 | 4.1 ∥ | `features/rtrack/` gallery-review + relay-control + tracks-tab | todo |
@@ -469,7 +483,7 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
   a module can throw a "Cannot access before initialization" error with circular
   imports. Compute it inside a function, or import from a lower layer only.
 - **`window.foo` called inside the app as `foo()`.** These still work after a move,
-  because they are globals. Don't convert them to imports in a move PR.
+  because they are globals. Don't convert them to imports in a move branch.
 - **Chart.js and hidden canvases.** The performance chart renders lazily when its tab
   opens, so keep that behaviour.
 - **Line endings.** Files are LF in the working tree and git converts to CRLF on
@@ -478,5 +492,5 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
   sees one file.
 - **Pre-existing:** `npm audit` reports 4 high-severity issues in Vite's dev-only
   `postcss`/`nanoid`. Not shipped to users; fix separately with `npm audit fix`.
-- Bugs found during the refactor: list them here with file and function, then fix in
-  their own PR.
+- Bugs found during the refactor: list them here with file and function, then fix on
+  their own branch.

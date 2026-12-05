@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev      # Start Vite dev server (hot-reload)
 npm run lint     # ESLint, correctness only (no-undef etc.) -- catches missing imports
 npm test         # Vitest (tests/); always via npm, see tools/vitest.mjs for why
-npm run check    # lint + test + build: run before every commit; CI runs it on PRs
+npm run check    # lint + test + build: run before every commit; CI runs it on every branch push
 npm run build    # Production build into dist/
 ```
 

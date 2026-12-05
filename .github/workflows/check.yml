@@ -1,10 +1,12 @@
 name: Check
 
-# Lint (undefined names), tests and a production build on every pull request.
-# This is the gate for the main.js refactor (docs/REFACTOR_PLAN.md): `vite build`
-# alone does not catch a missing import, which only fails when the code runs.
+# Lint (undefined names), tests and a production build on every push to a branch.
+# This is the gate before a branch is merged into main (docs/REFACTOR_PLAN.md):
+# `vite build` alone does not catch a missing import, which only fails when the code
+# runs. main itself is checked by deploy.yml, which runs the same steps first.
 on:
-  pull_request:
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
