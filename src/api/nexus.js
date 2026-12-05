@@ -13,6 +13,7 @@ export function getNexusUrl()     { return NEXUS_DEFAULT_URL; }
 
 export function isNexusEnabled()  { return localStorage.getItem('nexusEnabled') === 'true'; }
 
+// Direct pull (not webhook) — fetches full event status including all matches.
 export async function fetchNexusLiveStatus(eventKey) {
     if (!NEXUS_KEY || !eventKey) return null;
     try {

@@ -258,6 +258,7 @@ export function renderZonePresence(host, docs, team, paints, explain = true) {
     return res;
 }
 
+// Small-multiples: this team's route in every tracked match.
 export async function renderTeamRoutesTab(teamNumber) {
     const host = document.getElementById('tab-routes');
     if (!host) return;

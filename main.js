@@ -8,9 +8,9 @@ import { normaliseArchiveTeam } from './src/core/archive-compat.js';
 import { TBA_BASE, TBA_KEY, NEXUS_KEY, YT_KEY } from './src/core/env.js';
 import { parseCSV, escapeMobileText, _fmtAgo, galleryEsc, _dfPct } from './src/core/format.js';
 import { state } from './src/core/state.js';
-import { pushCurrentRightPanel, popRightPanel, pushNavState, cmpMatch, shortKey, setStepNav, attachStepSwipe, stepTo, setTeamNav, setMatchNav, navLayerOpen, navLayerClosed, navLayerBack } from './src/core/nav.js';
+import { initNavigation, pushCurrentRightPanel, popRightPanel, pushNavState, cmpMatch, shortKey, setStepNav, attachStepSwipe, stepTo, setTeamNav, setMatchNav, navLayerOpen, navLayerClosed, navLayerBack } from './src/core/nav.js';
 import { _firedNotifIds, fireNotif, initNotifications, check1768QueueNotifications } from './src/core/notify.js';
-import { initUIMode, getQuipUserSeed, initColorMode, positionMobileTabBars, positionMobileSubTabs } from './src/core/ui-prefs.js';
+import { initConfigPanel, initUIMode, getQuipUserSeed, initColorMode, positionMobileTabBars, positionMobileSubTabs } from './src/core/ui-prefs.js';
 import { TIER_STYLE, tierBadge, OWN_TEAM, ownStar, epaRankTier, mobileTeamChip, initTeamChips } from './src/ui/team-chips.js';
 import { fitExponentialGrowth, getBootstrappedCeiling } from './src/analytics/ceiling.js';
 import { computeLocalOPR } from './src/analytics/opr.js';
@@ -32,12 +32,12 @@ import { getNexusUrl, isNexusEnabled, fetchNexusLiveStatus, getNexusEventKey } f
 import { RELAY_KEY, RELAY_BAKED, relayUrl, OFFLINE_MANIFEST, relayTracksIndex, _relayIndex, CONTROL_TOKEN_KEY, AGENT_ID_KEY, controlToken, relayAgents, postControl, waitForAgentReceipt, newNonce, postJob } from './src/api/relay.js';
 import { galleryReviewItemsV2, hydrateGalleryAnswersV2, galleryAllianceReviewStats, renderGalleryReviewQueueV2 } from './src/features/rtrack/gallery-review.js';
 import { _agentStatusDoc, galleryScopeEvent, agentDetectedSet, refreshAgentDetected, startRelayPanelRefresh, renderRelayControl } from './src/features/rtrack/relay-control.js';
-import { renderTracksTab } from './src/features/rtrack/tracks-tab.js';
+import { initTracksTab, renderTracksTab } from './src/features/rtrack/tracks-tab.js';
 import { routeVideo } from './src/features/rtrack/watch.js';
 import { loadMatchTracks, loadTracksManifest, routeNeighbors } from './src/features/rtrack/tracks-data.js';
 import { renderRouteMetricsTab } from './src/features/rtrack/route-metrics.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './src/features/rtrack/field-render.js';
-import { ROUTE_SYNC_EVERY_MS, _loadedEventKey, syncRoutesForOffline, paintOfflineRoutes } from './src/features/rtrack/offline-routes.js';
+import { initOfflineRoutes, ROUTE_SYNC_EVERY_MS, _loadedEventKey, syncRoutesForOffline, paintOfflineRoutes } from './src/features/rtrack/offline-routes.js';
 import './src/features/rtrack/inspector.js';   // registers its window.* handlers
 import './src/features/rtrack/fullscreen.js';   // registers its window.* handlers
 import { getTeamNote, noteDisplayText, allNoteDisplayLines, saveTeamNote, NOTE_TA_STYLE, NOTE_BTN, renderNoteSection, renderNotesTab } from './src/features/scouting/notes.js';
@@ -68,7 +68,7 @@ import { updateAppEventKey, showEventSelector } from './src/features/event/selec
 import { _fetchAndStoreWebcasts, _updateSyncDataStatus } from './src/features/event/sync.js';
 import { isLocalEpaEnabled, teamHasSbEventData, localEpaBadge, computeLocalEPA, updateLocalEpaUI } from './src/features/event/local-epa.js';
 import { _silentClearEvent } from './src/features/event/clear.js';
-import { fieldCanvas, initFieldTab, _fSizeCanvas, _fPt } from './src/features/tools/field-drawing.js';
+import { initFieldDrawing, fieldCanvas, initFieldTab, _fSizeCanvas, _fPt } from './src/features/tools/field-drawing.js';
 import { renderDevTab } from './src/features/tools/dev.js';
 import { currentToolsTab } from './src/features/tools/tools-tab.js';
 import { renderPickList } from './src/features/picks/picklist.js';
@@ -81,20 +81,15 @@ import './src/features/shell.js';   // registers its window.* handlers
 
 // 2. CONFIG & API KEYS
 
-// SCOUTING_SOURCES is imported as EVENT_SOURCES from ./games/registry.js above.
-// To add events, edit the eventSources field in the appropriate games/ config file.
 
 // ── NOTIFICATIONS ─────────────────────────────────────────────────────────────
 
 
 // ── NEXUS INTEGRATION ─────────────────────────────────────────────────────────
-// Polls a Cloudflare Worker relay (nexus-relay/worker.js) that receives
-// POST webhooks from frc.nexus and stores the latest payload in KV.
 
 
 
 // ── Nexus REST API ─────────────────────────────────────────────────────────────
-// Direct pull (not webhook) — fetches full event status including all matches.
 
 // ── EVENT SELECTOR ─────────────────────────────────────────────────────────────
 
@@ -136,9 +131,6 @@ initTeamChips();   // long-press listeners (src/ui/team-chips.js)
 
 
 // ── Local EPA Engine ──────────────────────────────────────────────────────────
-// Replaces live Statbotics sync with client-side EPA computation when enabled.
-// Uses Statbotics' Kalman update: per match, each team on the alliance gets
-// Δ = K × (actual − predicted_alliance) / 3  where K decays as matches played.
 
 
 
@@ -211,9 +203,7 @@ displayTeams();
 
 // ── WATCH LIST RENDERER ──────────────────────────────────────────────────────
 
-// --- Backtest event data fetcher ---
 
-// --- Statistical helpers for backtest calibration ---
 
 
 // ── PREVIOUS / NEXT in the team, match and route headers ─────────────────────
@@ -222,29 +212,9 @@ displayTeams();
 
 
 
-// Native back gesture/button: close the topmost visible overlay
-window.addEventListener('popstate', () => {
-    if (navLayerBack()) return;
-    if (document.getElementById('scoutingBreakdownModal').style.display !== 'none') {
-        window.closeScoutingBreakdown();
-    } else if (document.getElementById('photoLightbox').style.display !== 'none') {
-        window.closeLightbox();
-    } else if (document.getElementById('matchDetailView').style.display !== 'none') {
-        window.closeMatchDetail();
-    } else if (document.getElementById('teamDetailView').style.display !== 'none') {
-        window.goBack();
-    } else if (window.currentView === 'matchPrepView') {
-        window.switchView('scheduleView');
-    }
-});
+initNavigation();   // core/nav.js
 
-document.addEventListener('click', e => {
-    const panel = document.getElementById('config-panel');
-    const btn   = document.getElementById('configBtn');
-    if (panel?.classList.contains('open') && !panel.contains(e.target) && !btn?.contains(e.target)) {
-        panel.classList.remove('open');
-    }
-});
+initConfigPanel();   // core/ui-prefs.js
 
 
 
@@ -261,16 +231,6 @@ document.addEventListener('click', e => {
 
 
 // ── Robot tracking work queue ────────────────────────────────────────────────
-//
-// One place to see what the tracker has done and what still needs a human, so nobody
-// has to type a relay URL or a match key. Every action here is a deep link that carries
-// the relay address and the match id, because the person doing the work is usually on a
-// phone in a venue and typing a workers.dev URL on a phone is its own small punishment.
-//
-// State comes from two independent places and they mean different things:
-//   public/tracks/index.json  what has been EXPORTED (finished, routes viewable)
-//   the relay's /index        what is IN FLIGHT (bundle waiting, answer returned)
-// A match can be in either, both, or neither.
 
 
 
@@ -283,39 +243,17 @@ document.addEventListener('click', e => {
 
 
 // ── Field Drawing Tab ────────────────────────────────────────────────────────
-// Strokes: { pts: [{x,y}…] normalized to IMAGE rect (0–1), color }
-//
-// Key design: _fPt() reads img.getBoundingClientRect() live on every touch/mouse
-// event. The canvas fills the wrapper via CSS (inset:0 100%/100%) and its buffer
-// is sized to the image rendered dimensions. Coordinate mapping is always fresh —
-// no timing-sensitive JS positioning that can fail mid-fullscreen-transition.
 
 
-// Resize after fullscreen transitions — retry a few times for Android layout settling.
-document.addEventListener('fullscreenchange', () => {
-    if (!fieldCanvas) return;
-    [60, 200, 450].forEach(ms => setTimeout(() => _fSizeCanvas(), ms));
-});
+initFieldDrawing();   // features/tools/field-drawing.js
 
 
 
 // ── Robot position tracks (rtrack-tracks v1) ─────────────────────────────────
-//
-// Produced offline by robot-tracker/ and published as public/tracks/<matchKey>.json.
-// Most matches will never have one, so every path here treats "absent" as normal and
-// silent — not an error state.
-//
-// The renderer deliberately mirrors the Field Drawing tab above: same canvas-over-image
-// composition, same normalized 0-1 coordinate space keyed to the image's LIVE bounding
-// rect (see _fPt), same sizing dance around the img load/complete race (see
-// _fSizeCanvas). That tab already solved the fullscreen and resize edge cases; this
-// reuses the shape rather than rediscovering them.
 
 
 
 
-// Size a track canvas against its backing image. Same guards as _fSizeCanvas: the rect
-// can be zero while hidden, and the image may or may not have loaded yet.
 // ── full-screen routes ─────────────────────────────────────────────────────────
 
 
@@ -325,18 +263,10 @@ document.addEventListener('fullscreenchange', () => {
 
 
 
-/**
- * The video beside its routes. opts: { t: match time to open at (null = just before
- * auto), teams: Set of teams to show }.
- */
 
 // ── ROUTE INSPECTION ─────────────────────────────────────────────────────────
 
 
-/**
- * Draw routes onto a canvas overlaying a field image.
- * opts: { teams:Set|null (null = all), tNow:number|null, trailOnly:bool, dots:bool }
- */
 
 
 // ── Pick List ────────────────────────────────────────────────────────────────
@@ -352,32 +282,14 @@ document.addEventListener('fullscreenchange', () => {
 
 
 
-/**
- * What tracks exist, from public/tracks/index.json.
- *
- * This exists because the app has no other way to find them. `db.matches` holds
- * QUALIFICATION MATCHES ONLY (main.js ~4173 skips comp_level !== 'qm'), so every
- * playoff match is invisible to the schedule and to viewMatchDetail. The two matches
- * published so far are finals, so without the manifest there is no route into them at
- * all. The manifest also carries each match's team list, so this can filter by team
- * before downloading anything.
- */
 
-// The curator's Back closes its tab and tells this one; the Tracks list may now be stale.
-window.addEventListener('message', e => {
-    if (e.origin !== location.origin || e.data?.type !== 'rtrack-curator-back') return;
-    if (document.getElementById('tools-tab-tracks')) renderTracksTab();
-});
+initTracksTab();   // features/rtrack/tracks-tab.js
 
 // ── ROUTES FOR THE LOADED EVENT ──────────────────────────────────────────────
 
 
-window.addEventListener('online', () => { paintOfflineRoutes(); syncRoutesForOffline(); });
-window.addEventListener('offline', () => paintOfflineRoutes());
-setInterval(() => { if (document.visibilityState === 'visible') syncRoutesForOffline(); },
-            ROUTE_SYNC_EVERY_MS);
+initOfflineRoutes();   // features/rtrack/offline-routes.js
 
-// Small-multiples: this team's route in every tracked match.
 // ── AUTO ROUTINES ────────────────────────────────────────────────────────────
 
 

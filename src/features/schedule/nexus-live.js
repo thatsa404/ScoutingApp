@@ -141,6 +141,8 @@ export function stopNexusPolling() {
     updateNexusStatusBar(null);
 }
 
+// Polls a Cloudflare Worker relay (nexus-relay/worker.js) that receives
+// POST webhooks from frc.nexus and stores the latest payload in KV.
 export async function pollNexus() {
     // ── Relay worker (1768-focused, notifications only) ────────────────────────
     const url = getNexusUrl();

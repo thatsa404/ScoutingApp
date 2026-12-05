@@ -1,5 +1,7 @@
 import { _trackNorm } from '../../analytics/tracks/geometry.js';
 
+// Size a track canvas against its backing image. Same guards as _fSizeCanvas: the rect
+// can be zero while hidden, and the image may or may not have loaded yet.
 export function _trackSizeCanvas(img, canvas) {
     const r = img.getBoundingClientRect();
     if (!r.width || !r.height) return false;
@@ -8,6 +10,10 @@ export function _trackSizeCanvas(img, canvas) {
     return true;
 }
 
+/**
+ * Draw routes onto a canvas overlaying a field image.
+ * opts: { teams:Set|null (null = all), tNow:number|null, trailOnly:bool, dots:bool }
+ */
 export function renderFieldRoutes(canvas, doc, opts = {}) {
     if (!canvas || !doc) return;
     const ctx = canvas.getContext('2d');

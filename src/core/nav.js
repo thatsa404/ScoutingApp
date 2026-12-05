@@ -217,3 +217,22 @@ window.goBack = function () {
     document.getElementById('teamDetailView').style.display = 'none';
     window.switchView(window.previousView);
 };
+
+// Called once at startup (src/main.js), where main.js used to run this inline.
+// Native back gesture/button: close the topmost visible overlay.
+export function initNavigation() {
+    window.addEventListener('popstate', () => {
+        if (navLayerBack()) return;
+        if (document.getElementById('scoutingBreakdownModal').style.display !== 'none') {
+            window.closeScoutingBreakdown();
+        } else if (document.getElementById('photoLightbox').style.display !== 'none') {
+            window.closeLightbox();
+        } else if (document.getElementById('matchDetailView').style.display !== 'none') {
+            window.closeMatchDetail();
+        } else if (document.getElementById('teamDetailView').style.display !== 'none') {
+            window.goBack();
+        } else if (window.currentView === 'matchPrepView') {
+            window.switchView('scheduleView');
+        }
+    });
+}

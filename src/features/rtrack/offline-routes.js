@@ -87,3 +87,12 @@ export async function paintOfflineRoutes() {
         : cur ? `${ev} routes saved for offline: ${st.saved} of ${st.listed}${when ? ` · updated ${when}` : ''}`
               : `Saving ${ev} routes for offline use…`;
 }
+
+// Called once at startup (src/main.js), where main.js used to run this inline.
+// Keep the loaded event's routes cached for offline use, and repaint the offline badge.
+export function initOfflineRoutes() {
+    window.addEventListener('online', () => { paintOfflineRoutes(); syncRoutesForOffline(); });
+    window.addEventListener('offline', () => paintOfflineRoutes());
+    setInterval(() => { if (document.visibilityState === 'visible') syncRoutesForOffline(); },
+                ROUTE_SYNC_EVERY_MS);
+}

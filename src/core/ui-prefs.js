@@ -82,3 +82,15 @@ export function positionMobileTabBars() {
 
 // Keep old name as alias so existing call sites don't break
 export const positionMobileSubTabs = positionMobileTabBars;
+
+// Called once at startup (src/main.js), where main.js used to run this inline.
+// A click anywhere outside the open config panel closes it.
+export function initConfigPanel() {
+    document.addEventListener('click', e => {
+        const panel = document.getElementById('config-panel');
+        const btn   = document.getElementById('configBtn');
+        if (panel?.classList.contains('open') && !panel.contains(e.target) && !btn?.contains(e.target)) {
+            panel.classList.remove('open');
+        }
+    });
+}

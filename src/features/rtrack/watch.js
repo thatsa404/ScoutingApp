@@ -109,6 +109,10 @@ export function closeRouteWatch() {
 
 window.closeRouteWatch = closeRouteWatch;
 
+/**
+ * The video beside its routes. opts: { t: match time to open at (null = just before
+ * auto), teams: Set of teams to show }.
+ */
 window.openRouteWatch = function (doc, opts = {}) {
     const vid = routeVideo(doc);
     if (!doc || !vid) return;

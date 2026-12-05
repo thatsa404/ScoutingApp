@@ -1,5 +1,16 @@
 // Three shades per alliance so three robots of one colour stay distinguishable,
 // matching the R1-R3 / B1-B3 intent of _FC above.
+
+//
+// Produced offline by robot-tracker/ and published as public/tracks/<matchKey>.json.
+// Most matches will never have one, so every path here treats "absent" as normal and
+// silent — not an error state.
+//
+// The renderer deliberately mirrors the Field Drawing tab above: same canvas-over-image
+// composition, same normalized 0-1 coordinate space keyed to the image's LIVE bounding
+// rect (see _fPt), same sizing dance around the img load/complete race (see
+// _fSizeCanvas). That tab already solved the fullscreen and resize edge cases; this
+// reuses the shape rather than rediscovering them.
 import { relayUrl, relayTracksIndex, OFFLINE_MANIFEST } from '../../api/relay.js';
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
@@ -119,6 +130,16 @@ export let _tracksManifestAt = 0;
 // nothing can appear faster than the watcher publishes it -- and the file is a few KB.
 export const TRACKS_MANIFEST_TTL_MS = 60_000;
 
+/**
+ * What tracks exist, from public/tracks/index.json.
+ *
+ * This exists because the app has no other way to find them. `db.matches` holds
+ * QUALIFICATION MATCHES ONLY (main.js ~4173 skips comp_level !== 'qm'), so every
+ * playoff match is invisible to the schedule and to viewMatchDetail. The two matches
+ * published so far are finals, so without the manifest there is no route into them at
+ * all. The manifest also carries each match's team list, so this can filter by team
+ * before downloading anything.
+ */
 export async function loadTracksManifest(force = false) {
     const fresh = Date.now() - _tracksManifestAt < TRACKS_MANIFEST_TTL_MS;
     if (state._tracksManifest && fresh && !force) return state._tracksManifest;

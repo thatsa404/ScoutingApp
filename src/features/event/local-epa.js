@@ -1,3 +1,7 @@
+
+// Replaces live Statbotics sync with client-side EPA computation when enabled.
+// Uses Statbotics' Kalman update: per match, each team on the alliance gets
+// Δ = K × (actual − predicted_alliance) / 3  where K decays as matches played.
 import { db } from '../../core/db.js';
 import { replayLocalEPA } from '../../analytics/local-epa.js';
 import { state } from '../../core/state.js';

@@ -73,7 +73,9 @@ function findDecls(lines) {
         const line = node.loc.start.line - 1;
         const end = node.loc.end.line - 1;
         let start = line;
-        while (start > 0 && lines[start - 1].startsWith('//') && !BANNER.test(lines[start - 1])) start--;
+        // Carry the comment directly above: // lines and /** ... */ doc blocks.
+        const isComment = l => (l.startsWith('//') && !BANNER.test(l)) || /^\s*(\/\*|\*)/.test(l);
+        while (start > 0 && isComment(lines[start - 1])) start--;
         const group = names.length > 1 ? names.map(x => x.name) : null;
         for (const d of names) out.push({ ...d, start, line, end, group });
     }

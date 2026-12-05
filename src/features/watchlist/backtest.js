@@ -9,6 +9,7 @@ import { wlCollectResiduals, wlSimulateMatch } from '../../analytics/watchlist.j
 
 export const btEventCache = new Map();
 
+// --- Backtest event data fetcher ---
 // Fetch match results, OPR, and Statbotics EPA for any event key that isn't the current event.
 // Returns { matches, tbaMap, teamsMap } in the same shape wlSimulateMatch expects.
 export async function btFetchEventData(eventKey) {

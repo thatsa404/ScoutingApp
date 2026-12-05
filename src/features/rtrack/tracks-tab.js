@@ -1,3 +1,14 @@
+
+//
+// One place to see what the tracker has done and what still needs a human, so nobody
+// has to type a relay URL or a match key. Every action here is a deep link that carries
+// the relay address and the match id, because the person doing the work is usually on a
+// phone in a venue and typing a workers.dev URL on a phone is its own small punishment.
+//
+// State comes from two independent places and they mean different things:
+//   public/tracks/index.json  what has been EXPORTED (finished, routes viewable)
+//   the relay's /index        what is IN FLIGHT (bundle waiting, answer returned)
+// A match can be in either, both, or neither.
 import { navLayerClosed } from '../../core/nav.js';
 import { relayUrl, RELAY_BAKED, _relayIndex, RELAY_KEY } from '../../api/relay.js';
 import { refreshAgentDetected, renderRelayControl, startRelayPanelRefresh, galleryScopeEvent, _agentStatusDoc, agentDetectedSet } from './relay-control.js';
@@ -487,4 +498,13 @@ export async function renderTracksTab() {
     restoreSections();
     await renderGalleryReviewQueueV2(body, relay, items || [], matches, galleryReviews,
                                      galleryScopeEvent(eventKey));
+}
+
+// Called once at startup (src/main.js), where main.js used to run this inline.
+// The curator's Back closes its tab and tells this one; the Tracks list may now be stale.
+export function initTracksTab() {
+    window.addEventListener('message', e => {
+        if (e.origin !== location.origin || e.data?.type !== 'rtrack-curator-back') return;
+        if (document.getElementById('tools-tab-tracks')) renderTracksTab();
+    });
 }

@@ -1,3 +1,10 @@
+
+// Strokes: { pts: [{x,y}…] normalized to IMAGE rect (0–1), color }
+//
+// Key design: _fPt() reads img.getBoundingClientRect() live on every touch/mouse
+// event. The canvas fills the wrapper via CSS (inset:0 100%/100%) and its buffer
+// is sized to the image rendered dimensions. Coordinate mapping is always fresh —
+// no timing-sensitive JS positioning that can fail mid-fullscreen-transition.
 export let fieldStrokes       = [];
 
 export let fieldDrawing       = false;
@@ -208,3 +215,12 @@ export function _fDrawLive() {
 window.fieldUndo  = () => { fieldStrokes.pop(); fieldRedraw(); };
 
 window.fieldErase = () => { fieldStrokes = []; fieldDrawing = false; fieldCurrentStroke = []; fieldRedraw(); };
+
+// Called once at startup (src/main.js), where main.js used to run this inline.
+// Resize after fullscreen transitions -- retry a few times for Android layout settling.
+export function initFieldDrawing() {
+    document.addEventListener('fullscreenchange', () => {
+        if (!fieldCanvas) return;
+        [60, 200, 450].forEach(ms => setTimeout(() => _fSizeCanvas(), ms));
+    });
+}
