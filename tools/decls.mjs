@@ -14,21 +14,18 @@
 //       It does NOT add the imports <to> itself needs -- run `npm run lint` and add
 //       what no-undef reports. It never edits anything except <from> and <to>.
 //
-// Declarations are found by these shapes at column 0 (optionally after `export `):
-//   function name / async function name / class name / const name / let name /
-//   window.name =
-// A multi-line declaration ends at the next line that starts at column 0 with `}`, `]`
-// or `)`. main.js is formatted consistently enough for that; the tool checks that the
-// cut text's brackets balance and refuses to write if they don't.
+// Declarations come from a real parse (espree, the parser ESLint uses), so ranges are
+// exact whatever the formatting, regex literals or template strings. Recognised
+// top-level shapes (optionally `export`ed): function / async function / class /
+// const / let / var declarations, and `window.name = ...` assignments. Any other
+// top-level statement is load-time code: `list` shows it as `stmt`, and `move` never
+// moves it.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
+import * as espree from 'espree';
 
 const BANNER = /^\/\/ (\d+\. |─{2,}|═)/;
-// A top-level statement that is not a declaration: `db.version(1)...`, `bootApp();`,
-// `document.addEventListener(...)`. These run at load time and are NOT moved by `move`.
-const STMT = /^(?!import\b|export\b|\/\/|\/\*|\*|[}\])])[A-Za-z_$(]/;
-const DECL = /^(export\s+)?(?:(async\s+)?function\*?\s+([A-Za-z_$][\w$]*)|class\s+([A-Za-z_$][\w$]*)|(const|let|var)\s+([A-Za-z_$][\w$]*)|window\.([A-Za-z_$][\w$]*)\s*=(?!=))/;
 
 function read(path) {
     const text = readFileSync(path, 'utf8');
@@ -36,59 +33,55 @@ function read(path) {
     return { lines: text.split(nl), nl };
 }
 
-function declName(line) {
-    const m = DECL.exec(line);
-    if (!m) return null;
-    if (m[3]) return { name: m[3], kind: 'function' };
-    if (m[4]) return { name: m[4], kind: 'class' };
-    if (m[6]) return { name: m[6], kind: m[5] };
-    return { name: m[7], kind: 'window' };
+function parse(lines) {
+    return espree.parse(lines.join('\n'), { ecmaVersion: 'latest', sourceType: 'module', loc: true });
 }
 
-// Rough bracket balance, ignoring line comments and simple string literals.
-// Template literals are kept (their ${} braces balance by construction).
-function balance(text) {
-    const stripped = text
-        .replace(/\/\/[^\n]*/g, '')
-        .replace(/'(?:\\.|[^'\\\n])*'/g, "''")
-        .replace(/"(?:\\.|[^"\\\n])*"/g, '""');
-    let d = 0;
-    for (const ch of stripped) {
-        if ('{[('.includes(ch)) d++;
-        else if ('}])'.includes(ch)) d--;
+// What a top-level node declares: [{ name, kind }], or [] for a plain statement.
+function declared(node) {
+    const n = node.type === 'ExportNamedDeclaration' && node.declaration ? node.declaration : node;
+    if (n.type === 'FunctionDeclaration') return [{ name: n.id.name, kind: 'function' }];
+    if (n.type === 'ClassDeclaration') return [{ name: n.id.name, kind: 'class' }];
+    if (n.type === 'VariableDeclaration') {
+        return n.declarations.filter(d => d.id.type === 'Identifier').map(d => ({ name: d.id.name, kind: n.kind }));
     }
-    return d;
+    const e = n.type === 'ExpressionStatement' ? n.expression : null;
+    if (e?.type === 'AssignmentExpression' && e.operator === '=' && e.left.type === 'MemberExpression'
+        && !e.left.computed && e.left.object.type === 'Identifier' && e.left.object.name === 'window') {
+        return [{ name: e.left.property.name, kind: 'window' }];
+    }
+    return [];
 }
 
+// One entry per declared name: { name, kind, start, line, end, group } (0-based lines).
+// `start` includes the comment block directly above, stopping at section banners.
+// Names declared in one statement (`let a, b;`) share its range; `group` lists them.
 function findDecls(lines) {
     const out = [];
-    for (let i = 0; i < lines.length; i++) {
-        const d = declName(lines[i]);
-        if (!d) continue;
-        let end = i;
-        if (balance(lines[i]) !== 0) {
-            end = lines.findIndex((l, j) => j > i && /^[}\])]/.test(l));
-            if (end < 0) throw new Error(`no closing line for ${d.name} (line ${i + 1})`);
-        }
-        let start = i;
+    for (const node of parse(lines).body) {
+        const names = declared(node);
+        if (!names.length) continue;
+        const line = node.loc.start.line - 1;
+        const end = node.loc.end.line - 1;
+        let start = line;
         while (start > 0 && lines[start - 1].startsWith('//') && !BANNER.test(lines[start - 1])) start--;
-        out.push({ ...d, start, line: i, end });
-        i = end;
+        const group = names.length > 1 ? names.map(x => x.name) : null;
+        for (const d of names) out.push({ ...d, start, line, end, group });
     }
     return out;
 }
 
-// Top-level lines that are statements rather than declarations, as [index, text].
-function findStatements(lines, decls) {
-    const inside = new Set();
-    for (const d of decls) for (let i = d.start; i <= d.end; i++) inside.add(i);
-    return lines.map((l, i) => [i, l]).filter(([i, l]) => !inside.has(i) && STMT.test(l) && !DECL.test(l));
+// Top-level statements that are not declarations or imports, as [lineIndex, firstLine].
+function findStatements(lines) {
+    return parse(lines).body
+        .filter(n => !declared(n).length && n.type !== 'ImportDeclaration')
+        .map(n => [n.loc.start.line - 1, lines[n.loc.start.line - 1]]);
 }
 
 function list(file) {
     const { lines } = read(file);
     const decls = findDecls(lines);
-    const stmts = new Map(findStatements(lines, decls));
+    const stmts = new Map(findStatements(lines));
     let di = 0;
     for (let i = 0; i < lines.length; i++) {
         if (BANNER.test(lines[i])) console.log(`\n${String(i + 1).padStart(6)}  ${lines[i].replace(/[\s─━═-]{3,}$/, '')}`);
@@ -120,8 +113,11 @@ function move(from, to, names, dry) {
     const kill = new Set();
     const blocks = [];
     for (const d of picked) {
+        if (d.group && !d.group.every(n => names.includes(n))) {
+            throw new Error(`${d.name} is declared in one statement with ${d.group.join(', ')}; move them together`);
+        }
+        if (kill.has(d.line)) continue;   // a second name from the same statement
         const body = src.lines.slice(d.start, d.end + 1);
-        if (balance(body.join('\n')) !== 0) throw new Error(`${d.name}: brackets do not balance in lines ${d.start + 1}-${d.end + 1}; move it by hand`);
         if (d.kind !== 'window') {
             const k = d.line - d.start;
             if (!body[k].startsWith('export ')) body[k] = 'export ' + body[k];
@@ -157,8 +153,7 @@ function move(from, to, names, dry) {
         }
         console.log(`import into ${from}: { ${needed.join(', ')} } from '${spec}'`);
     }
-    const leftDecls = findDecls(rest);
-    for (const [i, l] of findStatements(rest, leftDecls)) {
+    for (const [i, l] of findStatements(rest)) {
         const uses = picked.filter(d => new RegExp(`(?<![\\w$.])${d.name.replace(/\$/g, '\\$')}(?![\\w$])`).test(l));
         if (uses.length) {
             console.warn(`WARNING: top-level statement left in ${from} uses ${uses.map(d => d.name).join(', ')}`

@@ -2,38 +2,16 @@ import Dexie from 'dexie';
 import Chart from 'chart.js/auto';
 import { getGameConfig, resolveColumnMap, aggregateScoutingData, processScoutingData, fuseScoutingWithTBA, indexObservationsByMatch, detectCumulativeReportingMode, allianceRP, resultRP, periodActuals, EVENT_SOURCES as SCOUTING_SOURCES } from './games/registry.js';
 import { getTeamQuip, logFractionToTier, QUIP_TIERS } from './teamQuips.js';
+import { db } from './src/core/db.js';
+import { TBA_BASE, TBA_KEY, NEXUS_KEY, YT_KEY } from './src/core/env.js';
+import { parseCSV, escapeMobileText, _fmtAgo, galleryEsc, _dfPct } from './src/core/format.js';
 
-// 1. DATABASE SETUP
-// We use Dexie to handle larger storage (images/multiple events)
-const db = new Dexie('ScoutingAppDB');
-db.version(1).stores({
-    teams: 'teamNumber, eventKey',
-    matches: 'key, eventKey, matchNumber'
-});
-db.version(2).stores({
-    teams: 'teamNumber, eventKey',
-    matches: 'key, eventKey, matchNumber',
-    tbaTeams: 'teamNumber, eventKey'
-});
-// v3 adds robot position tracks, produced offline by robot-tracker/ and published as
-// public/tracks/<matchKey>.json. Keyed by TBA match key so it joins `matches` for free.
-// Every existing table must be repeated here or Dexie drops it (see CLAUDE.md).
-db.version(3).stores({
-    teams: 'teamNumber, eventKey',
-    matches: 'key, eventKey, matchNumber',
-    tbaTeams: 'teamNumber, eventKey',
-    matchTracks: 'key, eventKey'
-});
-window.db = db;
+// 1. DATABASE SETUP -> src/core/db.js
 
 // 2. CONFIG & API KEYS
-const TBA_BASE   = 'https://www.thebluealliance.com/api/v3';
-const TBA_KEY    = import.meta.env.VITE_TBA_KEY;
-const NEXUS_KEY  = import.meta.env.VITE_NEXUS_KEY || '';
 const _tbaCache = new Map(); // endpoint → { etag, data }
 let _tbaGotFreshData = false;  // reset per _runTBASyncs cycle
 let _tbaLastFreshMs  = null;   // timestamp of last non-304 TBA response
-const YT_KEY = import.meta.env.VITE_YOUTUBE_KEY || '';
 
 // SCOUTING_SOURCES is imported as EVENT_SOURCES from ./games/registry.js above.
 // To add events, edit the eventSources field in the appropriate games/ config file.
@@ -712,31 +690,6 @@ function getScoutingComments(teamNumber, eventKey) {
         .sort((a, b) => a.matchNumber - b.matchNumber);
 }
 
-// RFC-4180-compliant CSV parser. Handles quoted fields containing commas/newlines.
-function parseCSV(text) {
-    const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
-    if (lines.length < 2) return [];
-    function parseLine(line) {
-        const fields = [];
-        let cur = '', inQ = false;
-        for (let i = 0; i < line.length; i++) {
-            const c = line[i];
-            if (c === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
-            else if (c === ',' && !inQ) { fields.push(cur); cur = ''; }
-            else cur += c;
-        }
-        fields.push(cur);
-        return fields;
-    }
-    const headers = parseLine(lines[0]).map(h => h.trim());
-    return lines.slice(1).map(line => {
-        const vals = parseLine(line);
-        const obj = {};
-        headers.forEach((h, i) => { obj[h] = (vals[i] ?? '').trim(); });
-        return obj;
-    });
-}
-
 const TIER_BG  = { S: '#f59e0b', A: '#4ade80', B: '#a855f7', C: '#64748b' };
 const TIER_STYLE = {
     S: { color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
@@ -781,10 +734,6 @@ async function fetchTBA(endpoint) {
     _tbaGotFreshData = true;
     _tbaLastFreshMs  = Date.now();
     return data;
-}
-
-function escapeMobileText(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
 
 function mobileTeamChip(teamNumber, alliance) {
@@ -3046,14 +2995,6 @@ function _scheduleJitteredStatbotics() {
         _statboticsLastMs = Date.now();
         _updateSyncDataStatus();
     }, delayMs);
-}
-
-function _fmtAgo(ms) {
-    const s = Math.floor(ms / 1000);
-    if (s < 90)  return 'just now';
-    const m = Math.floor(s / 60);
-    if (m < 60)  return `${m}m ago`;
-    return `${Math.floor(m / 60)}h ago`;
 }
 
 function _updateSyncDataStatus() {
@@ -9122,12 +9063,6 @@ function galleryNextTarget(reviewId, team) {
         item.reviewId === reviewId && String(item.team) === String(team));
     if (current >= 0) return _galleryReviewQueue[current + 1] || null;
     return _galleryReviewQueue[0] || null;
-}
-
-function galleryEsc(value) {
-    const el = document.createElement('span');
-    el.textContent = value == null ? '' : String(value);
-    return el.innerHTML;
 }
 
 function galleryDraftKey(bundle) {
@@ -15597,8 +15532,6 @@ let _dfMemo = { key: null, list: null, drive: null, docs: 0, ev: null };
 let routeQuadrantChart = null;
 let _rmSub = (() => { try { return localStorage.getItem('rtrackRouteSub') || 'positioning'; } catch { return 'positioning'; } })();
 const _rmSort = { positioning: { col: 'nearOpp', dir: -1 }, defense: { col: 'score', dir: -1 }, driving: { col: 'top', dir: -1 } };
-
-const _dfPct = (v) => v == null ? '—' : `${Math.round(100 * v)}%`;
 
 // Column definitions. `tip` is the header tooltip AND the line in the explainer, so the
 // two can never drift apart.
