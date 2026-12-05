@@ -514,6 +514,17 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
   - **`wlComputeImpact` ignores ties**: it only forces red-win and blue-win outcomes.
   - **`btChi2P` is used with df = 1** by Hosmer-Lemeshow although its approximation is
     documented for df ≥ 3 (gives 0.047 for the 0.05 critical value).
+  - **`fitExponentialGrowth([])` loops forever** (`Math.max()` is -Infinity, so A never
+    grows). Unreachable today: `getBootstrappedCeiling` refuses fewer than 5 points.
+  - **`computeLocalOPR` checks only `redScore`**: one match with no `blueScore` makes every
+    team NaN. Current callers filter first.
+  - **`computeMatchInfluences` includes playoff matches**, unlike the other OPR paths.
+    Possibly intended; decide and document.
+  - Minor: perfectly flat EPA data misses the ceiling fit's flat-data fallback (k ≈ 2e-17
+    > 0); singular OPR systems return an arbitrary solution instead of null.
+  Fixed during phase 2: `computeMatchInfluences` and `core/nav.js` used `db` without
+  importing it (it worked through `window.db`). Lint now requires an import for any name
+  a module exports, even if it is also mirrored onto `window`.
   Follow-ups (not bugs): pass `wlCalibrationBeta` into the watch list engine instead of
   reading `state`; `refreshLocalEPADebug` duplicates the local EPA replay with logging,
   so make it call `replayLocalEPA` with a logging hook.

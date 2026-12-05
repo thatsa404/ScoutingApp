@@ -1,5 +1,7 @@
-// How much each played match moved each team's OPR (leave-one-out). Pure.
+// How much each played match moved each team's OPR (leave-one-out). Not pure: it
+// reads every stored match from the db itself.
 
+import { db } from '../core/db.js';
 import { computeLocalOPR } from './opr.js';
 
 // Returns [{m, influence, isIgnored}] for every played match.

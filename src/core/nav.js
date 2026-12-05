@@ -3,6 +3,7 @@
 // panel stack. switchView itself stays in main.js until the screens it renders move.
 // Window handlers: goBack, pushNavState and friends as defined below.
 
+import { db } from './db.js';
 import { state } from './state.js';
 
 export const rightPanelHistory = [];

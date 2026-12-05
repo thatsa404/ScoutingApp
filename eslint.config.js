@@ -27,12 +27,20 @@ function listJs(path) {
 
 function windowGlobals() {
     const names = {};
+    const exported = new Set();
     for (const file of APP_SOURCES.flatMap(listJs)) {
         const text = readFileSync(file, 'utf8');
         for (const m of text.matchAll(/^\s*window\.([A-Za-z_$][\w$]*)\s*=(?!=)/gm)) {
             names[m[1]] = 'writable';
         }
+        for (const m of text.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+            exported.add(m[1]);
+        }
     }
+    // A name a module EXPORTS must be imported, even if it is also mirrored onto window
+    // (e.g. window.db, kept for the console). Otherwise a module could use `db` with no
+    // import and lint would pass because of the mirror.
+    for (const n of exported) delete names[n];
     return names;
 }
 
