@@ -4,6 +4,7 @@ import { replaceChart, getChart, destroyChart } from './src/core/charts.js';
 import { getGameConfig, resolveColumnMap, aggregateScoutingData, processScoutingData, fuseScoutingWithTBA, indexObservationsByMatch, detectCumulativeReportingMode, allianceRP, resultRP, periodActuals, EVENT_SOURCES as SCOUTING_SOURCES } from './games/registry.js';
 import { getTeamQuip, logFractionToTier, QUIP_TIERS } from './teamQuips.js';
 import { db } from './src/core/db.js';
+import { normaliseArchiveTeam } from './src/core/archive-compat.js';
 import { TBA_BASE, TBA_KEY, NEXUS_KEY, YT_KEY } from './src/core/env.js';
 import { parseCSV, escapeMobileText, _fmtAgo, galleryEsc, _dfPct } from './src/core/format.js';
 import { state } from './src/core/state.js';
@@ -3129,7 +3130,7 @@ async function importArchiveBundle(data, eventKey) {
             localStorage.setItem(`scoutingData_${eventKey}`, JSON.stringify(data.scoutingRows));
         }
         if (data.pitRows?.length) localStorage.setItem(`pitData_${eventKey}`, JSON.stringify(data.pitRows));
-        if (data.teams?.length)    await db.teams.bulkPut(data.teams);
+        if (data.teams?.length)    await db.teams.bulkPut(data.teams.map(normaliseArchiveTeam));
         if (data.tbaTeams?.length) await db.tbaTeams.bulkPut(data.tbaTeams);
         if (data.matches?.length)  await db.matches.bulkPut(data.matches);
         if (data.matchTracks?.length) {
