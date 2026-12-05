@@ -57,19 +57,17 @@ describe('fitExponentialGrowth', () => {
         expect(fitExponentialGrowth([-5, -3, -1])).toEqual({ A: -1, B: 0, k: 0.1, n: 3 });
     });
 
-    // A flat series gives a slope of ~ -2e-17 from float noise, which passes `k <= 0`,
-    // so it does NOT hit the flat-data fallback.
-    it('CURRENT BEHAVIOUR: perfectly flat data returns A = max + 1.1 with k ~ 0, not the fallback', () => {
-        const fit = fitExponentialGrowth([7, 7, 7, 7]);
-        expect(fit.A).toBeCloseTo(8.1, 10);
-        expect(fit.B).toBeCloseTo(1.1, 10);
-        expect(fit.k).toBeGreaterThan(0);
-        expect(fit.k).toBeLessThan(1e-12);
+    // Regression: float noise leaves a flat series with k around 1e-17, which used to pass
+    // `k <= 0` and return A = max + 1.1 instead of the flat-data fallback.
+    it('perfectly flat data hits the flat-data fallback', () => {
+        expect(fitExponentialGrowth([7, 7, 7, 7])).toEqual({ A: 7, B: 0, k: 0.1, n: 4 });
     });
 
-    // NOTE: fitExponentialGrowth([]) never returns (A starts at -Infinity and
-    // -Infinity + 0.5 <= -Infinity forever). Not tested because it would hang the run;
-    // getBootstrappedCeiling's length < 5 guard keeps main.js away from it.
+    // Regression: Math.max() of [] is -Infinity, and -Infinity + 0.5 never advanced the
+    // A loop, so this used to hang.
+    it('returns a fallback for an empty timeline instead of hanging', () => {
+        expect(fitExponentialGrowth([])).toEqual({ A: 0, B: 0, k: 0.1, n: 0 });
+    });
 
     it('real data: team 58 at 2026necmp1 (43 Statbotics matches)', () => {
         const tl = epaTimeline(58);

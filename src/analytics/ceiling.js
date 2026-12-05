@@ -3,6 +3,9 @@
 
 export function fitExponentialGrowth(timeline) {
     const n = timeline.length;
+    // Nothing to fit. (Math.max() of [] is -Infinity, and the A loop below would then
+    // never advance: -Infinity + 0.5 is still -Infinity.)
+    if (n === 0) return { A: 0, B: 0, k: 0.1, n };
     const maxObserved = Math.max(...timeline);
 
     let bestA = 0, bestB = 0, bestK = 0;
@@ -48,7 +51,9 @@ export function fitExponentialGrowth(timeline) {
         const B = Math.exp(C);
 
         // We only care about positive growth. If the math suggests they are getting worse, ignore it.
-        if (k <= 0) continue;
+        // The tolerance matters for perfectly flat data: rounding leaves k around +/-1e-17
+        // rather than exactly 0, which used to slip past `k <= 0` and skip the flat fallback.
+        if (k <= 1e-9) continue;
 
         // --- NON-LINEAR ERROR CHECK ---
         // Check how well these exact parameters fit the actual raw dots on the chart
