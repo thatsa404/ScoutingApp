@@ -135,6 +135,33 @@ class Weights:
     kin: int = 120
     gap: int = 2
     park: int = 40
+    # STRONG bumper evidence against a team costs this many TIMES the track's own park
+    # cost on top of `alli`. See alliance_penalty.
+    alli_strong: float = 0.0
+
+
+# What counts as STRONG alliance evidence: enough hue decisions, nearly all one way.
+# Measured on 2026gal curator-pinned pieces: at >= 8 decisions with an 80% majority the
+# hue call was right 3573 times and wrong 44 (98.8%), the misses concentrated on a few
+# robots with red or blue bodies.
+ALLI_STRONG_MIN_DEC = 8
+ALLI_STRONG_SHARE = 0.8
+
+
+def alliance_penalty(it: dict, w: "Weights") -> int:
+    """Cost of putting track `it` on a team of the alliance its bumpers argue AGAINST.
+
+    The flat `alli * conf` was a few hundred, while LEAVING a track unassigned costs
+    park * ln(1 + n) -- ~1160 for a 47-detection track. So when the right team could not
+    take a track, the solver handed a plainly red robot to a blue team rather than drop
+    it: 2026gal_qm11 gave red-bumpered tid 130 (44 of 47 detections red) to blue 1768.
+    With alli_strong >= 1 and strong evidence, the wrong alliance always costs more than
+    parking, so the track is dropped instead."""
+    pen = w.alli * it.get("alliConf", 1.0)
+    if w.alli_strong > 0 and it.get("alliDec", 0) >= ALLI_STRONG_MIN_DEC \
+            and it.get("alliShare", 0.0) >= ALLI_STRONG_SHARE:
+        pen += w.alli_strong * w.park * np.log1p(it["n"])
+    return int(round(pen))
 
 
 def _pair_cost(a: dict, b: dict, w: Weights) -> tuple[int, int]:
@@ -310,8 +337,7 @@ def build_and_solve(info: dict, con: dict, ident: dict, red: list[str],
         # not veto a team as hard as one reading 98%/99%. Tracks with no hue at all are
         # already exempt via `if alli`; this is the graded version of the same idea.
         # alliConf defaults to 1.0 so an older info dict behaves exactly as before.
-        conf = info[t].get("alliConf", 1.0)
-        pen = int(round(w.alli * conf))
+        pen = alliance_penalty(info[t], w)
         assigned = []
         for k, team in enumerate(teams):
             v = w.vote * int(votes.get(team, 0))
@@ -642,7 +668,7 @@ def build_and_solve(info: dict, con: dict, ident: dict, red: list[str],
         comp["vote"] += w.vote * int(votes.get(team, 0))
         alli = info[t].get("alliance")
         if alli and team_alli[team] != alli:
-            comp["alliance"] -= int(round(w.alli * info[t].get("alliConf", 1.0)))
+            comp["alliance"] -= alliance_penalty(info[t], w)
     for edge, _k, z in continuity_vars:
         if solver.Value(z):
             comp["continuity"] += (int(edge.get("weight", w.rebind))

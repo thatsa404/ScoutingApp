@@ -334,19 +334,36 @@ def main(argv=None) -> int:
                     ok += 1
                     continue
                 print(f"  {suf}: per-match video {yt} failed; slicing the archive instead")
-        if vid not in urls or time.time() - fetched_at.get(vid, 0) > URL_TTL_S:
-            urls[vid] = media_url(vid)
-            fetched_at[vid] = time.time()
         t0 = time.time()
         pb = args.pad_before if args.pad_before is not None else PAD_BEFORE_S
         pa = args.pad_after if args.pad_after is not None else PAD_AFTER_S
-        good = slice_match(urls[vid], offset - pb, MATCH_S + pb + pa, dest, ff)
+        from .vsource import save as _vs_save, refine_cut as _vs_refine
+        from . import record as _rec
+        if _rec.segments(vid):
+            # LIVE: this stream is being recorded locally (rtrack.record), so cut from the
+            # recording -- exact wall-clock timing, and no reliance on how far back YouTube
+            # lets a live stream be seeked. A window not fully on disk yet is a miss, and
+            # NOT a fall-through to seeking: the recording is the better source, the agent
+            # waits for played matches, and seeking a live stream is the untested path.
+            got = _rec.cut(vid, at - pb, at + MATCH_S + pa, dest)
+            good = bool(got) and playable(dest)
+            if good:
+                origin = _rec.load_meta(vid).get("streamStart") or starts[vid]
+                _vs_save(stem, vid, "stream", got["clipStartWall"] - origin, "recording",
+                         gaps=len(got["gaps"]))
+            else:
+                print(f"  {suf}: not (fully) in the local recording of {vid} yet")
+        else:
+            if vid not in urls or time.time() - fetched_at.get(vid, 0) > URL_TTL_S:
+                urls[vid] = media_url(vid)
+                fetched_at[vid] = time.time()
+            good = slice_match(urls[vid], offset - pb, MATCH_S + pb + pa, dest, ff)
+            if good:
+                # The exact cut, so the route links into the stream at the right moment. The
+                # cut is what the clip IS, even when TBA's time named the wrong match.
+                _vs_save(stem, vid, "stream", offset - pb, "cut")
+                _vs_refine(stem, vid, offset - pb)
         if good:
-            # The exact cut, so the route links into the stream at the right moment. The
-            # cut is what the clip IS, even when TBA's time named the wrong match.
-            from .vsource import save as _vs_save, refine_cut as _vs_refine
-            _vs_save(stem, vid, "stream", offset - pb, "cut")
-            _vs_refine(stem, vid, offset - pb)
             mb = dest.stat().st_size / 1e6
             print(f"  {suf}: t+{offset:.0f}s -> {dest.name} "
                   f"({mb:.0f} MB, {time.time() - t0:.0f}s)")

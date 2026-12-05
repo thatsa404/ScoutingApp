@@ -23,7 +23,7 @@ Measured against curated labels across three matches (detection-weighted, per tr
     f1m2 -> f1m3                                                94%
     f1m3 -> sf11m1 (different field AND alliance flipped)       84%
 
-See OCR_PLAN.md for the full evidence, including why the descriptor is grayscale.
+See docs/OCR_PLAN.md for the full evidence, including why the descriptor is grayscale.
 
 VOTE BUDGET. Appearance keeps a dense, time-distributed opinion stream in ``voteList``
 because a long stitched track can later be cut into many short fragments. Sampling only

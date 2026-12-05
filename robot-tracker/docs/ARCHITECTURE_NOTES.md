@@ -1,6 +1,6 @@
 # robot-tracker architecture notes
 
-Reviewed against the current source tree and `README.md`, `ROUTE_QUALITY.md`,
+Reviewed against the current source tree and `../README.md`, `ROUTE_QUALITY.md`,
 `CURATION_PLAN.md`, `OCR_PLAN.md`, and `RELAY_LIMITS.md` on 2026-09-21.
 
 ## Scope and product boundary

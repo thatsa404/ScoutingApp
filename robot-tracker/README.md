@@ -16,7 +16,7 @@ the parent repo and copies neither: `public/field/2026-field.png` and the
 | **1a** | Open-vocab zero-label baseline (answers R2) | ✅ dead end, but R2 closed |
 | **1** | ★ **PROOF GATE** — detection + stable tracking overlay | ✅ at the single-camera ceiling |
 | **2** | Image → field coordinates | ✅ manual homography + lens model, **0.10 m mean / 0.26 m max** over 21 points. ⚠️ ONE camera only — each new venue needs re-clicking; `autocal` is degenerate (3 tags, conditioning 0.0) |
-| **3** | Identity | ✅ **solved** — curation ~90 s/match, then 84.2% automatic on the *next* match via `rtrack.reid`. See OCR_PLAN.md |
+| **3** | Identity | ✅ **solved** — curation ~90 s/match, then 84.2% automatic on the *next* match via `rtrack.reid`. See docs/OCR_PLAN.md |
 | **3b** | JSON export (`rtrack-tracks v1`) | ✅ `rtrack.export` → `out/stage3/<matchKey>.json`, `--publish` to `public/tracks/`. 5 Hz, ~165 KB / 26 KB gzipped per match |
 | **3c** | Replay viewer + app integration | ✅ standalone `viewer/replay.html` (drag a file, scrub) **and** in-app: Dexie v3 `matchTracks`, routes in the match modal, Routes tab on team detail |
 | **3d** | Curation quality — is a frame worth a click? | ✅ legibility scored against the curator's own "can't tell" labels: **AUC 0.602 → 0.873**. See [Curation quality](#curation-quality--what-makes-a-frame-worth-a-click) |
@@ -220,6 +220,18 @@ uv run -m rtrack.pipeline 2026mawor_qm9 --match 2026mawor_qm9 --calib-from 2026m
 That is: track → stitch → appear → reid votes → robots (CP-SAT) → curate bundle →
 [human] → robots again → project → export → gallery. See
 [Stage 4](#stage-4--capture-curate-publish) for the loop around it.
+
+The CNN appearance path uses a versioned 1024-dimensional two-view descriptor: a
+superstructure crop plus the full detector box with the bumper band desaturated, fused
+50/50. Votes pool samples within one second on the same stitched track, score each team
+from its best three reviewed prototypes, and restrict confident bumper calls to the
+three scheduled teams on that alliance. Unknown alliance calls retain the six-team
+fallback. Old appearance/gallery/vote caches are rejected by embedding-space and policy
+metadata; migrate reviewed selections without re-decoding old video with:
+
+```powershell
+uv run -m rtrack.gallery_review rebuild --season 2026
+```
 
 The stages still run standalone, which is how anything gets debugged:
 
@@ -1022,6 +1034,11 @@ The submitted envelope keeps the legacy `points` array and adds `aprilTags` reco
 `pointIndex`, `tagId`, and both pixel locations. The homography path remains compatible,
 while the tag identities are available to the full camera-pose solver.
 
+**Mobile UI status (2026-09-23):** the regular loupe-based calibration workflow works on
+mobile, and AprilTag selection is functional. Because the tag markers are too close together
+on a small screen, selecting a marker now opens an enlarged, pannable refinement picker before
+the tag correspondence is committed.
+
 ### The lower residual was the WORSE fit
 
 Two errors compounded here; both are worth keeping written down.
@@ -1123,7 +1140,7 @@ public too — friction with the appearance of security and none of the substanc
 radius of an unauthenticated answer is one match, in a 24-hour KV entry, reviewed before
 it is applied. Set `RTRACK_ANSWER_TOKEN` if that stops being an acceptable trade.
 
-Operating envelope and the free-tier limits that actually bite: [RELAY_LIMITS.md](RELAY_LIMITS.md).
+Operating envelope and the free-tier limits that actually bite: [docs/RELAY_LIMITS.md](docs/RELAY_LIMITS.md).
 
 **The watcher (`watch.py`).** Polls for answers and runs the back half of the pipeline for
 each. A watcher rather than `pipeline --relay --wait` because that mode blocks on ONE
@@ -1265,7 +1282,7 @@ Outside this directory, and part of the same system:
 ../public/rtrack/curate.html      the phone curator (served by GitHub Pages)
 ../public/rtrack/calibrate.html   loupe-based point collection for a new camera
 ../public/tracks/                 published routes + index.json, read by the app
-../rtrack-relay/worker.js         the Cloudflare Worker; see RELAY_LIMITS.md
+../rtrack-relay/worker.js         the Cloudflare Worker; see docs/RELAY_LIMITS.md
 ```
 
 Everything runs as `uv run -m rtrack.<module>`.

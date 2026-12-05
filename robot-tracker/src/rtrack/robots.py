@@ -964,6 +964,9 @@ def track_info(rows, positions: dict | None, pos_at: dict | None = None):
         dec = sum(c.values())
         it["alliConf"] = ((dec / it["n"]) * (c.most_common(1)[0][1] / dec)
                           if dec and it["n"] else 0.0)
+        # Raw counts too, for solve.alliance_penalty's "strong evidence" test.
+        it["alliDec"] = dec
+        it["alliShare"] = (c.most_common(1)[0][1] / dec) if dec else 0.0
         del it["alli"]
     if pos_at is not None:
         # Keyed by (frame, box), so it follows a detection through every split.
@@ -1578,7 +1581,7 @@ def colour(info, con, ident, n_colours=N_ROBOTS):
     -- which is why raising the vote-disagreement penalty below changed the output not
     at all, and why a track carrying 30 of 30 votes for 9644 still ended up merged
     with tracks reading 6329. Improving identity from here needs a different
-    formulation, not a better weight; see OCR_PLAN.md.
+    formulation, not a better weight; see docs/OCR_PLAN.md.
     """
     order = sorted(info, key=lambda t: (info[t]["t0"], -info[t]["n"]))
     groups: list[list[int]] = []
@@ -2578,6 +2581,12 @@ def main(argv=None) -> int:
                          "counts EVIDENCE (reid saturates ~40 crops), so inflating it "
                          "double-counts the same observation, whereas this is honestly "
                          "a weight.")
+    ap.add_argument("--static-prior", action="store_true",
+                    help="treat static tracks on this camera's known not-a-robot spots "
+                         "as not a robot (rtrack.static_prior; needs its cache built)")
+    ap.add_argument("--alli-strong", type=float, default=0.0, metavar="X",
+                    help="on STRONG bumper evidence (solve.ALLI_STRONG_*), make the wrong "
+                         "alliance cost X times the track's park cost extra (cpsat only)")
     ap.add_argument("--park", type=float, default=300.0,
                     help="cost of leaving a track unassigned; raise for coverage, "
                          "lower for purity (cpsat only)")
@@ -2629,7 +2638,7 @@ def main(argv=None) -> int:
     # OCR is off the live path. identity.json is honoured when a previous run left one
     # behind, but its absence is the normal case now, not an error: measured, blanking
     # it changed nothing once curator corrections were loaded (97% coverage, 76% mean
-    # custody, 0 conflicts, 11 cuts either way). See OCR_PLAN.md for why.
+    # custody, 0 conflicts, 11 cuts either way). See docs/OCR_PLAN.md for why.
     ident = (json.loads(ip.read_text(encoding="utf-8")) if ip.exists()
              else {"video": stem, "tracks": {}})
     pp = args.positions or (C.STAGE2_DIR / f"{stem}_positions.json")
@@ -2831,6 +2840,16 @@ def main(argv=None) -> int:
         from . import corrections as CO
         doc = CO.load(args.corrections)
         doc["labels"], superseded = CO.supersede(rows, doc["labels"])
+        # Fixed objects other matches on this camera called "not a robot" (see
+        # rtrack.static_prior). In memory only, and never on a track given a team here.
+        if args.static_prior:
+            from . import static_prior as _SP
+            _cam = args.calib_from or str(args.match).split("_")[0]
+            _extra = _SP.find(rows, args.match, _cam, doc["labels"])
+            if _extra:
+                doc["labels"] = doc["labels"] + _extra
+                print(f"[corrections] {len(_extra)} static track(s) on known not-a-robot "
+                      f"spots of camera {_cam} treated as not a robot")
         if superseded:
             print(f"[corrections] {len(superseded)} older-round label(s) superseded -- a "
                   f"later round labelled the same box on the same frame:")
@@ -3061,7 +3080,8 @@ def main(argv=None) -> int:
         S.KIN_CAP = args.kin_cap
         W = S.Weights(park=args.park, alli=args.alli_weight, vote=args.vote_weight,
                       kin=args.kin_weight, hold=args.hold_weight, app=args.app_weight,
-                      rebind=args.rebind_weight, continuity=args.continuity_weight)
+                      rebind=args.rebind_weight, continuity=args.continuity_weight,
+                      alli_strong=args.alli_strong)
 
         def run_solve(limit):
             a, t, m, u = S.solve(info, con, ident, red, blue, pinned or None,

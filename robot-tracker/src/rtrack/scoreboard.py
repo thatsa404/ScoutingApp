@@ -38,6 +38,11 @@ from .acquire import raw_path
 # only cost of looking wider is a little time.
 TITLE_TOP, TITLE_BOTTOM = 0.0, 0.14
 TITLE_LEFT, TITLE_RIGHT = 0.20, 0.80
+# THE OVERLAY IS NOT ALWAYS AT THE TOP. 2026nhrr (an offseason stream) puts the whole
+# scoreboard in a strip along the BOTTOM -- "Qualification 1 of 22" at ~80% of the height,
+# the roster just under it -- and with only the top bands searched a perfectly correct
+# qm1 was refused as "a different match". Both places are searched now.
+TITLE_BANDS = ((TITLE_TOP, TITLE_BOTTOM), (0.72, 0.88))
 
 # "Qualification 12 of 100". The WORD is not matched -- easyocr reliably reads its Q as an
 # O ("Oualification"), and requiring the word was what made the first version of this
@@ -52,6 +57,7 @@ NUM_RE = re.compile(r"(\d+)\s*of\s*(\d+)")
 # numbers agreeing with TBA's roster is very hard to produce by accident -- a different
 # match shares at most a team or two.
 TEAM_TOP, TEAM_BOTTOM = 0.02, 0.26
+TEAM_BANDS = ((TEAM_TOP, TEAM_BOTTOM), (0.78, 1.0))
 # Scores, fuel counts and the clock also land in this strip, so the read is INTERSECTED
 # with the expected roster rather than compared to it. Extra numbers cost nothing;
 # missing ones are what matters.
@@ -80,28 +86,32 @@ def _reader():
 def read_title(img) -> tuple[int, int] | None:
     """(match number, total) from one frame, or None if the title is not legible."""
     h, w = img.shape[:2]
-    crop = img[int(h * TITLE_TOP):int(h * TITLE_BOTTOM),
-               int(w * TITLE_LEFT):int(w * TITLE_RIGHT)]
-    if crop.size == 0:
-        return None
-    try:
-        txt = " ".join(t for _box, t, _conf in _reader().readtext(crop))
-    except Exception:
-        return None
-    m = NUM_RE.search(txt)
-    return (int(m.group(1)), int(m.group(2))) if m else None
+    for top, bottom in TITLE_BANDS:
+        crop = img[int(h * top):int(h * bottom), int(w * TITLE_LEFT):int(w * TITLE_RIGHT)]
+        if crop.size == 0:
+            continue
+        try:
+            txt = " ".join(t for _box, t, _conf in _reader().readtext(crop))
+        except Exception:
+            continue
+        m = NUM_RE.search(txt)
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    return None
 
 
 def read_teams(img) -> set[str]:
     """Every number visible in the team strip. Filtered by the caller, not here."""
     h, w = img.shape[:2]
-    band = img[int(h * TEAM_TOP):int(h * TEAM_BOTTOM), :]
-    if band.size == 0:
-        return set()
-    try:
-        toks = [t for _box, t, _conf in _reader().readtext(band)]
-    except Exception:
-        return set()
+    toks = []
+    for top, bottom in TEAM_BANDS:
+        band = img[int(h * top):int(h * bottom), :]
+        if band.size == 0:
+            continue
+        try:
+            toks += [t for _box, t, _conf in _reader().readtext(band)]
+        except Exception:
+            continue
     out = set()
     for t in toks:
         d = re.sub(r"\D", "", t)

@@ -748,7 +748,10 @@ def run_process(job: dict, report) -> tuple[int, int, list[str], bool]:
     keys = [f"{event}_{suf}" for suf in parse_matches(job.get("matches") or "")]
     if not keys:
         return 0, 0, [], True
-    cap = max(1, min(int(job.get("maxOutstanding") or MAX_OUTSTANDING_BUNDLES), 12))
+    # Up to 100 when the job asks: a THROUGHPUT test of a live event (2026nhrr) bundles
+    # every match as it is played with nobody curating, so a cap meant to protect a
+    # curator's attention would stop it after a handful. The default is unchanged.
+    cap = max(1, min(int(job.get("maxOutstanding") or MAX_OUTSTANDING_BUNDLES), 100))
 
     # A match that fails repeatedly is skipped rather than retried forever. Every
     # 2026necmp1 bundle failed at the votes step for days, and each pass spent a full
@@ -777,6 +780,16 @@ def run_process(job: dict, report) -> tuple[int, int, list[str], bool]:
     calib_path = C.CALIB_DIR / f"{calib_stem}.json"
     calib_note: list[str] = []        # report "waiting for calibration" once per pass
     waiting_rank = refreshed = 0      # see GUESS_REFRESH_NEXT / _PER_PASS
+    # NEW MATCHES FIRST. Refreshing the guesses on bundles already waiting is an
+    # improvement; bundling a match that has just been played is the job. Walking keys
+    # in order did the refreshes first, because waiting bundles have lower numbers -- live
+    # at 2026nhrr, four refreshes plus the event lock pushed qm9's clip to 9 minutes after
+    # the match instead of 2. So while any played match still lacks a bundle, no refreshes.
+    fresh_work = any(
+        not _curated(k) and k not in bundles and answers.get(k, 0.0) <= 0.0
+        and not _corrections_exist(k)
+        and ((C.RAW_DIR / f"{k}.mp4").exists() or _played(k))
+        for k in keys)
     why: dict[str, dict] = {}         # key -> {stage, reason}, persisted to the ledger below
     fetch_note: dict[str, str] = {}   # key -> why the per-match download failed, if it did
 
@@ -806,6 +819,12 @@ def run_process(job: dict, report) -> tuple[int, int, list[str], bool]:
             if detected_now >= DETECT_PER_PASS:
                 break                             # yield to the control poll
             suffix = key.split("_", 1)[1]
+            # LIVE EVENTS: a match that has not been played yet has no footage to fetch,
+            # and fetching it anyway is a failure -- three of which bench the match for
+            # good. So wait, without a strike, until TBA has its start time and the
+            # match plus the stream's delay has had time to happen.
+            if not (C.RAW_DIR / f"{key}.mp4").exists() and not _played(key):
+                continue
             if not (C.RAW_DIR / f"{key}.mp4").exists():
                 report(f"fetching {suffix}", len(curated), len(keys))
                 ra = [PY, "-m", "rtrack.replay", event, "--matches", suffix]
@@ -903,7 +922,8 @@ def run_process(job: dict, report) -> tuple[int, int, list[str], bool]:
         regues = False
         if bundles.get(key, 0.0) > answers.get(key, 0.0) and not stale:
             waiting_rank += 1
-            regues = (waiting_rank <= GUESS_REFRESH_NEXT
+            regues = (not fresh_work
+                      and waiting_rank <= GUESS_REFRESH_NEXT
                       and refreshed < GUESS_REFRESH_PER_PASS
                       and _guesses_stale(key, event))
             if not regues:
@@ -1080,6 +1100,47 @@ def publish_calib_bundle(camera: str, footage: str) -> tuple[bool, str]:
     if rc != 0:
         return False, failure_reason(tail, rc)
     return True, ""
+
+
+_PLAYED_CACHE: dict[str, tuple[float, dict]] = {}
+_STREAMS_CACHE: dict[str, list[str]] = {}
+PLAYED_AFTER_S = 150 + 60 + 90     # match + post-match pad + stream delay and slack
+
+
+def _played(key: str) -> bool:
+    """Has this match been played long enough ago for its footage to exist?"""
+    event = key.split("_", 1)[0]
+    hit = _PLAYED_CACHE.get(event)
+    if not hit or time.time() - hit[0] > 60:
+        try:
+            from . import tba as _tba
+            ms = {m["key"]: m for m in _tba.fetch(f"/event/{event}/matches/simple")}
+        except Exception:
+            return True               # cannot tell: fall back to the old behaviour
+        hit = _PLAYED_CACHE[event] = (time.time(), ms)
+    m = hit[1].get(key)
+    if not m:
+        return False                  # not on the schedule (yet): certainly not played
+    at = m.get("actual_time")
+    if not at and ((m.get("alliances") or {}).get("red") or {}).get("score", -1) >= 0:
+        at = m.get("predicted_time") or m.get("time")      # scored, but no start time posted
+    if not at:
+        return False
+    # RECORDED LIVE: ready the moment the recording covers the whole clip window, which
+    # is about a minute after play ends (the recorder runs ~10 s behind the stream) -- and
+    # never before, since cutting early is a failure and three of those bench the match.
+    try:
+        from . import record as _rec
+        from .replay import MATCH_S, PAD_AFTER_S, archive_for
+        if event not in _STREAMS_CACHE:
+            _STREAMS_CACHE[event] = [a["videoId"] for a in archive_for(event)]
+        for vid in _STREAMS_CACHE[event]:
+            segs = _rec.segments(vid)
+            if segs:
+                return segs[-1][0] + segs[-1][1] >= at + MATCH_S + PAD_AFTER_S + 5
+    except Exception:
+        pass
+    return time.time() > at + PLAYED_AFTER_S
 
 
 def run_calib(job: dict, report) -> tuple[int, int, list[str], bool]:

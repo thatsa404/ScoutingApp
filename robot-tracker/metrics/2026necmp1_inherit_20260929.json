@@ -1,0 +1,6903 @@
+{
+ "schemaVersion": 1,
+ "kind": "rtrack-metrics",
+ "event": "2026necmp1",
+ "createdAt": "2026-09-29T21:58:26+00:00",
+ "stages": [
+  "final"
+ ],
+ "folds": 3,
+ "summary": {
+  "final": {
+   "matches": 48,
+   "image": {
+    "n": 4867,
+    "correct": 0.9129,
+    "wrong": 0.0434,
+    "unassigned": 0.0394,
+    "missing": 0.0043
+   },
+   "track": {
+    "n": 2156,
+    "correct": 0.9615,
+    "wrong": 0.0297,
+    "unassigned": 0.0088
+   },
+   "frame": {
+    "n": 859,
+    "meanRobots": 5.67,
+    "allPresentAndCorrect": 0.6519,
+    "noWrongIdentity": 0.8242,
+    "noMissingRobot": 0.7835,
+    "perRobotCorrect": 0.9129,
+    "allCorrectByRobotCount": {
+     "2": 1.0,
+     "3": 0.917,
+     "4": 0.789,
+     "5": 0.671,
+     "6": 0.721,
+     "7": 0.158,
+     "8": 0.333,
+     "9": 0.0
+    }
+   },
+   "route": {
+    "routes": 288,
+    "meanLengthS": 118.4,
+    "verifiedShare": 0.3478,
+    "wrongShareOfVerified": 0.0432,
+    "knownWrongSeconds": {
+     "median": 1.0,
+     "mean": 1.8,
+     "p90": 4.8
+    },
+    "scaledWrongSeconds": {
+     "median": 2.8,
+     "mean": 5.1,
+     "p90": 13.3
+    }
+   },
+   "retention": {
+    "valid": 33743.8,
+    "kept": 32538.7,
+    "discardedBeforeSolve": 573.7,
+    "offView": 964.2,
+    "offField": 135.1,
+    "discardedNoTeam": 631.2,
+    "curatorRejected": 11.6,
+    "discardedShare": 0.0357
+   }
+  }
+ },
+ "perMatch": {
+  "2026necmp1_qm1": {
+   "final": {
+    "image": {
+     "correct": 87,
+     "wrong": 4,
+     "missing": 11,
+     "unassigned": 2
+    },
+    "track": {
+     "correct": 43,
+     "wrong": 3
+    },
+    "frames": [
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      5
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      6
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "125": {
+      "correct": 27.26,
+      "unverified": 42.4,
+      "wrong": 5.78
+     },
+     "10254": {
+      "unverified": 54.22,
+      "correct": 39.35
+     },
+     "509": {
+      "unverified": 54.89,
+      "correct": 43.6,
+      "wrong": 0.76
+     },
+     "9644": {
+      "unverified": 49.23,
+      "correct": 43.35
+     },
+     "58": {
+      "correct": 37.33,
+      "unverified": 39.6,
+      "wrong": 2.51
+     },
+     "1073": {
+      "wrong": 3.36,
+      "correct": 25.92,
+      "unverified": 38.29
+     }
+    },
+    "retention": {
+     "valid": 528.9,
+     "kept": 507.9,
+     "discardedBeforeSolve": 14.7,
+     "offView": 131.3,
+     "offField": 18.7,
+     "discardedNoTeam": 6.3,
+     "discardedShare": 0.0397
+    }
+   }
+  },
+  "2026necmp1_qm10": {
+   "final": {
+    "image": {
+     "correct": 101,
+     "unassigned": 7,
+     "wrong": 3
+    },
+    "track": {
+     "correct": 36,
+     "unassigned": 2,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      8,
+      1,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "175": {
+      "unverified": 67.32,
+      "correct": 36.53,
+      "wrong": 4.65
+     },
+     "10254": {
+      "unverified": 95.51,
+      "correct": 46.84
+     },
+     "2876": {
+      "correct": 45.91,
+      "unverified": 89.27,
+      "wrong": 1.49
+     },
+     "5112": {
+      "unverified": 103.67,
+      "correct": 57.81
+     },
+     "2370": {
+      "correct": 37.02,
+      "unverified": 83.0,
+      "wrong": 0.18
+     },
+     "3958": {
+      "unverified": 77.04,
+      "correct": 45.25,
+      "wrong": 0.6
+     }
+    },
+    "retention": {
+     "valid": 824.1,
+     "kept": 792.1,
+     "discardedNoTeam": 18.2,
+     "discardedBeforeSolve": 13.9,
+     "discardedShare": 0.039
+    }
+   }
+  },
+  "2026necmp1_qm11": {
+   "final": {
+    "image": {
+     "correct": 90,
+     "wrong": 5,
+     "unassigned": 6
+    },
+    "track": {
+     "correct": 23,
+     "wrong": 1,
+     "unassigned": 2
+    },
+    "frames": [
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "151": {
+      "unverified": 77.79,
+      "correct": 39.08,
+      "wrong": 3.62
+     },
+     "509": {
+      "correct": 48.45,
+      "unverified": 95.09,
+      "wrong": 0.6
+     },
+     "1729": {
+      "correct": 48.56,
+      "unverified": 90.62
+     },
+     "5813": {
+      "correct": 47.98,
+      "unverified": 97.0,
+      "wrong": 2.51
+     },
+     "3654": {
+      "wrong": 0.8,
+      "unverified": 71.24,
+      "correct": 46.6
+     },
+     "4925": {
+      "correct": 22.95,
+      "unverified": 46.89,
+      "wrong": 4.11
+     }
+    },
+    "retention": {
+     "valid": 785.0,
+     "kept": 743.9,
+     "discardedBeforeSolve": 12.6,
+     "discardedNoTeam": 28.5,
+     "discardedShare": 0.0524
+    }
+   }
+  },
+  "2026necmp1_qm12": {
+   "final": {
+    "image": {
+     "correct": 94,
+     "unassigned": 6,
+     "wrong": 6,
+     "missing": 1
+    },
+    "track": {
+     "correct": 36
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "2079": {
+      "correct": 42.2,
+      "unverified": 79.08
+     },
+     "4905": {
+      "correct": 49.98,
+      "unverified": 80.91,
+      "wrong": 1.38
+     },
+     "5000": {
+      "unverified": 45.27,
+      "correct": 36.31,
+      "wrong": 0.8
+     },
+     "2067": {
+      "correct": 47.2,
+      "unverified": 99.96,
+      "wrong": 0.09
+     },
+     "2170": {
+      "correct": 25.72,
+      "unverified": 54.29,
+      "wrong": 5.36
+     },
+     "230": {
+      "correct": 47.38,
+      "unverified": 87.42,
+      "wrong": 0.98
+     }
+    },
+    "retention": {
+     "valid": 729.3,
+     "kept": 704.3,
+     "discardedBeforeSolve": 12.3,
+     "discardedNoTeam": 12.7,
+     "discardedShare": 0.0343
+    }
+   }
+  },
+  "2026necmp1_qm13": {
+   "final": {
+    "image": {
+     "correct": 103,
+     "unassigned": 4,
+     "wrong": 2
+    },
+    "track": {
+     "correct": 55,
+     "wrong": 4
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      1,
+      0
+     ]
+    ],
+    "route": {
+     "125": {
+      "unverified": 63.57,
+      "correct": 40.47,
+      "wrong": 0.02
+     },
+     "2713": {
+      "unverified": 90.11,
+      "correct": 42.58,
+      "wrong": 0.78
+     },
+     "172": {
+      "unverified": 88.31,
+      "correct": 45.91
+     },
+     "8724": {
+      "correct": 47.78,
+      "unverified": 88.49
+     },
+     "58": {
+      "unverified": 62.28,
+      "correct": 38.33,
+      "wrong": 0.89
+     },
+     "3146": {
+      "unverified": 86.44,
+      "correct": 43.24,
+      "wrong": 0.53
+     }
+    },
+    "retention": {
+     "valid": 756.9,
+     "kept": 739.7,
+     "discardedBeforeSolve": 10.8,
+     "discardedNoTeam": 6.4,
+     "discardedShare": 0.0227
+    }
+   }
+  },
+  "2026necmp1_qm14": {
+   "final": {
+    "image": {
+     "correct": 65,
+     "wrong": 7
+    },
+    "track": {
+     "correct": 20,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "9710": {
+      "unverified": 96.85,
+      "correct": 24.1,
+      "wrong": 2.34
+     },
+     "11175": {
+      "unverified": 24.64,
+      "wrong": 12.18
+     },
+     "1512": {
+      "unverified": 83.31,
+      "correct": 33.26,
+      "wrong": 2.07
+     },
+     "10063": {
+      "unverified": 70.28,
+      "correct": 37.44
+     },
+     "10910": {
+      "unverified": 94.82,
+      "correct": 35.22,
+      "wrong": 0.22
+     },
+     "173": {
+      "unverified": 85.4,
+      "correct": 36.84,
+      "wrong": 0.09
+     }
+    },
+    "retention": {
+     "valid": 645.1,
+     "kept": 639.1,
+     "discardedBeforeSolve": 3.1,
+     "offView": 12.3,
+     "discardedNoTeam": 2.9,
+     "discardedShare": 0.0093
+    }
+   }
+  },
+  "2026necmp1_qm15": {
+   "final": {
+    "image": {
+     "correct": 92,
+     "wrong": 12
+    },
+    "track": {
+     "wrong": 5,
+     "correct": 21
+    },
+    "frames": [
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      3,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "571": {
+      "unverified": 72.17,
+      "correct": 35.28,
+      "wrong": 5.69
+     },
+     "8567": {
+      "correct": 52.23,
+      "unverified": 99.58
+     },
+     "8708": {
+      "unverified": 91.71,
+      "wrong": 0.76,
+      "correct": 51.47
+     },
+     "236": {
+      "unverified": 103.61,
+      "wrong": 0.44,
+      "correct": 58.87
+     },
+     "9644": {
+      "unverified": 85.78,
+      "correct": 39.24,
+      "wrong": 8.25
+     },
+     "155": {
+      "unverified": 81.15,
+      "correct": 31.31,
+      "wrong": 9.78
+     }
+    },
+    "retention": {}
+   }
+  },
+  "2026necmp1_qm16": {
+   "final": {
+    "image": {
+     "correct": 88,
+     "wrong": 14,
+     "unassigned": 2,
+     "missing": 1
+    },
+    "track": {
+     "correct": 27,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      6,
+      3,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      1
+     ]
+    ],
+    "route": {
+     "195": {
+      "correct": 33.68,
+      "unverified": 61.03,
+      "wrong": 10.23
+     },
+     "4311": {
+      "wrong": 1.38,
+      "correct": 47.94,
+      "unverified": 89.0
+     },
+     "133": {
+      "wrong": 9.43,
+      "unverified": 64.65,
+      "correct": 31.24
+     },
+     "348": {
+      "correct": 42.02,
+      "unverified": 94.18,
+      "wrong": 3.58
+     },
+     "1058": {
+      "correct": 46.13,
+      "unverified": 94.34,
+      "wrong": 1.38
+     },
+     "78": {
+      "wrong": 5.8,
+      "unverified": 73.59,
+      "correct": 34.28
+     }
+    },
+    "retention": {}
+   }
+  },
+  "2026necmp1_qm17": {
+   "final": {
+    "image": {
+     "correct": 94,
+     "wrong": 3,
+     "unassigned": 6
+    },
+    "track": {
+     "correct": 48,
+     "unassigned": 1
+    },
+    "frames": [
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "8709": {
+      "correct": 44.51,
+      "unverified": 95.61,
+      "wrong": 1.16
+     },
+     "5000": {
+      "correct": 34.15,
+      "unverified": 75.32,
+      "wrong": 2.85
+     },
+     "509": {
+      "correct": 50.81,
+      "unverified": 103.0
+     },
+     "1768": {
+      "correct": 32.22,
+      "unverified": 81.73,
+      "wrong": 1.56
+     },
+     "7127": {
+      "unverified": 92.23,
+      "wrong": 1.8,
+      "correct": 35.86
+     },
+     "3623": {
+      "unverified": 54.83,
+      "correct": 31.57,
+      "wrong": 0.73
+     }
+    },
+    "retention": {
+     "valid": 772.9,
+     "kept": 739.9,
+     "discardedBeforeSolve": 9.7,
+     "discardedNoTeam": 23.2,
+     "discardedShare": 0.0426
+    }
+   }
+  },
+  "2026necmp1_qm18": {
+   "final": {
+    "image": {
+     "correct": 97,
+     "wrong": 2,
+     "unassigned": 6
+    },
+    "track": {
+     "correct": 41
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      2,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      2
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "175": {
+      "unverified": 85.82,
+      "correct": 44.15,
+      "wrong": 0.29
+     },
+     "172": {
+      "correct": 38.91,
+      "unverified": 70.68,
+      "wrong": 0.73
+     },
+     "5687": {
+      "correct": 44.07,
+      "unverified": 76.02,
+      "wrong": 1.6
+     },
+     "58": {
+      "correct": 42.15,
+      "unverified": 71.48,
+      "wrong": 0.22
+     },
+     "131": {
+      "unverified": 81.97,
+      "correct": 45.14
+     },
+     "2170": {
+      "unverified": 101.41,
+      "correct": 51.89,
+      "wrong": 0.98
+     }
+    },
+    "retention": {
+     "valid": 783.6,
+     "kept": 757.5,
+     "discardedBeforeSolve": 11.2,
+     "discardedNoTeam": 14.9,
+     "discardedShare": 0.0333
+    }
+   }
+  },
+  "2026necmp1_qm19": {
+   "final": {
+    "image": {
+     "wrong": 9,
+     "correct": 83
+    },
+    "track": {
+     "correct": 37,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ]
+    ],
+    "route": {
+     "10063": {
+      "correct": 51.85,
+      "unverified": 99.05,
+      "wrong": 0.44
+     },
+     "2067": {
+      "correct": 46.58,
+      "unverified": 99.47
+     },
+     "151": {
+      "correct": 39.28,
+      "unverified": 84.66,
+      "wrong": 1.47
+     },
+     "8724": {
+      "correct": 45.53,
+      "unverified": 83.44
+     },
+     "5112": {
+      "wrong": 12.96,
+      "unverified": 6.16
+     },
+     "6324": {
+      "correct": 30.82,
+      "unverified": 72.81,
+      "wrong": 1.07
+     }
+    },
+    "retention": {
+     "valid": 689.5,
+     "kept": 675.6,
+     "discardedBeforeSolve": 12.6,
+     "discardedNoTeam": 1.3,
+     "discardedShare": 0.0202
+    }
+   }
+  },
+  "2026necmp1_qm2": {
+   "final": {
+    "image": {
+     "correct": 101,
+     "unassigned": 2
+    },
+    "track": {
+     "correct": 35
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "5687": {
+      "correct": 43.22,
+      "unverified": 62.79
+     },
+     "2876": {
+      "correct": 46.62,
+      "unverified": 67.21,
+      "wrong": 1.09
+     },
+     "1512": {
+      "correct": 44.13,
+      "unverified": 74.55,
+      "wrong": 1.0
+     },
+     "151": {
+      "unverified": 62.59,
+      "correct": 33.5,
+      "wrong": 0.2
+     },
+     "155": {
+      "correct": 51.89,
+      "unverified": 73.3,
+      "wrong": 0.69
+     },
+     "3623": {
+      "unverified": 69.85,
+      "correct": 39.22,
+      "wrong": 1.13
+     }
+    },
+    "retention": {
+     "valid": 684.1,
+     "kept": 673.0,
+     "discardedBeforeSolve": 4.6,
+     "offView": 60.0,
+     "offField": 1.3,
+     "discardedNoTeam": 6.6,
+     "discardedShare": 0.0164
+    }
+   }
+  },
+  "2026necmp1_qm20": {
+   "final": {
+    "image": {
+     "correct": 98,
+     "unassigned": 7,
+     "wrong": 2
+    },
+    "track": {
+     "correct": 53,
+     "unassigned": 2,
+     "wrong": 4
+    },
+    "frames": [
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "2079": {
+      "correct": 40.95,
+      "unverified": 76.46,
+      "wrong": 0.42
+     },
+     "125": {
+      "correct": 30.48,
+      "unverified": 63.74,
+      "wrong": 1.16
+     },
+     "2370": {
+      "wrong": 1.38,
+      "unverified": 62.81,
+      "correct": 30.75
+     },
+     "10910": {
+      "unverified": 90.96,
+      "correct": 51.98
+     },
+     "155": {
+      "unverified": 92.31,
+      "correct": 51.8,
+      "wrong": 0.47
+     },
+     "230": {
+      "unverified": 70.99,
+      "correct": 44.91
+     }
+    },
+    "retention": {
+     "valid": 745.6,
+     "kept": 711.6,
+     "discardedBeforeSolve": 13.2,
+     "discardedNoTeam": 20.8,
+     "offField": 11.0,
+     "discardedShare": 0.0456
+    }
+   }
+  },
+  "2026necmp1_qm21": {
+   "final": {
+    "image": {
+     "correct": 96,
+     "unassigned": 7,
+     "wrong": 3
+    },
+    "track": {
+     "correct": 41,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      1,
+      2
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      4,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "9710": {
+      "unverified": 95.2,
+      "correct": 41.15,
+      "wrong": 2.24
+     },
+     "8708": {
+      "correct": 38.39,
+      "unverified": 67.74,
+      "wrong": 3.78
+     },
+     "10254": {
+      "unverified": 86.86,
+      "correct": 41.96,
+      "wrong": 2.11
+     },
+     "4311": {
+      "correct": 52.38,
+      "unverified": 91.65,
+      "wrong": 1.8
+     },
+     "11175": {
+      "unverified": 69.55,
+      "correct": 31.61,
+      "wrong": 3.36
+     },
+     "1058": {
+      "correct": 43.2,
+      "unverified": 86.49,
+      "wrong": 1.31
+     }
+    },
+    "retention": {
+     "valid": 813.6,
+     "kept": 760.8,
+     "discardedNoTeam": 30.8,
+     "discardedBeforeSolve": 21.9,
+     "discardedShare": 0.0648
+    }
+   }
+  },
+  "2026necmp1_qm22": {
+   "final": {
+    "image": {
+     "correct": 91,
+     "unassigned": 3,
+     "wrong": 7
+    },
+    "track": {
+     "correct": 41,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      3,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      3,
+      0
+     ]
+    ],
+    "route": {
+     "2713": {
+      "correct": 38.82,
+      "unverified": 87.87,
+      "wrong": 3.56
+     },
+     "1512": {
+      "unverified": 101.87,
+      "correct": 32.13,
+      "wrong": 6.31
+     },
+     "236": {
+      "unverified": 101.92,
+      "correct": 51.65
+     },
+     "1768": {
+      "unverified": 67.86,
+      "correct": 28.39,
+      "wrong": 0.67
+     },
+     "5813": {
+      "correct": 38.29,
+      "unverified": 91.64,
+      "wrong": 0.91
+     },
+     "7127": {
+      "unverified": 75.93,
+      "correct": 41.69,
+      "wrong": 0.04
+     }
+    },
+    "retention": {
+     "valid": 798.4,
+     "kept": 769.5,
+     "discardedBeforeSolve": 14.0,
+     "discardedNoTeam": 14.8,
+     "discardedShare": 0.0361
+    }
+   }
+  },
+  "2026necmp1_qm23": {
+   "final": {
+    "image": {
+     "correct": 62,
+     "unassigned": 8,
+     "wrong": 9
+    },
+    "track": {
+     "correct": 20
+    },
+    "frames": [
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      1,
+      0
+     ],
+     [
+      5,
+      3,
+      0
+     ],
+     [
+      7,
+      2,
+      1
+     ],
+     [
+      4,
+      1,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      1,
+      2
+     ],
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "571": {
+      "correct": 27.41,
+      "unverified": 102.74,
+      "wrong": 3.94
+     },
+     "8709": {
+      "unverified": 102.43,
+      "correct": 41.95,
+      "wrong": 0.02
+     },
+     "348": {
+      "unverified": 87.98,
+      "correct": 33.33,
+      "wrong": 2.0
+     },
+     "3654": {
+      "unverified": 102.87,
+      "correct": 24.39,
+      "wrong": 5.71
+     },
+     "1073": {
+      "correct": 14.56,
+      "unverified": 88.96,
+      "wrong": 4.31
+     },
+     "78": {
+      "correct": 28.7,
+      "unverified": 79.29,
+      "wrong": 1.0
+     }
+    },
+    "retention": {
+     "valid": 814.0,
+     "kept": 751.6,
+     "discardedBeforeSolve": 15.9,
+     "discardedNoTeam": 46.5,
+     "discardedShare": 0.0767
+    }
+   }
+  },
+  "2026necmp1_qm24": {
+   "final": {
+    "image": {
+     "correct": 106,
+     "wrong": 4,
+     "unassigned": 4
+    },
+    "track": {
+     "correct": 51
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      8,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      7,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "8567": {
+      "correct": 47.89,
+      "unverified": 90.83
+     },
+     "195": {
+      "unverified": 88.58,
+      "correct": 41.98
+     },
+     "3146": {
+      "unverified": 81.0,
+      "correct": 44.87,
+      "wrong": 3.27
+     },
+     "2876": {
+      "correct": 45.44,
+      "unverified": 82.62,
+      "wrong": 1.0
+     },
+     "4925": {
+      "correct": 57.28,
+      "unverified": 106.05
+     },
+     "173": {
+      "correct": 29.51,
+      "unverified": 60.36,
+      "wrong": 1.62
+     }
+    },
+    "retention": {
+     "valid": 833.7,
+     "kept": 782.3,
+     "discardedNoTeam": 12.8,
+     "discardedBeforeSolve": 38.7,
+     "discardedShare": 0.0618
+    }
+   }
+  },
+  "2026necmp1_qm25": {
+   "final": {
+    "image": {
+     "correct": 96,
+     "unassigned": 9,
+     "wrong": 5
+    },
+    "track": {
+     "correct": 35,
+     "wrong": 3
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      7,
+      2,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "133": {
+      "unverified": 79.37,
+      "correct": 32.06,
+      "wrong": 5.34
+     },
+     "9644": {
+      "correct": 38.58,
+      "unverified": 66.97,
+      "wrong": 2.25
+     },
+     "1729": {
+      "unverified": 91.84,
+      "correct": 41.58,
+      "wrong": 1.78
+     },
+     "3958": {
+      "unverified": 86.24,
+      "correct": 44.47,
+      "wrong": 3.63
+     },
+     "4905": {
+      "unverified": 98.14,
+      "correct": 47.4
+     },
+     "3623": {
+      "unverified": 91.78,
+      "correct": 39.53,
+      "wrong": 3.8
+     }
+    },
+    "retention": {
+     "valid": 827.9,
+     "kept": 774.7,
+     "discardedNoTeam": 39.1,
+     "discardedBeforeSolve": 14.1,
+     "discardedShare": 0.0643
+    }
+   }
+  },
+  "2026necmp1_qm26": {
+   "final": {
+    "image": {
+     "correct": 102,
+     "unassigned": 4
+    },
+    "track": {
+     "correct": 31
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      2
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "9710": {
+      "unverified": 88.58,
+      "correct": 41.82
+     },
+     "4311": {
+      "unverified": 100.27,
+      "correct": 51.82,
+      "wrong": 0.91
+     },
+     "5000": {
+      "correct": 42.62,
+      "unverified": 71.3
+     },
+     "509": {
+      "unverified": 82.04,
+      "correct": 41.91,
+      "wrong": 1.0
+     },
+     "8724": {
+      "correct": 36.4,
+      "unverified": 73.88,
+      "wrong": 0.64
+     },
+     "131": {
+      "correct": 36.82,
+      "unverified": 84.53,
+      "wrong": 0.64
+     }
+    },
+    "retention": {
+     "valid": 776.7,
+     "kept": 755.2,
+     "discardedBeforeSolve": 8.4,
+     "discardedNoTeam": 13.0,
+     "discardedShare": 0.0276
+    }
+   }
+  },
+  "2026necmp1_qm27": {
+   "final": {
+    "image": {
+     "correct": 99,
+     "unassigned": 5
+    },
+    "track": {
+     "correct": 56,
+     "unassigned": 1
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "125": {
+      "correct": 26.93,
+      "unverified": 76.21,
+      "wrong": 0.58
+     },
+     "8708": {
+      "unverified": 85.0,
+      "correct": 47.22,
+      "wrong": 0.76
+     },
+     "2067": {
+      "correct": 38.0,
+      "unverified": 80.26,
+      "wrong": 0.02
+     },
+     "1058": {
+      "unverified": 83.64,
+      "correct": 41.75
+     },
+     "5813": {
+      "unverified": 95.96,
+      "correct": 49.82
+     },
+     "2370": {
+      "correct": 35.75,
+      "unverified": 75.24,
+      "wrong": 0.13
+     }
+    },
+    "retention": {
+     "offView": 2.8,
+     "valid": 765.2,
+     "kept": 737.3,
+     "discardedNoTeam": 18.4,
+     "discardedBeforeSolve": 9.6,
+     "discardedShare": 0.0366
+    }
+   }
+  },
+  "2026necmp1_qm28": {
+   "final": {
+    "image": {
+     "correct": 105,
+     "unassigned": 3,
+     "wrong": 1
+    },
+    "track": {
+     "correct": 48
+    },
+    "frames": [
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "571": {
+      "correct": 47.16,
+      "unverified": 91.38
+     },
+     "2079": {
+      "correct": 38.91,
+      "unverified": 73.15
+     },
+     "10254": {
+      "correct": 49.34,
+      "unverified": 90.27
+     },
+     "172": {
+      "correct": 43.29,
+      "unverified": 89.58
+     },
+     "151": {
+      "correct": 40.07,
+      "unverified": 80.33,
+      "wrong": 0.33
+     },
+     "3654": {
+      "correct": 49.31,
+      "unverified": 95.31,
+      "wrong": 0.93
+     }
+    },
+    "retention": {
+     "valid": 822.7,
+     "kept": 789.4,
+     "discardedNoTeam": 20.3,
+     "discardedBeforeSolve": 13.0,
+     "discardedShare": 0.0405
+    }
+   }
+  },
+  "2026necmp1_qm29": {
+   "final": {
+    "image": {
+     "correct": 95,
+     "wrong": 2,
+     "unassigned": 4
+    },
+    "track": {
+     "correct": 65,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "8567": {
+      "correct": 29.46,
+      "unverified": 56.78,
+      "wrong": 0.67
+     },
+     "2713": {
+      "correct": 41.53,
+      "unverified": 93.0
+     },
+     "2876": {
+      "correct": 46.45,
+      "unverified": 95.29
+     },
+     "11175": {
+      "correct": 30.82,
+      "unverified": 87.24,
+      "wrong": 2.58
+     },
+     "10063": {
+      "correct": 36.82,
+      "unverified": 94.65
+     },
+     "1073": {
+      "correct": 41.6,
+      "unverified": 75.93
+     }
+    },
+    "retention": {
+     "valid": 756.7,
+     "kept": 732.8,
+     "discardedBeforeSolve": 10.4,
+     "offField": 8.3,
+     "discardedNoTeam": 13.5,
+     "discardedShare": 0.0316
+    }
+   }
+  },
+  "2026necmp1_qm3": {
+   "final": {
+    "image": {
+     "correct": 91,
+     "unassigned": 9,
+     "wrong": 3
+    },
+    "track": {
+     "correct": 33
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      7,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "8709": {
+      "unverified": 97.16,
+      "correct": 54.01,
+      "wrong": 0.29
+     },
+     "11175": {
+      "unverified": 74.33,
+      "correct": 36.97,
+      "wrong": 0.22
+     },
+     "2067": {
+      "correct": 34.08,
+      "unverified": 81.42,
+      "wrong": 0.82
+     },
+     "1729": {
+      "unverified": 92.31,
+      "correct": 46.87,
+      "wrong": 0.36
+     },
+     "131": {
+      "correct": 30.3,
+      "unverified": 66.39,
+      "wrong": 2.18
+     },
+     "5112": {
+      "unverified": 75.9,
+      "correct": 40.77,
+      "wrong": 4.05
+     }
+    },
+    "retention": {
+     "valid": 778.7,
+     "kept": 738.4,
+     "discardedBeforeSolve": 14.3,
+     "curatorRejected": 5.2,
+     "discardedNoTeam": 26.0,
+     "discardedShare": 0.0518
+    }
+   }
+  },
+  "2026necmp1_qm30": {
+   "final": {
+    "image": {
+     "correct": 103,
+     "wrong": 3,
+     "unassigned": 5
+    },
+    "track": {
+     "correct": 54,
+     "wrong": 3
+    },
+    "frames": [
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "5687": {
+      "unverified": 79.31,
+      "correct": 36.33,
+      "wrong": 0.29
+     },
+     "8709": {
+      "unverified": 87.04,
+      "correct": 43.62,
+      "wrong": 0.6
+     },
+     "236": {
+      "unverified": 96.82,
+      "correct": 53.67,
+      "wrong": 0.29
+     },
+     "1729": {
+      "unverified": 95.34,
+      "correct": 52.85
+     },
+     "10910": {
+      "unverified": 92.6,
+      "correct": 47.71,
+      "wrong": 1.56
+     },
+     "230": {
+      "unverified": 76.59,
+      "correct": 34.02,
+      "wrong": 0.42
+     }
+    },
+    "retention": {
+     "offView": 2.9,
+     "valid": 835.5,
+     "kept": 799.1,
+     "discardedBeforeSolve": 8.8,
+     "discardedNoTeam": 27.6,
+     "discardedShare": 0.0436
+    }
+   }
+  },
+  "2026necmp1_qm31": {
+   "final": {
+    "image": {
+     "correct": 78,
+     "wrong": 6
+    },
+    "track": {
+     "correct": 62,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "195": {
+      "unverified": 84.98,
+      "correct": 39.73,
+      "wrong": 1.31
+     },
+     "1512": {
+      "correct": 13.07,
+      "unverified": 24.39,
+      "wrong": 7.56
+     },
+     "9644": {
+      "correct": 38.06,
+      "unverified": 80.64,
+      "wrong": 0.6
+     },
+     "5112": {
+      "unverified": 98.18,
+      "correct": 40.24,
+      "wrong": 1.27
+     },
+     "2170": {
+      "unverified": 33.68,
+      "correct": 19.61,
+      "wrong": 1.8
+     },
+     "4925": {
+      "unverified": 108.41,
+      "correct": 51.8
+     }
+    },
+    "retention": {
+     "valid": 653.7,
+     "kept": 645.3,
+     "discardedBeforeSolve": 8.3,
+     "discardedNoTeam": 0.1,
+     "discardedShare": 0.0128
+    }
+   }
+  },
+  "2026necmp1_qm32": {
+   "final": {
+    "image": {
+     "correct": 90,
+     "wrong": 6,
+     "unassigned": 1
+    },
+    "track": {
+     "correct": 48,
+     "unassigned": 1
+    },
+    "frames": [
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ]
+    ],
+    "route": {
+     "175": {
+      "unverified": 96.96,
+      "correct": 46.58
+     },
+     "3958": {
+      "unverified": 93.49,
+      "correct": 33.53,
+      "wrong": 5.14
+     },
+     "7127": {
+      "unverified": 55.6,
+      "correct": 25.94,
+      "wrong": 4.2
+     },
+     "78": {
+      "unverified": 71.68,
+      "correct": 31.99,
+      "wrong": 0.24
+     },
+     "3146": {
+      "unverified": 99.29,
+      "correct": 43.89,
+      "wrong": 5.36
+     },
+     "3623": {
+      "unverified": 81.75,
+      "correct": 48.42,
+      "wrong": 0.09
+     }
+    },
+    "retention": {
+     "valid": 761.6,
+     "kept": 744.2,
+     "discardedBeforeSolve": 9.5,
+     "discardedNoTeam": 8.0,
+     "discardedShare": 0.023
+    }
+   }
+  },
+  "2026necmp1_qm33": {
+   "final": {
+    "image": {
+     "correct": 90,
+     "unassigned": 5,
+     "wrong": 5
+    },
+    "track": {
+     "correct": 53
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      2
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "4905": {
+      "correct": 25.41,
+      "unverified": 57.19,
+      "wrong": 3.38
+     },
+     "133": {
+      "correct": 38.75,
+      "unverified": 85.33,
+      "wrong": 0.09
+     },
+     "348": {
+      "correct": 36.0,
+      "unverified": 91.91,
+      "wrong": 3.2
+     },
+     "155": {
+      "correct": 45.96,
+      "unverified": 89.44
+     },
+     "6324": {
+      "correct": 57.83,
+      "unverified": 104.12
+     },
+     "173": {
+      "correct": 33.08,
+      "unverified": 94.51,
+      "wrong": 3.82
+     }
+    },
+    "retention": {
+     "valid": 783.6,
+     "kept": 770.0,
+     "discardedNoTeam": 9.4,
+     "discardedBeforeSolve": 4.2,
+     "discardedShare": 0.0174
+    }
+   }
+  },
+  "2026necmp1_qm34": {
+   "final": {
+    "image": {
+     "correct": 95,
+     "wrong": 5,
+     "unassigned": 2
+    },
+    "track": {
+     "correct": 53,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "8567": {
+      "correct": 42.2,
+      "unverified": 85.02,
+      "wrong": 1.31
+     },
+     "172": {
+      "correct": 23.44,
+      "unverified": 55.38,
+      "wrong": 3.8
+     },
+     "2067": {
+      "wrong": 0.33,
+      "correct": 48.4,
+      "unverified": 99.43
+     },
+     "1768": {
+      "correct": 36.06,
+      "unverified": 69.39,
+      "wrong": 2.38
+     },
+     "58": {
+      "correct": 40.69,
+      "unverified": 76.33,
+      "wrong": 0.18
+     },
+     "3654": {
+      "correct": 49.2,
+      "unverified": 94.94,
+      "wrong": 1.16
+     }
+    },
+    "retention": {
+     "valid": 748.3,
+     "kept": 729.6,
+     "discardedBeforeSolve": 13.9,
+     "discardedNoTeam": 4.7,
+     "discardedShare": 0.0249
+    }
+   }
+  },
+  "2026necmp1_qm35": {
+   "final": {
+    "image": {
+     "correct": 94,
+     "unassigned": 7,
+     "wrong": 4
+    },
+    "track": {
+     "correct": 41,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      3,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "9710": {
+      "unverified": 70.9,
+      "correct": 32.04,
+      "wrong": 1.89
+     },
+     "2713": {
+      "correct": 42.68,
+      "unverified": 83.5,
+      "wrong": 1.25
+     },
+     "5687": {
+      "unverified": 69.21,
+      "correct": 39.81,
+      "wrong": 1.74
+     },
+     "8709": {
+      "unverified": 97.11,
+      "correct": 44.49,
+      "wrong": 1.18
+     },
+     "5813": {
+      "correct": 44.6,
+      "unverified": 88.06,
+      "wrong": 0.13
+     },
+     "2370": {
+      "unverified": 67.71,
+      "correct": 34.49,
+      "wrong": 2.2
+     }
+    },
+    "retention": {
+     "valid": 753.8,
+     "kept": 723.0,
+     "discardedNoTeam": 15.5,
+     "discardedBeforeSolve": 15.4,
+     "discardedShare": 0.041
+    }
+   }
+  },
+  "2026necmp1_qm36": {
+   "final": {
+    "image": {
+     "correct": 86,
+     "wrong": 11,
+     "unassigned": 7
+    },
+    "track": {
+     "correct": 44,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      2,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      2,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "571": {
+      "wrong": 6.6,
+      "correct": 22.75,
+      "unverified": 58.78
+     },
+     "5000": {
+      "correct": 39.82,
+      "unverified": 74.66
+     },
+     "236": {
+      "wrong": 2.33,
+      "unverified": 94.76,
+      "correct": 42.86
+     },
+     "1058": {
+      "correct": 40.73,
+      "unverified": 87.51,
+      "wrong": 2.0
+     },
+     "2170": {
+      "correct": 29.08,
+      "unverified": 68.86,
+      "wrong": 7.38
+     },
+     "1073": {
+      "correct": 40.71,
+      "unverified": 87.47,
+      "wrong": 1.02
+     }
+    },
+    "retention": {
+     "valid": 722.1,
+     "kept": 707.3,
+     "discardedBeforeSolve": 5.8,
+     "discardedNoTeam": 9.0,
+     "discardedShare": 0.0205
+    }
+   }
+  },
+  "2026necmp1_qm37": {
+   "final": {
+    "image": {
+     "wrong": 10,
+     "correct": 76
+    },
+    "track": {
+     "correct": 36,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      2,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ]
+    ],
+    "route": {
+     "4311": {
+      "correct": 46.65,
+      "unverified": 88.96,
+      "wrong": 0.02
+     },
+     "151": {
+      "correct": 44.33,
+      "unverified": 95.27
+     },
+     "9644": {
+      "correct": 21.06,
+      "unverified": 73.62,
+      "wrong": 1.76
+     },
+     "8724": {
+      "correct": 44.18,
+      "unverified": 88.82,
+      "wrong": 2.4
+     },
+     "10910": {
+      "correct": 41.6,
+      "unverified": 79.79
+     },
+     "7127": {
+      "wrong": 16.58,
+      "unverified": 16.97
+     }
+    },
+    "retention": {
+     "valid": 667.1,
+     "kept": 662.0,
+     "discardedBeforeSolve": 4.8,
+     "discardedNoTeam": 0.3,
+     "discardedShare": 0.0076
+    }
+   }
+  },
+  "2026necmp1_qm38": {
+   "final": {
+    "image": {
+     "correct": 95,
+     "wrong": 8,
+     "unassigned": 2
+    },
+    "track": {
+     "correct": 48,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      2,
+      0
+     ]
+    ],
+    "route": {
+     "8708": {
+      "unverified": 63.56,
+      "correct": 34.86,
+      "wrong": 2.96
+     },
+     "2876": {
+      "unverified": 90.09,
+      "correct": 37.37,
+      "wrong": 3.56
+     },
+     "230": {
+      "unverified": 94.8,
+      "correct": 47.18,
+      "wrong": 0.73
+     },
+     "3958": {
+      "unverified": 85.02,
+      "correct": 45.4,
+      "wrong": 0.96
+     },
+     "173": {
+      "unverified": 64.79,
+      "correct": 37.73,
+      "wrong": 0.22
+     },
+     "3623": {
+      "unverified": 92.33,
+      "correct": 39.84,
+      "wrong": 5.03
+     }
+    },
+    "retention": {
+     "offView": 2.8,
+     "valid": 762.7,
+     "kept": 746.4,
+     "discardedBeforeSolve": 11.0,
+     "discardedNoTeam": 5.3,
+     "discardedShare": 0.0214
+    }
+   }
+  },
+  "2026necmp1_qm39": {
+   "final": {
+    "image": {
+     "correct": 98,
+     "missing": 2,
+     "unassigned": 7,
+     "wrong": 4
+    },
+    "track": {
+     "correct": 57,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      9,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      1,
+      2
+     ],
+     [
+      6,
+      3,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "10254": {
+      "unverified": 95.09,
+      "correct": 42.11,
+      "wrong": 1.89
+     },
+     "4905": {
+      "unverified": 89.33,
+      "correct": 36.42,
+      "wrong": 1.93
+     },
+     "1512": {
+      "correct": 42.93,
+      "unverified": 92.87,
+      "wrong": 2.35
+     },
+     "131": {
+      "correct": 48.76,
+      "unverified": 99.65,
+      "wrong": 0.93
+     },
+     "6324": {
+      "unverified": 79.53,
+      "correct": 33.35,
+      "wrong": 1.93
+     },
+     "3146": {
+      "unverified": 88.42,
+      "wrong": 1.38,
+      "correct": 51.4
+     }
+    },
+    "retention": {
+     "valid": 856.8,
+     "kept": 810.3,
+     "discardedBeforeSolve": 26.7,
+     "discardedNoTeam": 19.8,
+     "discardedShare": 0.0543
+    }
+   }
+  },
+  "2026necmp1_qm4": {
+   "final": {
+    "image": {
+     "correct": 93,
+     "unassigned": 4
+    },
+    "track": {
+     "correct": 35
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      2
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "2713": {
+      "correct": 39.24,
+      "unverified": 32.95,
+      "wrong": 0.51
+     },
+     "10910": {
+      "unverified": 30.73,
+      "correct": 51.51
+     },
+     "3958": {
+      "correct": 38.73,
+      "unverified": 27.01
+     },
+     "4925": {
+      "unverified": 30.02,
+      "correct": 50.09
+     },
+     "6324": {
+      "correct": 36.75,
+      "unverified": 25.5,
+      "wrong": 0.09
+     },
+     "4905": {
+      "correct": 35.8,
+      "unverified": 17.96
+     }
+    },
+    "retention": {
+     "valid": 435.4,
+     "kept": 416.9,
+     "discardedNoTeam": 8.0,
+     "discardedBeforeSolve": 10.5,
+     "offView": 312.0,
+     "offField": 48.8,
+     "discardedShare": 0.0425
+    }
+   }
+  },
+  "2026necmp1_qm40": {
+   "final": {
+    "image": {
+     "correct": 90,
+     "unassigned": 2,
+     "wrong": 4
+    },
+    "track": {
+     "correct": 25,
+     "unassigned": 1
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      2,
+      0
+     ]
+    ],
+    "route": {
+     "133": {
+      "correct": 34.57,
+      "unverified": 46.09,
+      "wrong": 3.53
+     },
+     "11175": {
+      "unverified": 31.44,
+      "correct": 19.74,
+      "wrong": 1.42
+     },
+     "509": {
+      "correct": 30.86,
+      "unverified": 50.56,
+      "wrong": 5.31
+     },
+     "58": {
+      "correct": 39.44,
+      "unverified": 61.74,
+      "wrong": 2.0
+     },
+     "4925": {
+      "correct": 47.78,
+      "unverified": 56.65,
+      "wrong": 1.73
+     },
+     "78": {
+      "correct": 43.6,
+      "unverified": 53.12,
+      "wrong": 0.67
+     }
+    },
+    "retention": {
+     "offView": 20.0,
+     "valid": 547.3,
+     "kept": 530.3,
+     "discardedBeforeSolve": 11.4,
+     "offField": 1.8,
+     "discardedNoTeam": 5.6,
+     "discardedShare": 0.0311
+    }
+   }
+  },
+  "2026necmp1_qm41": {
+   "final": {
+    "image": {
+     "correct": 100,
+     "wrong": 2,
+     "unassigned": 3
+    },
+    "track": {
+     "correct": 55
+    },
+    "frames": [
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "2079": {
+      "unverified": 90.07,
+      "correct": 41.84,
+      "wrong": 0.76
+     },
+     "125": {
+      "unverified": 62.03,
+      "wrong": 5.36,
+      "correct": 25.03
+     },
+     "348": {
+      "unverified": 107.92,
+      "correct": 50.36
+     },
+     "10063": {
+      "unverified": 89.11,
+      "correct": 45.89
+     },
+     "1729": {
+      "unverified": 91.09,
+      "correct": 51.11
+     },
+     "5112": {
+      "unverified": 92.18,
+      "wrong": 3.14,
+      "correct": 45.95
+     }
+    },
+    "retention": {
+     "offView": 2.8,
+     "valid": 822.9,
+     "kept": 801.8,
+     "discardedNoTeam": 5.8,
+     "discardedBeforeSolve": 15.3,
+     "discardedShare": 0.0256
+    }
+   }
+  },
+  "2026necmp1_qm42": {
+   "final": {
+    "image": {
+     "correct": 104,
+     "unassigned": 4
+    },
+    "track": {
+     "correct": 46,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      2
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "175": {
+      "correct": 37.95,
+      "unverified": 94.91,
+      "wrong": 1.16
+     },
+     "195": {
+      "correct": 27.04,
+      "unverified": 72.97,
+      "wrong": 1.31
+     },
+     "8724": {
+      "correct": 43.33,
+      "unverified": 85.73,
+      "wrong": 0.33
+     },
+     "1768": {
+      "correct": 44.53,
+      "unverified": 86.15,
+      "wrong": 0.44
+     },
+     "155": {
+      "correct": 51.83,
+      "unverified": 84.04
+     },
+     "1073": {
+      "correct": 45.15,
+      "unverified": 77.02,
+      "wrong": 0.49
+     }
+    },
+    "retention": {
+     "valid": 767.3,
+     "kept": 754.4,
+     "discardedBeforeSolve": 8.2,
+     "discardedNoTeam": 4.7,
+     "discardedShare": 0.0168
+    }
+   }
+  },
+  "2026necmp1_qm43": {
+   "final": {
+    "image": {
+     "correct": 83,
+     "unassigned": 1,
+     "wrong": 8
+    },
+    "track": {
+     "correct": 37,
+     "wrong": 3
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "9710": {
+      "unverified": 104.43,
+      "correct": 47.02,
+      "wrong": 2.64
+     },
+     "2067": {
+      "correct": 34.59,
+      "unverified": 76.33,
+      "wrong": 3.34
+     },
+     "9644": {
+      "correct": 33.57,
+      "unverified": 55.31
+     },
+     "3654": {
+      "unverified": 106.32,
+      "correct": 52.23
+     },
+     "3958": {
+      "correct": 49.11,
+      "unverified": 93.27,
+      "wrong": 1.42
+     },
+     "7127": {
+      "unverified": 3.98,
+      "wrong": 9.23
+     }
+    },
+    "retention": {
+     "valid": 683.8,
+     "kept": 672.8,
+     "discardedBeforeSolve": 10.6,
+     "discardedNoTeam": 0.4,
+     "discardedShare": 0.0161
+    }
+   }
+  },
+  "2026necmp1_qm44": {
+   "final": {
+    "image": {
+     "correct": 91,
+     "wrong": 7,
+     "unassigned": 6
+    },
+    "track": {
+     "correct": 38,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      7,
+      3,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      2,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "4905": {
+      "unverified": 72.7,
+      "correct": 28.88,
+      "wrong": 3.13
+     },
+     "8709": {
+      "correct": 39.06,
+      "unverified": 86.4
+     },
+     "2876": {
+      "correct": 37.77,
+      "unverified": 79.5,
+      "wrong": 6.07
+     },
+     "1512": {
+      "correct": 31.12,
+      "unverified": 82.58,
+      "wrong": 5.87
+     },
+     "1058": {
+      "unverified": 78.19,
+      "correct": 37.22,
+      "wrong": 3.47
+     },
+     "3146": {
+      "correct": 42.53,
+      "unverified": 88.13,
+      "wrong": 2.53
+     }
+    },
+    "retention": {
+     "offView": 3.9,
+     "valid": 768.5,
+     "kept": 725.2,
+     "discardedBeforeSolve": 16.9,
+     "discardedNoTeam": 26.4,
+     "discardedShare": 0.0563
+    }
+   }
+  },
+  "2026necmp1_qm45": {
+   "final": {
+    "image": {
+     "correct": 99,
+     "unassigned": 7,
+     "wrong": 4,
+     "missing": 1
+    },
+    "track": {
+     "correct": 49,
+     "unassigned": 4,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      7,
+      0,
+      2
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      7,
+      2,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "2713": {
+      "correct": 43.69,
+      "unverified": 92.11,
+      "wrong": 3.87
+     },
+     "10254": {
+      "correct": 49.98,
+      "unverified": 88.36,
+      "wrong": 2.95
+     },
+     "151": {
+      "correct": 38.46,
+      "unverified": 80.95,
+      "wrong": 2.38
+     },
+     "2170": {
+      "correct": 41.24,
+      "unverified": 85.69,
+      "wrong": 5.45
+     },
+     "78": {
+      "correct": 36.73,
+      "unverified": 77.93
+     },
+     "173": {
+      "correct": 25.61,
+      "unverified": 67.81,
+      "wrong": 5.29
+     }
+    },
+    "retention": {
+     "valid": 793.3,
+     "kept": 748.5,
+     "discardedNoTeam": 19.0,
+     "discardedBeforeSolve": 25.7,
+     "discardedShare": 0.0563
+    }
+   }
+  },
+  "2026necmp1_qm46": {
+   "final": {
+    "image": {
+     "correct": 97,
+     "unassigned": 4,
+     "wrong": 1
+    },
+    "track": {
+     "correct": 50
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      3,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "2079": {
+      "correct": 41.49,
+      "unverified": 76.77,
+      "wrong": 0.8
+     },
+     "4311": {
+      "correct": 39.69,
+      "unverified": 80.17,
+      "wrong": 0.13
+     },
+     "133": {
+      "correct": 28.06,
+      "unverified": 76.95,
+      "wrong": 2.25
+     },
+     "5687": {
+      "correct": 39.24,
+      "unverified": 80.3,
+      "wrong": 0.29
+     },
+     "5112": {
+      "correct": 53.96,
+      "unverified": 99.87,
+      "wrong": 0.22
+     },
+     "3623": {
+      "correct": 46.67,
+      "unverified": 90.73,
+      "wrong": 0.13
+     }
+    },
+    "retention": {
+     "valid": 774.3,
+     "kept": 757.7,
+     "discardedBeforeSolve": 3.3,
+     "discardedNoTeam": 13.2,
+     "discardedShare": 0.0213
+    }
+   }
+  },
+  "2026necmp1_qm47": {
+   "final": {
+    "image": {
+     "correct": 89,
+     "unassigned": 5,
+     "wrong": 3
+    },
+    "track": {
+     "unassigned": 1,
+     "correct": 52,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      2
+     ],
+     [
+      3,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      1
+     ],
+     [
+      5,
+      1,
+      0
+     ]
+    ],
+    "route": {
+     "571": {
+      "unverified": 68.61,
+      "wrong": 1.27,
+      "correct": 27.15
+     },
+     "125": {
+      "correct": 33.62,
+      "unverified": 69.68,
+      "wrong": 1.58
+     },
+     "8708": {
+      "correct": 43.13,
+      "unverified": 85.66,
+      "wrong": 0.4
+     },
+     "172": {
+      "correct": 38.07,
+      "unverified": 83.8,
+      "wrong": 1.62
+     },
+     "11175": {
+      "correct": 32.68,
+      "unverified": 61.27,
+      "wrong": 1.04
+     },
+     "131": {
+      "wrong": 2.38,
+      "unverified": 83.89,
+      "correct": 36.69
+     }
+    },
+    "retention": {
+     "valid": 696.9,
+     "kept": 672.5,
+     "discardedNoTeam": 17.2,
+     "discardedBeforeSolve": 7.1,
+     "curatorRejected": 6.4,
+     "discardedShare": 0.0349
+    }
+   }
+  },
+  "2026necmp1_qm48": {
+   "final": {
+    "image": {
+     "correct": 92,
+     "unassigned": 1,
+     "wrong": 3
+    },
+    "track": {
+     "correct": 38
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "195": {
+      "correct": 47.69,
+      "unverified": 77.35
+     },
+     "236": {
+      "correct": 42.24,
+      "unverified": 83.93,
+      "wrong": 0.29
+     },
+     "58": {
+      "correct": 28.17,
+      "unverified": 66.19,
+      "wrong": 6.49
+     },
+     "1729": {
+      "correct": 50.54,
+      "unverified": 92.34,
+      "wrong": 3.51
+     },
+     "10910": {
+      "correct": 44.76,
+      "unverified": 82.86,
+      "wrong": 1.27
+     },
+     "6324": {
+      "correct": 28.73,
+      "unverified": 73.63,
+      "wrong": 1.2
+     }
+    },
+    "retention": {
+     "valid": 757.3,
+     "kept": 731.2,
+     "discardedBeforeSolve": 18.4,
+     "discardedNoTeam": 7.7,
+     "discardedShare": 0.0345
+    }
+   }
+  },
+  "2026necmp1_qm5": {
+   "final": {
+    "image": {
+     "correct": 92,
+     "wrong": 4,
+     "unassigned": 1
+    },
+    "track": {
+     "correct": 41,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      2,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "175": {
+      "unverified": 79.37,
+      "correct": 42.38,
+      "wrong": 1.4
+     },
+     "2079": {
+      "correct": 39.2,
+      "unverified": 71.01,
+      "wrong": 1.62
+     },
+     "236": {
+      "correct": 48.42,
+      "unverified": 98.27,
+      "wrong": 0.78
+     },
+     "8724": {
+      "unverified": 82.57,
+      "correct": 36.42,
+      "wrong": 0.33
+     },
+     "2370": {
+      "unverified": 81.95,
+      "correct": 39.16,
+      "wrong": 5.18
+     },
+     "78": {
+      "correct": 26.64,
+      "unverified": 63.23,
+      "wrong": 3.85
+     }
+    },
+    "retention": {
+     "offView": 1.9,
+     "valid": 736.0,
+     "kept": 721.8,
+     "discardedNoTeam": 8.1,
+     "discardedBeforeSolve": 6.1,
+     "discardedShare": 0.0193
+    }
+   }
+  },
+  "2026necmp1_qm6": {
+   "final": {
+    "image": {
+     "correct": 94,
+     "unassigned": 4,
+     "wrong": 1
+    },
+    "track": {
+     "correct": 51,
+     "unassigned": 1,
+     "wrong": 2
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      2
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "173": {
+      "correct": 46.04,
+      "unverified": 96.89,
+      "wrong": 0.71
+     },
+     "133": {
+      "correct": 43.46,
+      "unverified": 86.24,
+      "wrong": 2.07
+     },
+     "5000": {
+      "unverified": 45.11,
+      "wrong": 0.56,
+      "correct": 20.99
+     },
+     "5813": {
+      "correct": 38.31,
+      "unverified": 78.09,
+      "wrong": 0.4
+     },
+     "3654": {
+      "correct": 43.91,
+      "unverified": 95.49,
+      "wrong": 4.34
+     },
+     "3146": {
+      "correct": 39.26,
+      "unverified": 77.62,
+      "wrong": 0.8
+     }
+    },
+    "retention": {
+     "valid": 750.4,
+     "kept": 720.3,
+     "discardedBeforeSolve": 18.9,
+     "discardedNoTeam": 11.3,
+     "offField": 0.6,
+     "discardedShare": 0.0402
+    }
+   }
+  },
+  "2026necmp1_qm7": {
+   "final": {
+    "image": {
+     "correct": 83,
+     "unassigned": 7,
+     "wrong": 3,
+     "missing": 5
+    },
+    "track": {
+     "correct": 56,
+     "wrong": 2,
+     "unassigned": 3
+    },
+    "frames": [
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      3
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      5
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      5,
+      1,
+      2
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "571": {
+      "unverified": 45.82,
+      "correct": 33.33,
+      "wrong": 0.6
+     },
+     "9710": {
+      "unverified": 51.6,
+      "correct": 35.31
+     },
+     "4311": {
+      "unverified": 50.54,
+      "correct": 29.46,
+      "wrong": 3.23
+     },
+     "1768": {
+      "unverified": 37.84,
+      "correct": 24.75,
+      "wrong": 0.24
+     },
+     "2170": {
+      "unverified": 52.12,
+      "correct": 41.27,
+      "wrong": 2.51
+     },
+     "230": {
+      "unverified": 39.51,
+      "correct": 33.3,
+      "wrong": 1.2
+     }
+    },
+    "retention": {
+     "offView": 192.8,
+     "valid": 497.2,
+     "kept": 482.6,
+     "discardedBeforeSolve": 3.4,
+     "discardedNoTeam": 11.2,
+     "offField": 5.9,
+     "discardedShare": 0.0294
+    }
+   }
+  },
+  "2026necmp1_qm8": {
+   "final": {
+    "image": {
+     "correct": 94,
+     "wrong": 4
+    },
+    "track": {
+     "correct": 54,
+     "wrong": 1
+    },
+    "frames": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      2,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "route": {
+     "8567": {
+      "correct": 46.82,
+      "unverified": 59.12,
+      "wrong": 0.71
+     },
+     "172": {
+      "unverified": 52.92,
+      "correct": 39.93,
+      "wrong": 0.4
+     },
+     "348": {
+      "correct": 50.6,
+      "unverified": 62.72
+     },
+     "10063": {
+      "correct": 37.44,
+      "unverified": 59.81,
+      "wrong": 4.34
+     },
+     "1058": {
+      "correct": 36.2,
+      "unverified": 49.56,
+      "wrong": 3.53
+     },
+     "7127": {
+      "correct": 32.31,
+      "unverified": 44.8,
+      "wrong": 1.62
+     }
+    },
+    "retention": {
+     "valid": 590.7,
+     "kept": 582.8,
+     "discardedBeforeSolve": 4.5,
+     "offView": 129.9,
+     "offField": 19.0,
+     "discardedNoTeam": 3.3,
+     "discardedShare": 0.0132
+    }
+   }
+  },
+  "2026necmp1_qm9": {
+   "final": {
+    "image": {
+     "correct": 101,
+     "unassigned": 3,
+     "wrong": 2
+    },
+    "track": {
+     "wrong": 7,
+     "correct": 54
+    },
+    "frames": [
+     [
+      7,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      8,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      7,
+      1,
+      1
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      1
+     ]
+    ],
+    "route": {
+     "195": {
+      "unverified": 67.66,
+      "wrong": 0.42,
+      "correct": 48.89
+     },
+     "8708": {
+      "correct": 46.76,
+      "unverified": 63.63
+     },
+     "5687": {
+      "unverified": 60.08,
+      "wrong": 1.13,
+      "correct": 37.95
+     },
+     "131": {
+      "correct": 29.04,
+      "unverified": 47.62,
+      "wrong": 2.42
+     },
+     "1073": {
+      "correct": 40.06,
+      "unverified": 59.03,
+      "wrong": 0.02
+     },
+     "6324": {
+      "correct": 39.67,
+      "unverified": 60.25,
+      "wrong": 1.42
+     }
+    },
+    "retention": {
+     "valid": 644.7,
+     "kept": 606.1,
+     "discardedNoTeam": 12.6,
+     "discardedBeforeSolve": 26.0,
+     "offView": 88.8,
+     "offField": 19.7,
+     "discardedShare": 0.0599
+    }
+   }
+  },
+  "2026necmp1_sf11m1": {}
+ }
+}

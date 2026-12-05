@@ -125,7 +125,7 @@ The authoritative artifact is an append-only JSON manifest, not an averaged `.np
 {
   "schemaVersion": 1,
   "event": "2026mawor",
-  "embeddingSpace": "resnet18-imagenet-v1/raw",
+  "embeddingSpace": "resnet18-imagenet-v1/super-fullgray-50-50-v1",
   "decisions": [
     {
       "candidateId": "...",
@@ -368,7 +368,7 @@ new manifest decisions.
   "reviewId": "2026-...",
   "season": 2026,
   "createdAt": "ISO-8601",
-  "embeddingSpace": "resnet18-imagenet-v1/raw",
+  "embeddingSpace": "resnet18-imagenet-v1/super-fullgray-50-50-v1",
   "galleryVersion": "sha256-before-review",
   "limits": {"currentImagesPerTeam": 6, "candidateImagesPerTeam": 12,
              "cropPadding": 0.45},

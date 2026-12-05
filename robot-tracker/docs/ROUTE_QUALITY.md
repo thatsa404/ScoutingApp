@@ -288,3 +288,166 @@ dividing a noisy 2 m displacement by a 0.2 s interval manufactures 10 m/s. Of 43
 6. **necmp1 has not been re-validated** since `DUP_IOU`, the motion model, the pin fix, or
    either cut. Everything today was tuned on MAWOR. Four constants have already broken when
    moved between these two cameras; assume more will.
+
+---
+
+## 7. Route assembly and custody are now the primary investigation (2026-09-24)
+
+The fused reviewed-gallery appearance representation changed the limiting problem. A
+held-out test on MAWOR qm17/qm18/qm19/qm24/qm25 excluded every query match's own gallery
+views and used 542 human labels only as scoring anchors. Direct sampled appearance was
+69.4% correct across all anchors. The production route solver reached 87.6% on assigned
+anchors, but assigned only 89.1%; its effective all-anchor score was 78.0%.
+
+The paired-anchor accounting is more useful than the headline accuracy:
+
+- the solver repaired 116 appearance mistakes;
+- it changed 29 correct appearance answers into wrong routes;
+- it parked 53 anchors, including 38 whose appearance answer was already correct;
+- only 6 anchors were absent after preprocessing.
+
+That makes route construction, parking, and custody—not gallery recognition—the next
+dominant source of avoidable loss. The investigation metric is now **correct-anchor
+coverage**, accompanied by mean custody and longest gap. Assigned-only accuracy can hide
+the problem by parking difficult fragments.
+
+### 7.1 Camera-view filtering fault
+
+The first held-out run lost 50 anchors before solving. Every loss came from the view
+filter. MAWOR's stationary field view produced thumbnail similarities of 0.686-0.699,
+just below the old 0.700 scene-cut threshold, while 10-14 stable field anchors measured
+zero camera displacement. Actual measured cuts are at or below 0.593. `viewcheck` now
+uses 0.65 for a cut while retaining 0.70 for selecting reference thumbnails, and migrates
+old sample documents in memory. This recovered 44 qm25 anchors and 6 qm24 anchors without
+another video decode.
+
+### 7.2 Joint path-flow faults
+
+The weight-50 path-flow experiment exposed two structural problems:
+
+1. An assigned isolated fragment paid two endpoint penalties while a parked fragment
+   paid neither. Parking therefore escaped the continuity objective. A two-endpoint
+   assignment baseline now makes isolated assignment neutral and a valid handoff worth
+   `2 * continuityWeight - edgeCost`.
+2. Deconfliction made irreversible cuts from merely `FEASIBLE` incumbents. In the worst
+   qm25 run the found objective was -1,054 against a 103,329 bound, yet its parked set
+   drove another cutting round. Flow variables now receive a complete isolated-path
+   warm start, and deconfliction stops as soon as the preceding solve is not `OPTIMAL`.
+
+These changes prevent the catastrophic 49-55% named-detection outcomes. They do not make
+path flow production-ready: after the safeguards, it scores 84.3% accuracy at 87.1%
+anchor coverage, below production's 87.6% at 89.1%. Keep `--continuity-weight 0` as the
+default while candidate quality and flow-search tractability are investigated.
+
+### 7.3 Immediate priorities
+
+1. Explain the 53 production-parked anchors, starting with the 38 that appearance already
+   identifies correctly. Separate genuinely over-capacity frames from tracks made
+   unplaceable by an earlier wrong grouping.
+2. Explain the 29 correct appearance answers overridden into wrong routes. These are the
+   cleanest cases for identifying an over-weighted structural term or bad hard exclusion.
+3. Measure each deconfliction round independently. Keep a cut only when it raises
+   correct-anchor coverage; never infer cut quality from the incumbent objective alone.
+4. Improve continuity candidate precision and reduce the flow model before retuning its
+   scalar weight. A weight sweep cannot repair missing/wrong edges or an under-solved
+   integer model.
+5. Evaluate route completeness per team: mean custody, longest gap, and correct-anchor
+   coverage. Assigned detection percentage alone can remain high while one robot loses
+   an operationally important continuous span.
+
+Machine-readable results are in
+`out/investigations/route_solver_eval/coverage_diagnosis.json`; the repeatable held-out
+drivers are `scripts/evaluate_route_solver.py` and `scripts/analyze_route_coverage.py`.
+
+### 7.4 The first 67 assembly failures: evidence starvation and hard-block cascades
+
+The 67 anchors where appearance was correct but the production route was parked or
+wrong were not primarily bad objective-weight choices. Every one of the 38 parked
+anchors was hard-blocked from its true team: 30 by a co-detected incumbent and 8 by a
+kinematic incumbent. In 25 of 29 wrong anchors the final fragment's own appearance
+tally still preferred the true team, but that team was already hard-blocked. Across the
+57 unique affected fragments, the largest diagnosis was a known-wrong co-detected
+incumbent (27). A wrong early assignment therefore claims a team and hard-excludes the
+correct robot that appears beside it, creating a cascade through the six-team solve.
+
+The pipeline was starving final fragments of appearance evidence. It sampled only 24
+times across an entire stitched track and then divided those samples among fragments
+after chimera and motion cuts. A valid short fragment commonly retained only 1-3 votes,
+even when many detections existed locally. The corrected policy retains a dense temporal
+`voteList`, redistributes it after all splits, and only then caps each final fragment at
+24 objective votes. Thus each fragment gets representative local evidence without long
+tracks gaining unbounded solver weight.
+
+On the same held-out five-match, 542-anchor protocol this change improved production:
+
+| metric | sparse pre-split sampling | dense provenance / per-fragment cap |
+|---|---:|---:|
+| correct assigned anchors | 423 | 452 |
+| assigned-anchor accuracy | 87.58% | 91.50% |
+| anchor coverage | 89.11% | 91.14% |
+| effective all-anchor correctness | 78.04% | 83.39% |
+| appearance-correct assembly failures | 67 | 36 |
+| unique affected fragments | 57 | 29 |
+
+No held-out match lost effective correctness; qm19 improved from 66.67% to 83.81%.
+The remaining 36 anchors are still mostly hard co-detection conflicts. Eleven unique
+fragments are blocked by a distinct co-detected track that was also curated as the same
+team at another time. Their low overlap and multi-frame coexistence show that most are
+not duplicate detections; they are histories contaminated by an upstream identity
+switch or chimera. The next investigation should therefore locate and split those
+switches before assignment. Do not relax the co-detection hard constraint: two distinct
+robots visible in one frame cannot legitimately share a team identity.
+
+Repeatable outputs are in
+`out/investigations/route_solver_eval_dense/summary.json` and
+`out/investigations/route_solver_eval_dense/route_assembly_cases.json`; the failure
+classifier is `scripts/analyze_route_assembly_cases.py`.
+
+### 7.5 Deconfliction helps, but the residual is a global assignment cascade
+
+The blocked-track cut/re-solve loop is not causing the 36 remaining failures. Holding
+the dense evidence policy fixed and changing only the number of deconfliction rounds
+gave:
+
+| rounds | correct / 542 | assigned accuracy | anchor coverage | effective correct |
+|---:|---:|---:|---:|---:|
+| 0 | 337 | 77.29% | 80.44% | 62.18% |
+| 1 | 409 | 87.39% | 86.35% | 75.46% |
+| 2 | 434 | 89.67% | 89.30% | 80.07% |
+| 3 | **452** | **91.50%** | 91.14% | **83.39%** |
+| 4 | 451 | 90.56% | **91.88%** | 83.21% |
+
+Three rounds are the best tested aggregate setting. A fourth names four more anchors
+but loses one correct answer overall, and increases the number of unique failing
+fragments from 29 to 33. Do not raise the default blindly. Each cut changes the graph,
+so later rounds can flip previously correct choices even while recovering other parked
+tracks.
+
+The remaining hard-blocked fragments expose a deeper distinction:
+
+- in 17 of 28, the wrong incumbent already has the stronger fragment-local claim after
+  appearance, alliance confidence, and parking cost. These need reliable route
+  continuity or richer confidence information to disambiguate;
+- in 11 of 28, the correct fragment has the stronger local claim, yet it still cannot
+  enter the team because moving the incumbent creates conflicts elsewhere in the
+  six-team assignment. Ordinary soft motion/gap pair costs reverse the local ordering
+  in only one of those eleven. The other ten are global graph-colouring cascades, not a
+  scalar-weight mistake on the target pair.
+
+The first continuity graph is too noisy to fix that cascade. Among audited candidate
+edges incident to these failures, only 20/35 (57%) connect fragments curated as the
+same robot; 15/35 connect different robots. Requiring both a normalized geometry score
+at most 0.25 and the same local appearance winner yields 8/8 correct audited edges, but
+a complete five-match path-flow run with that strict graph produces **exactly the same
+452/494 result as production**. The edges are safe but provide no new leverage: they
+mostly reinforce assignments the solver already makes.
+
+The next solver experiment should therefore not be another continuity-weight sweep.
+It should preserve more information than each crop's winning team. `reid` currently
+discards the six continuous team similarity scores and gives the solver only a one-hot
+vote. In the visible blocker pairs, both distinct robots often have the same top team;
+the confidence margins are the remaining evidence that could rank which robot should
+claim that identity. If calibrated per-team score support still cannot separate the
+incumbent pair, the missing information is genuinely temporal and the continuity graph
+needs a stronger learned/appearance-aware handoff model rather than more geometry
+weight.

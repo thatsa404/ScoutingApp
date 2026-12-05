@@ -50,7 +50,14 @@ def event_matches(event_key: str) -> list[dict]:
 
 
 def _teams(alliance: dict) -> list[int]:
-    return [int(k.removeprefix("frc")) for k in alliance["team_keys"]]
+    # Offseason events field "B" robots -- frc6328B at 2026nhrr -- whose key is not a
+    # number; int() on it crashed the solver for every match they played. Numeric teams
+    # stay ints as before; lettered ones stay strings (everything downstream str()s teams).
+    out = []
+    for k in alliance["team_keys"]:
+        t = k.removeprefix("frc")
+        out.append(int(t) if t.isdigit() else t)
+    return out
 
 
 def _shape(m: dict, event_key: str) -> dict:

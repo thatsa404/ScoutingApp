@@ -31,7 +31,7 @@ apriltag = ["pupil-apriltags>=1.0.4"]  # Stage 2 stretch experiment only
 live = ["streamlink>=7.0"]             # Stage 4 only
 # There was an `ocr` extra (easyocr) for reading bumper numbers. Removed: measured,
 # it identified 35% of tracks / 57% of detections, cost 3m16s of the ~6 min pipeline,
-# and changed NOTHING downstream once curator corrections were loaded. See OCR_PLAN.md.
+# and changed NOTHING downstream once curator corrections were loaded. See docs/OCR_PLAN.md.
 
 [build-system]
 requires = ["hatchling"]
