@@ -5,13 +5,12 @@ import { getTeamQuip, logFractionToTier, QUIP_TIERS } from './teamQuips.js';
 import { db } from './src/core/db.js';
 import { TBA_BASE, TBA_KEY, NEXUS_KEY, YT_KEY } from './src/core/env.js';
 import { parseCSV, escapeMobileText, _fmtAgo, galleryEsc, _dfPct } from './src/core/format.js';
+import { state } from './src/core/state.js';
 
 // 1. DATABASE SETUP -> src/core/db.js
 
 // 2. CONFIG & API KEYS
 const _tbaCache = new Map(); // endpoint → { etag, data }
-let _tbaGotFreshData = false;  // reset per _runTBASyncs cycle
-let _tbaLastFreshMs  = null;   // timestamp of last non-304 TBA response
 
 // SCOUTING_SOURCES is imported as EVENT_SOURCES from ./games/registry.js above.
 // To add events, edit the eventSources field in the appropriate games/ config file.
@@ -83,7 +82,6 @@ let _nexusDirectInterval = null; // direct API polling — runs independently of
 let _queueNotifInterval  = null; // periodic fallback for time-based queueing notifications
 let _nexusLastKey        = sessionStorage.getItem('nexusLastKey') || null; // "label|status" dedup key
 let _nexusStatusBarKey   = null; // db match key currently shown in the status bar
-let nexusMatchCache      = {}; // matchKey → { status, isQueuing }
 
 // Fixed per build (repository secret RELAY_URL_NEXUS, else this team's relay); there is
 // no field for it any more. A URL saved on a device or carried in an imported archive is
@@ -149,7 +147,7 @@ async function applyNexusEventData(data) {
 
         const status = (nm.status ?? '').trim();
         const isQueuing = label === data.nowQueuing;
-        nexusMatchCache[dbKey] = { status, isQueuing };
+        state.nexusMatchCache[dbKey] = { status, isQueuing };
 
         // Nexus estimated time overrides predictedTime for unplayed matches.
         // Once TBA sets actualTime (post-match), that is treated as truth.
@@ -184,7 +182,7 @@ async function _clearScoredNexusStatusBar() {
 function updateNexusScheduleStatus() {
     document.querySelectorAll('[data-unscored-key]').forEach(td => {
         const key = td.dataset.unscoredKey;
-        const cached = nexusMatchCache[key];
+        const cached = state.nexusMatchCache[key];
         if (!cached?.status) return;
         const badge = _nexusStatusBadge(cached.status);
         if (!badge) return;
@@ -200,7 +198,7 @@ function updateNexusScheduleStatus() {
         span.innerHTML = badge;
     });
     document.querySelectorAll('.mobile-match-card[data-match-key]').forEach(card => {
-        const cached = nexusMatchCache[card.dataset.matchKey];
+        const cached = state.nexusMatchCache[card.dataset.matchKey];
         if (!cached?.status) return;
         const status = card.querySelector('.mobile-match-bottom .mobile-match-state');
         if (status) status.textContent = cached.status;
@@ -284,7 +282,7 @@ function handleNexusPayload(data) {
         dbKey = qualM ? `${eventKey}_qm${qualM[1]}`
               : playM ? `${eventKey}_sf${playM[1]}m1`
               : null;
-        if (dbKey) nexusMatchCache[dbKey] = { ...(nexusMatchCache[dbKey] || {}), status };
+        if (dbKey) state.nexusMatchCache[dbKey] = { ...(state.nexusMatchCache[dbKey] || {}), status };
     }
 
     updateNexusStatusBar({ label, status }, dbKey);
@@ -325,7 +323,7 @@ async function check1768QueueNotifications() {
     // Priority: Nexus cache → match completions → time fallback
     let level = null;
 
-    const nexusStatus = (nexusMatchCache[matchKey]?.status ?? '').toLowerCase();
+    const nexusStatus = (state.nexusMatchCache[matchKey]?.status ?? '').toLowerCase();
     if (nexusStatus === 'on field' || nexusStatus === 'now on field') {
         level = 'onfield';
     } else if (nexusStatus === 'on deck') {
@@ -566,7 +564,7 @@ window.selectPresetEvent = async function (key) {
     const existingKey = input?.value.trim().toLowerCase();
     if (existingKey && existingKey !== key) {
         await _silentClearEvent(existingKey);
-        nexusMatchCache = {};
+        state.nexusMatchCache = {};
     }
 
     if (input) input.value = key;
@@ -731,8 +729,8 @@ async function fetchTBA(endpoint) {
     const etag = response.headers.get('ETag');
     const data = await response.json();
     if (etag) _tbaCache.set(endpoint, { etag, data });
-    _tbaGotFreshData = true;
-    _tbaLastFreshMs  = Date.now();
+    state._tbaGotFreshData = true;
+    state._tbaLastFreshMs  = Date.now();
     return data;
 }
 
@@ -809,7 +807,7 @@ function renderMobileScheduleCards(matches) {
         const played = Number(match.redScore) >= 0 && Number(match.blueScore) >= 0;
         const status = played
             ? 'Final'
-            : (nexusMatchCache[match.key]?.status || (match.predictedTime && match.predictedTime < now ? 'Awaiting result' : 'Upcoming'));
+            : (state.nexusMatchCache[match.key]?.status || (match.predictedTime && match.predictedTime < now ? 'Awaiting result' : 'Upcoming'));
         const time = !played && match.predictedTime
             ? `<span class="mobile-match-time" data-predicted-time="${Number(match.predictedTime)}"></span>`
             : `<span class="mobile-match-state">${escapeMobileText(status)}</span>`;
@@ -911,7 +909,7 @@ window.displaySchedule = async function () {
                     ? `<td rowspan="2" onclick="viewMatchDetail('${m.key}')"
                            style="cursor:pointer;border-left:2px solid #334155;vertical-align:middle;text-align:center;white-space:nowrap;min-width:2.8rem;">⏩</td>`
                     : (() => {
-                        const nb = _nexusStatusBadge(nexusMatchCache[m.key]?.status);
+                        const nb = _nexusStatusBadge(state.nexusMatchCache[m.key]?.status);
                         const inner = nb ? `<span class="nexus-match-badge" style="display:block;">${nb}</span>` : '—';
                         return `<td rowspan="2" data-unscored-key="${m.key}" data-unscored-time="${m.predictedTime}" style="color:#64748b;font-style:italic;border-left:2px solid #334155;vertical-align:middle;text-align:center;white-space:nowrap;min-width:2.8rem;">${inner}</td>`;
                     })();
@@ -945,7 +943,7 @@ window.displaySchedule = async function () {
                 : matchPassed
                     ? `<td onclick="viewMatchDetail('${m.key}')" style="cursor:pointer;border-left:2px solid #334155;text-align:center;color:#64748b;">⏩</td>`
                     : (() => {
-                        const nb = _nexusStatusBadge(nexusMatchCache[m.key]?.status);
+                        const nb = _nexusStatusBadge(state.nexusMatchCache[m.key]?.status);
                         const inner = nb ? `<span class="nexus-match-badge" style="display:block;">${nb}</span>` : 'Upcoming';
                         return `<td data-unscored-key="${m.key}" data-unscored-time="${m.predictedTime}" style="color:#64748b;font-style:italic;border-left:2px solid #334155;">${inner}</td>`;
                     })();
@@ -978,20 +976,19 @@ let _scheduleCountdownInterval = null;
 
 // ── MATCH COUNTDOWN BANNER (team 1768) ────────────────────────────────────────
 let _bannerMatchNum  = null;
-let _bannerMatchTime = null;
 let _bannerAlliance  = null; // 'red' | 'blue'
 
 function updateBannerTick() {
     const textEl = document.getElementById('match-countdown-text');
     const banner = document.getElementById('match-countdown-banner');
-    if (!textEl || !_bannerMatchTime) return;
+    if (!textEl || !state._bannerMatchTime) return;
 
     const now = Math.floor(Date.now() / 1000);
-    const remaining = _bannerMatchTime - now;
+    const remaining = state._bannerMatchTime - now;
 
     if (remaining < 0) {
         // Predicted time passed — clear and advance to the next future match
-        _bannerMatchTime = null;
+        state._bannerMatchTime = null;
         updateHomeBanner();
         return;
     }
@@ -1022,7 +1019,7 @@ async function updateHomeBanner() {
         .filter(m => !eventKey || m.eventKey === eventKey);
     const active = matches.find(m =>
         (m.redScore ?? -1) < 0 && (m.red?.includes(OWN_TEAM) || m.blue?.includes(OWN_TEAM)) &&
-        ['on field', 'on deck', 'now queuing'].includes(String(nexusMatchCache[m.key]?.status || '').toLowerCase())
+        ['on field', 'on deck', 'now queuing'].includes(String(state.nexusMatchCache[m.key]?.status || '').toLowerCase())
     );
     const next = matches.find(m =>
         m.redScore <= -1 &&
@@ -1034,12 +1031,12 @@ async function updateHomeBanner() {
     const selected = active || next;
     if (!selected) {
         banner.style.display = 'none';
-        _bannerMatchTime = null;
+        state._bannerMatchTime = null;
         return;
     }
 
     _bannerMatchNum  = selected.matchNumber;
-    _bannerMatchTime = active ? null : selected.predictedTime;
+    state._bannerMatchTime = active ? null : selected.predictedTime;
     _bannerAlliance  = selected.red?.includes(OWN_TEAM) ? 'red' : 'blue';
 
     if (allianceEl) {
@@ -1049,7 +1046,7 @@ async function updateHomeBanner() {
     }
 
     if (active) {
-        document.getElementById('match-countdown-text').textContent = `QM ${_bannerMatchNum} · ${nexusMatchCache[selected.key]?.status}`;
+        document.getElementById('match-countdown-text').textContent = `QM ${_bannerMatchNum} · ${state.nexusMatchCache[selected.key]?.status}`;
         banner.style.display = 'flex';
     } else {
         updateBannerTick();
@@ -1062,7 +1059,7 @@ window.openNextOwnMatchPrep = async function () {
     const matches = (await db.matches.orderBy('matchNumber').toArray())
         .filter(m => (!eventKey || m.eventKey === eventKey) && (m.red?.includes(OWN_TEAM) || m.blue?.includes(OWN_TEAM)))
         .sort((a, b) => a.matchNumber - b.matchNumber);
-    const active = matches.find(m => (m.redScore ?? -1) < 0 && ['on field', 'on deck', 'now queuing'].includes(String(nexusMatchCache[m.key]?.status || '').toLowerCase()));
+    const active = matches.find(m => (m.redScore ?? -1) < 0 && ['on field', 'on deck', 'now queuing'].includes(String(state.nexusMatchCache[m.key]?.status || '').toLowerCase()));
     const next = active || matches.find(m => (m.redScore ?? -1) < 0 && m.predictedTime && m.predictedTime > now)
         || matches.find(m => (m.redScore ?? -1) < 0);
     if (next) await window.viewMatchPrep(next.key);
@@ -1080,7 +1077,7 @@ function mobileLiveMatchCard(match, label, highlightOwn = false) {
     if (!match) return '';
     const key = encodeURIComponent(String(match.key));
     const hasScore = Number(match.redScore) >= 0 && Number(match.blueScore) >= 0;
-    const status = nexusMatchCache[match.key]?.status || 'Upcoming';
+    const status = state.nexusMatchCache[match.key]?.status || 'Upcoming';
     const summary = hasScore
         ? `<span class="mobile-match-score">${Number(match.redScore)} – ${Number(match.blueScore)}</span>`
         : `<span class="mobile-match-state">${escapeMobileText(status)}</span>`;
@@ -1119,7 +1116,7 @@ window.renderLiveEventHome = async function () {
     const now = Math.floor(Date.now() / 1000);
     const unplayed = match => Number(match.redScore ?? -1) < 0 || Number(match.blueScore ?? -1) < 0;
     const onField = matches.find(match =>
-        unplayed(match) && String(nexusMatchCache[match.key]?.status || '').toLowerCase() === 'on field'
+        unplayed(match) && String(state.nexusMatchCache[match.key]?.status || '').toLowerCase() === 'on field'
     );
     const ownMatches = matches.filter(match =>
         (match.red || []).map(String).includes(OWN_TEAM) || (match.blue || []).map(String).includes(OWN_TEAM)
@@ -2971,28 +2968,18 @@ window.syncSchedule = async function () {
 
 // ── Auto-sync ─────────────────────────────────────────────────────────────
 
-let _autoSyncTimer = null;
-let _autoSyncTick  = null;
-let _autoSyncCountdown = 0;
 
-// Statbotics is triggered by TBA non-304s, not a fixed clock.
-// A random 3–5 min per-device jitter spreads load across devices.
-let _statboticsJitterTimer  = null;  // one-shot setTimeout
-let _statboticsJitterFireAt = null;  // epoch ms when it will fire
-let _statboticsLastMs       = null;  // epoch ms of last completed syncStatboticsLive
-let _localEpaLastMs         = null;  // epoch ms of last completed computeLocalEPA
-let _snapshotStale          = false; // true when EPA/OPR changed since last prediction recompute
 
 function _scheduleJitteredStatbotics() {
-    if (_statboticsJitterTimer) return; // already pending
+    if (state._statboticsJitterTimer) return; // already pending
     const delayMs = 180_000 + Math.random() * 120_000; // 3–5 min
-    _statboticsJitterFireAt = Date.now() + delayMs;
+    state._statboticsJitterFireAt = Date.now() + delayMs;
     _updateSyncDataStatus();
-    _statboticsJitterTimer = setTimeout(async () => {
-        _statboticsJitterTimer  = null;
-        _statboticsJitterFireAt = null;
+    state._statboticsJitterTimer = setTimeout(async () => {
+        state._statboticsJitterTimer  = null;
+        state._statboticsJitterFireAt = null;
         await window.syncStatboticsLive();
-        _statboticsLastMs = Date.now();
+        state._statboticsLastMs = Date.now();
         _updateSyncDataStatus();
     }, delayMs);
 }
@@ -3003,18 +2990,18 @@ function _updateSyncDataStatus() {
     const now = Date.now();
     const parts = [];
 
-    if (_tbaLastFreshMs) {
-        parts.push(`TBA update: ${_fmtAgo(now - _tbaLastFreshMs)}`);
+    if (state._tbaLastFreshMs) {
+        parts.push(`TBA update: ${_fmtAgo(now - state._tbaLastFreshMs)}`);
     }
 
     if (isLocalEpaEnabled()) {
-        if (_localEpaLastMs) parts.push(`Local EPA: ${_fmtAgo(now - _localEpaLastMs)}`);
+        if (state._localEpaLastMs) parts.push(`Local EPA: ${_fmtAgo(now - state._localEpaLastMs)}`);
     } else {
-        if (_statboticsJitterFireAt) {
-            const inMin = Math.ceil(Math.max(0, _statboticsJitterFireAt - now) / 60_000);
+        if (state._statboticsJitterFireAt) {
+            const inMin = Math.ceil(Math.max(0, state._statboticsJitterFireAt - now) / 60_000);
             parts.push(`Statbotics: updating in ~${inMin}m`);
-        } else if (_statboticsLastMs) {
-            parts.push(`Statbotics: ${_fmtAgo(now - _statboticsLastMs)}`);
+        } else if (state._statboticsLastMs) {
+            parts.push(`Statbotics: ${_fmtAgo(now - state._statboticsLastMs)}`);
         }
     }
 
@@ -3022,7 +3009,7 @@ function _updateSyncDataStatus() {
 }
 
 async function _runTBASyncs() {
-    _tbaGotFreshData = false;
+    state._tbaGotFreshData = false;
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
     const hasSchedule = eventKey
         ? (await db.matches.where('eventKey').equals(eventKey).count()) > 0
@@ -3045,7 +3032,7 @@ async function _runTBASyncs() {
 
     await window.syncTBAOPR();
     await window.syncTBAMatches();
-    if (_tbaGotFreshData) {
+    if (state._tbaGotFreshData) {
         if (isLocalEpaEnabled()) await computeLocalEPA();
         else _scheduleJitteredStatbotics();
     }
@@ -3128,14 +3115,14 @@ async function computeLocalEPA() {
     }
 
     if (!localTeams.length) {
-        _localEpaLastMs = Date.now();
+        state._localEpaLastMs = Date.now();
         _updateSyncDataStatus();
-        if (activeTeamNumber) {
-            const refreshed = await db.teams.get(activeTeamNumber);
-            if (refreshed) activeTeamData = refreshed;
+        if (state.activeTeamNumber) {
+            const refreshed = await db.teams.get(state.activeTeamNumber);
+            if (refreshed) state.activeTeamData = refreshed;
         }
-        await refreshEPADisplays(activeTeamNumber);
-        if (activeTeamData && lastDetailDataSubTab === 'epa') renderChart(activeTeamData);
+        await refreshEPADisplays(state.activeTeamNumber);
+        if (state.activeTeamData && state.lastDetailDataSubTab === 'epa') renderChart(state.activeTeamData);
         return;
     }
 
@@ -3229,19 +3216,19 @@ async function computeLocalEPA() {
         });
     }).filter(Boolean));
 
-    _localEpaLastMs = Date.now();
+    state._localEpaLastMs = Date.now();
     _updateSyncDataStatus();
 
     // Refresh in-memory active team so renderOverview + chart use fresh EPA values
-    if (activeTeamNumber) {
-        const refreshed = await db.teams.get(activeTeamNumber);
-        if (refreshed) activeTeamData = refreshed;
+    if (state.activeTeamNumber) {
+        const refreshed = await db.teams.get(state.activeTeamNumber);
+        if (refreshed) state.activeTeamData = refreshed;
     }
-    await refreshEPADisplays(activeTeamNumber);
+    await refreshEPADisplays(state.activeTeamNumber);
 
     // Re-render chart if the EPA sub-tab is currently visible
-    if (activeTeamData && lastDetailDataSubTab === 'epa') {
-        renderChart(activeTeamData);
+    if (state.activeTeamData && state.lastDetailDataSubTab === 'epa') {
+        renderChart(state.activeTeamData);
     }
 
     _setSnapshotStale(true);
@@ -3278,13 +3265,13 @@ window.toggleLocalEpa = async function () {
                 endgameEPA:       t.preEventEndgameEPA ?? t.endgameEPA,
                 localEPATimeline: [],
             })));
-        if (activeTeamNumber) {
-            const refreshed = await db.teams.get(activeTeamNumber);
-            if (refreshed) activeTeamData = refreshed;
+        if (state.activeTeamNumber) {
+            const refreshed = await db.teams.get(state.activeTeamNumber);
+            if (refreshed) state.activeTeamData = refreshed;
         }
-        await refreshEPADisplays(activeTeamNumber);
-        if (activeTeamData && lastDetailDataSubTab === 'epa') {
-            renderChart(activeTeamData);
+        await refreshEPADisplays(state.activeTeamNumber);
+        if (state.activeTeamData && state.lastDetailDataSubTab === 'epa') {
+            renderChart(state.activeTeamData);
         }
     }
 };
@@ -3292,20 +3279,20 @@ window.toggleLocalEpa = async function () {
 function _updateAutoSyncStatus() {
     const el = document.getElementById('autoSyncStatus');
     if (!el) return;
-    const m = Math.floor(_autoSyncCountdown / 60);
-    const s = String(_autoSyncCountdown % 60).padStart(2, '0');
+    const m = Math.floor(state._autoSyncCountdown / 60);
+    const s = String(state._autoSyncCountdown % 60).padStart(2, '0');
     el.textContent = `Next sync in ${m}:${s}`;
 }
 
 window.toggleAutoSync = function () {
-    if (_autoSyncTimer) {
-        clearInterval(_autoSyncTimer);
-        clearInterval(_autoSyncTick);
-        clearTimeout(_statboticsJitterTimer);
-        _autoSyncTimer         = null;
-        _autoSyncTick          = null;
-        _statboticsJitterTimer  = null;
-        _statboticsJitterFireAt = null;
+    if (state._autoSyncTimer) {
+        clearInterval(state._autoSyncTimer);
+        clearInterval(state._autoSyncTick);
+        clearTimeout(state._statboticsJitterTimer);
+        state._autoSyncTimer         = null;
+        state._autoSyncTick          = null;
+        state._statboticsJitterTimer  = null;
+        state._statboticsJitterFireAt = null;
         const btn = document.getElementById('autoSyncBtn');
         const sel = document.getElementById('autoSyncInterval');
         if (btn) { btn.textContent = 'Start Auto-Sync'; btn.style.background = '#059669'; }
@@ -3316,25 +3303,25 @@ window.toggleAutoSync = function () {
     } else {
         const minutes = parseInt(document.getElementById('autoSyncInterval')?.value || '5', 10);
         const totalSeconds = minutes * 60;
-        _autoSyncCountdown = totalSeconds;
+        state._autoSyncCountdown = totalSeconds;
 
         // TBA immediately; if fresh data comes back, triggers local EPA or jittered Statbotics
         _runTBASyncs();
         // Statbotics baseline — skipped when local EPA mode is active
         if (!isLocalEpaEnabled()) {
             window.syncStatboticsLive().then(() => {
-                _statboticsLastMs = Date.now();
+                state._statboticsLastMs = Date.now();
                 _updateSyncDataStatus();
             });
         }
 
-        _autoSyncTimer = setInterval(() => {
-            _autoSyncCountdown = totalSeconds;
+        state._autoSyncTimer = setInterval(() => {
+            state._autoSyncCountdown = totalSeconds;
             _runTBASyncs();
         }, totalSeconds * 1000);
 
-        _autoSyncTick = setInterval(() => {
-            _autoSyncCountdown = Math.max(0, _autoSyncCountdown - 1);
+        state._autoSyncTick = setInterval(() => {
+            state._autoSyncCountdown = Math.max(0, state._autoSyncCountdown - 1);
             _updateAutoSyncStatus();
             _updateSyncDataStatus();
         }, 1000);
@@ -3383,8 +3370,8 @@ async function importArchiveBundle(data, eventKey) {
             try {
                 await db.matchTracks.bulkPut(data.matchTracks);
                 // Both caches key off what is in Dexie, and neither notices a bulkPut.
-                _tracksManifest = null;
-                routesRenderedFor = null;
+                state._tracksManifest = null;
+                state.routesRenderedFor = null;
             } catch { /* older schema without the table: routes simply stay unavailable */ }
         }
         if (data.tbaAlliances?.length) {
@@ -3483,7 +3470,6 @@ async function findArchiveUrl(eventKey) {
 }
 
 // Checks for a public archive file for the given event key and updates #archiveHint.
-let _archiveCheckTimer = null;
 async function checkEventArchive(eventKey) {
     const hint = document.getElementById('archiveHint');
     if (!hint) return;
@@ -3944,7 +3930,7 @@ async function applyAdjBundle(bundle) {
         existingNotes[tn] = { ...existingNotes[tn], ...matchNotes };
     }
     localStorage.setItem('teamNotes', JSON.stringify(existingNotes));
-    await refreshEPADisplays(activeTeamNumber);
+    await refreshEPADisplays(state.activeTeamNumber);
 }
 
 window.exportAdjBundle = async function () {
@@ -4180,8 +4166,8 @@ window.clearCache = async function () {
 // leave the manifest and the next render re-populates Dexie from it immediately.
 async function _clearTrackCache() {
     try { await db.matchTracks.clear(); } catch { /* table absent on a stale schema */ }
-    _tracksManifest = null;
-    routesRenderedFor = null;
+    state._tracksManifest = null;
+    state.routesRenderedFor = null;
 }
 
 async function _silentClearEvent(eventKey) {
@@ -4216,14 +4202,14 @@ async function _silentClearEvent(eventKey) {
     localStorage.setItem('nexusEnabled', 'false');
     localStorage.removeItem('nexusEventKeyOverride');
 
-    _bannerMatchTime = null;
+    state._bannerMatchTime = null;
     const _cb = document.getElementById('match-countdown-banner');
     if (_cb) _cb.style.display = 'none';
-    wlDetailCache = null;
-    wlPreEventCache = null;
-    wlComputedAsOf = null;
-    wlCalibrationBeta = 0.982;
-    watchListDirty = true;
+    state.wlDetailCache = null;
+    state.wlPreEventCache = null;
+    state.wlComputedAsOf = null;
+    state.wlCalibrationBeta = 0.982;
+    state.watchListDirty = true;
 
     if (teamChartInstance) { teamChartInstance.destroy(); teamChartInstance = null; }
     if (tbaChartInstance) { tbaChartInstance.destroy(); tbaChartInstance = null; }
@@ -4237,7 +4223,7 @@ window.clearEvent = async function () {
     if (!confirm(`Clear all data for ${eventKey} (API cache, scouting, and pit data)? This cannot be undone.`)) return;
 
     try {
-        nexusMatchCache = {};
+        state.nexusMatchCache = {};
         await _silentClearEvent(eventKey);
         updateOBEStatus(eventKey);
 
@@ -4280,16 +4266,16 @@ window.clearScouting = function () {
 
 
 window.runManualAnalysis = async function () {
-    if (!activeTeamNumber) {
+    if (!state.activeTeamNumber) {
         console.error("No active team selected.");
         return;
     }
 
     // --- FIX: The Bulletproof Fetch ---
     // Try it exactly as stored first, then fallback to Integer just in case
-    let team = await db.teams.get(activeTeamNumber);
+    let team = await db.teams.get(state.activeTeamNumber);
     if (!team) {
-        team = await db.teams.get(parseInt(activeTeamNumber));
+        team = await db.teams.get(parseInt(state.activeTeamNumber));
     }
 
     if (!team) {
@@ -4866,7 +4852,7 @@ window.syncTBAMatches = async function () {
         }
 
         setSyncTimestamp('tbaMatches');
-        watchListDirty = true;
+        state.watchListDirty = true;
         const qualCount = records.filter(r => r.compLevel === 'qm').length;
         const playoffCount = records.length - qualCount;
         statusDiv.innerText = `✅ TBA Matches synced (${qualCount} qual${playoffCount ? `, ${playoffCount} playoff` : ''}).`;
@@ -5593,19 +5579,19 @@ window.setGloballyIgnored = async function (matchKey, ignored) {
     if (isLocalEpaEnabled()) await computeLocalEPA(); // affects all teams in the match
     await displayTBATeams();
     if (currentTBATab === 'matches') await renderMatchInfluenceTab();
-    if (activeTBAData) {
-        activeTBAData = await db.tbaTeams.get(activeTBAData.teamNumber);
-        await renderTBADetail(activeTBAData.teamNumber, activeTBAData);
-        if (activeTeamData) await renderOverview(activeTeamData, activeTBAData);
+    if (state.activeTBAData) {
+        state.activeTBAData = await db.tbaTeams.get(state.activeTBAData.teamNumber);
+        await renderTBADetail(state.activeTBAData.teamNumber, state.activeTBAData);
+        if (state.activeTeamData) await renderOverview(state.activeTeamData, state.activeTBAData);
     }
     // Refresh the performance chart if the matches tab is open
-    if (lastDetailTab === 'matches' && activeTeamData) {
-        await renderMatchesTab(activeTeamData.teamNumber, 'matches-tab-perf-chart');
+    if (lastDetailTab === 'matches' && state.activeTeamData) {
+        await renderMatchesTab(state.activeTeamData.teamNumber, 'matches-tab-perf-chart');
     }
 };
 
 window.viewTeamDetail = async function (teamNumber, tab = 'overview') {
-    activeTeamNumber = teamNumber; // <--- ADD THIS LINE
+    state.activeTeamNumber = teamNumber; // <--- ADD THIS LINE
     const team = await db.teams.get(teamNumber);
     if (!team) {
         if (window.openMobileTeamProfile) await window.openMobileTeamProfile(encodeURIComponent(String(teamNumber)));
@@ -5690,11 +5676,11 @@ window.viewTeamDetail = async function (teamNumber, tab = 'overview') {
         </div>
     `;
 
-    activeTeamData = team;
-    activeTBAData = await db.tbaTeams.get(teamNumber) || await db.tbaTeams.get(parseInt(teamNumber));
+    state.activeTeamData = team;
+    state.activeTBAData = await db.tbaTeams.get(teamNumber) || await db.tbaTeams.get(parseInt(teamNumber));
     const profileAliases = { 'epa-opr': 'epa', scouting: 'scouting', 'pit-data': 'pit' };
     if (profileAliases[tab]) {
-        lastDetailDataSubTab = profileAliases[tab];
+        state.lastDetailDataSubTab = profileAliases[tab];
         tab = 'data';
     } else if (!['overview', 'matches', 'data', 'routes'].includes(tab)) {
         tab = 'overview';
@@ -5791,18 +5777,6 @@ window.toggleScheduleFilter = function () {
 
 // ── SCHEDULE SUB-TABS ────────────────────────────────────────────────────────
 
-let watchListDirty = true;
-let watchListCutoff = null;   // null = live mode; integer = treat matches > N as unplayed
-let wlYourCollapsed = false;
-let wlOtherCollapsed = false;
-let wlStandingsCollapsed = false;
-let wlDetailCache = null;
-let wlPreEventCache = null;
-let wlComputedAsOf = null; // label shown in banner, e.g. "Q12" or null for pre-event
-// Linear calibration factor: p_cal = 0.5 + wlCalibrationBeta*(p - 0.5).
-// 1.0 = no correction; <1.0 = shrink toward 50% (fixes overconfidence).
-// Set by runBacktest → applyWLCalibration(), resets to 1.0 on page load.
-let wlCalibrationBeta = 0.982;
 
 window.switchScheduleTab = function (tab) {
     ['matches', 'watchlist', 'bracket'].forEach(t => {
@@ -5811,7 +5785,7 @@ window.switchScheduleTab = function (tab) {
     document.querySelectorAll('#scheduleTabs .detail-tab-btn').forEach((btn, i) => {
         btn.classList.toggle('active', ['matches', 'watchlist', 'bracket'][i] === tab);
     });
-    if (tab === 'watchlist' && watchListDirty) showWatchListStale();
+    if (tab === 'watchlist' && state.watchListDirty) showWatchListStale();
     if (tab === 'bracket')  renderBracketTab();
 };
 
@@ -6493,7 +6467,7 @@ function wlSimulateMatch(match, tbaMap, teamsMap, allTeamNums, relResiduals, dif
     }
 
     // Apply linear calibration: p_cal = 0.5 + β(p − 0.5), then renormalize with tieProb intact.
-    const β = wlCalibrationBeta;
+    const β = state.wlCalibrationBeta;
     const rawRed  = redWins / N;
     const rawBlue = (N - redWins - ties) / N;
     const rawTie  = ties / N;
@@ -6639,17 +6613,17 @@ function computePreEventSnapshot(eventKey, allMatches, teamsMap, tbaMap, allTeam
 }
 
 window.resetPreEventSnapshot = function(eventKey) {
-    if (!wlDetailCache) return;
-    const { allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds } = wlDetailCache;
+    if (!state.wlDetailCache) return;
+    const { allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds } = state.wlDetailCache;
     localStorage.removeItem(`wlPreEventSnapshot_${eventKey}`);
-    wlPreEventCache = computePreEventSnapshot(eventKey, allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds);
+    state.wlPreEventCache = computePreEventSnapshot(eventKey, allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds);
     _setSnapshotStale(false);
-    wlMatchesRenderedFor = null;
+    state.wlMatchesRenderedFor = null;
     renderWatchList();
 };
 
 function _setSnapshotStale(stale) {
-    _snapshotStale = stale;
+    state._snapshotStale = stale;
     const btn = document.getElementById('wl-recompute-btn');
     if (!btn) return;
     if (stale) {
@@ -6666,7 +6640,7 @@ function _setSnapshotStale(stale) {
 // ── WATCH LIST CONTROLS (also rendered in Dev tab) ───────────────────────────
 
 function buildWLControlsHTML(eventKey, effectiveThresholds, totalMatchCount) {
-    const cutoffN = watchListCutoff;
+    const cutoffN = state.watchListCutoff;
 
     const thresholdCtrls = effectiveThresholds.filter(r => r.threshold != null).map(rpt => `
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -6720,7 +6694,7 @@ function showWatchListStale() {
 }
 
 window.renderWatchList = async function renderWatchList() {
-    watchListDirty = false;
+    state.watchListDirty = false;
     const container = document.getElementById('schedule-sub-watchlist');
     if (!container) return;
     container.innerHTML = `<p style="color:#64748b;padding:20px 0;">Computing Watch List…</p>`;
@@ -6728,7 +6702,7 @@ window.renderWatchList = async function renderWatchList() {
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
     if (eventKey) {
         const saved = parseFloat(localStorage.getItem(`wlCalibrationBeta_${eventKey}`));
-        wlCalibrationBeta = isNaN(saved) ? 1.0 : saved;
+        state.wlCalibrationBeta = isNaN(saved) ? 1.0 : saved;
     }
     if (!eventKey) {
         container.innerHTML = `<p style="color:#64748b;padding:20px 0;">Enter an event key first.</p>`;
@@ -6759,15 +6733,15 @@ window.renderWatchList = async function renderWatchList() {
     const allTeamNums = [...new Set(
         allMatches.flatMap(m => [...(m.red ?? []), ...(m.blue ?? [])]).map(tn => parseInt(tn)).filter(n => !isNaN(n))
     )];
-    const cutoffN  = watchListCutoff;
+    const cutoffN  = state.watchListCutoff;
     const totalMatchCount = allMatches.length;
 
     // Load or silently compute pre-event baseline (run once per event key)
     const snapshotKey = `wlPreEventSnapshot_${eventKey}`;
     const storedSnap = localStorage.getItem(snapshotKey);
-    wlPreEventCache = storedSnap ? JSON.parse(storedSnap) : null;
-    if (!wlPreEventCache) {
-        wlPreEventCache = computePreEventSnapshot(eventKey, allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds);
+    state.wlPreEventCache = storedSnap ? JSON.parse(storedSnap) : null;
+    if (!state.wlPreEventCache) {
+        state.wlPreEventCache = computePreEventSnapshot(eventKey, allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds);
     }
 
     const playedMatches = allMatches.filter(m =>
@@ -6779,7 +6753,7 @@ window.renderWatchList = async function renderWatchList() {
 
     const lastPlayedNum = playedMatches.length > 0
         ? Math.max(...playedMatches.map(m => m.matchNumber)) : null;
-    wlComputedAsOf = cutoffN != null ? `Q${cutoffN}` : lastPlayedNum != null ? `Q${lastPlayedNum}` : null;
+    state.wlComputedAsOf = cutoffN != null ? `Q${cutoffN}` : lastPlayedNum != null ? `Q${lastPlayedNum}` : null;
 
     const focusedTN  = String(window.currentFocusedTeam || OWN_TEAM);
     const { relResiduals, diffResiduals } = wlCollectResiduals(playedMatches, tbaMap, teamsMap);
@@ -6803,7 +6777,7 @@ window.renderWatchList = async function renderWatchList() {
     const baseRP      = wlComputeActualRP(playedMatches);
     const rankDistrib = wlSimulateStandings(baseRP, unplayed, matchPredictions, effectiveThresholds);
 
-    wlDetailCache = { allMatches, matchPredictions, baseRP, playedMatches, effectiveThresholds, rankDistrib, teamsMap,
+    state.wlDetailCache = { allMatches, matchPredictions, baseRP, playedMatches, effectiveThresholds, rankDistrib, teamsMap,
                       tbaMap, allTeamNums, relResiduals, diffResiduals, fuelOPRCache, gameConfig };
 
     const focDist = rankDistrib[focusedTN] ?? { mean: '?', p10: '?', p90: '?' };
@@ -6838,7 +6812,7 @@ window.renderWatchList = async function renderWatchList() {
             const epaStr = epa != null
                 ? `<span style="color:#64748b;font-size:0.78em;font-weight:400;margin-left:5px;">${epa.toFixed(0)}${sd != null ? ` ±${sd.toFixed(0)}` : ''}</span>`
                 : '';
-            const preD = wlPreEventCache?.rankDistrib?.[tn];
+            const preD = state.wlPreEventCache?.rankDistrib?.[tn];
             const prePart = preD ? `<span style="color:#475569;font-size:0.78em;"> · pre&nbsp;${preD.mean}</span>` : '';
             return `<tr onclick="viewTeamDetail(${tn},'matches')" style="cursor:pointer;${isFoc ? 'background:rgba(251,191,36,0.06);font-weight:600;' : ''}">
                 <td style="padding:4px 8px;text-align:center;color:#64748b;">${i + 1}</td>
@@ -6952,14 +6926,14 @@ window.renderWatchList = async function renderWatchList() {
 
     // ── Initial render ────────────────────────────────────────────────────────
 
-    const snapDate = wlPreEventCache
-        ? new Date(wlPreEventCache.computed).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    const snapDate = state.wlPreEventCache
+        ? new Date(state.wlPreEventCache.computed).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
         : '—';
     const hasOPR = Object.values(tbaMap).some(t => t.opr != null);
     const oprNote = hasOPR ? ' · <span style="color:#475569;font-size:0.78em;" title="OPR is now available — baseline was computed without it">+OPR</span>' : '';
-    const recomputeStyle = _snapshotStale
+    const recomputeStyle = state._snapshotStale
         ? 'background:rgba(120,53,15,0.35);color:#fbbf24;border:1px solid #92400e;'
-        : wlPreEventCache
+        : state.wlPreEventCache
             ? 'background:rgba(20,83,45,0.35);color:#4ade80;border:1px solid #166534;'
             : 'background:transparent;color:#64748b;border:1px solid #334155;';
     const recomputeRow = `
@@ -6976,7 +6950,7 @@ window.renderWatchList = async function renderWatchList() {
         <div id="wl-main-banner" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#0f172a;border:1px solid #1e293b;border-radius:8px;margin-bottom:14px;">
             <span style="color:#f8fafc;font-weight:600;">Watching: ${focusedTN}</span>
             <span style="color:#334155;">|</span>
-            <span style="color:#94a3b8;font-size:0.88em;">${focRP} RP · Proj rank ${focDist.p10}–${focDist.p90} (avg ${focDist.mean})${wlComputedAsOf ? ` · as of ${wlComputedAsOf}` : ''}</span>
+            <span style="color:#94a3b8;font-size:0.88em;">${focRP} RP · Proj rank ${focDist.p10}–${focDist.p90} (avg ${focDist.mean})${state.wlComputedAsOf ? ` · as of ${state.wlComputedAsOf}` : ''}</span>
             <button id="wl-update-btn" onclick="renderWatchList()" style="display:none;margin-left:auto;background:#1d4ed8;color:#f8fafc;border:none;border-radius:6px;padding:4px 14px;font-size:0.82em;font-weight:600;cursor:pointer;">Update</button>
         </div>
 
@@ -6993,9 +6967,9 @@ window.renderWatchList = async function renderWatchList() {
         <div style="margin-bottom:20px;">
             <div onclick="window.toggleWLSection('standings')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:#94a3b8;font-size:0.75em;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;user-select:none;">
                 <span>Projected Standings (top 12)</span>
-                <span id="wl-standings-arrow" style="font-size:0.9em;">${wlStandingsCollapsed ? '▶' : '▼'}</span>
+                <span id="wl-standings-arrow" style="font-size:0.9em;">${state.wlStandingsCollapsed ? '▶' : '▼'}</span>
             </div>
-            <div id="wl-standings-body" style="${wlStandingsCollapsed ? 'display:none' : ''}">
+            <div id="wl-standings-body" style="${state.wlStandingsCollapsed ? 'display:none' : ''}">
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;font-size:0.85em;">
                         <thead><tr style="color:#64748b;font-size:0.78em;text-transform:uppercase;letter-spacing:0.04em;">
@@ -7013,9 +6987,9 @@ window.renderWatchList = async function renderWatchList() {
 
         <div onclick="window.toggleWLSection('your')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:#94a3b8;font-size:0.75em;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;user-select:none;">
             <span>Your Remaining Matches (${yourMatches.length})</span>
-            <span id="wl-your-arrow" style="font-size:0.9em;">${wlYourCollapsed ? '▶' : '▼'}</span>
+            <span id="wl-your-arrow" style="font-size:0.9em;">${state.wlYourCollapsed ? '▶' : '▼'}</span>
         </div>
-        <div id="wl-your-matches" style="${wlYourCollapsed ? 'display:none' : ''}">
+        <div id="wl-your-matches" style="${state.wlYourCollapsed ? 'display:none' : ''}">
             ${yourMatches.length
                 ? yourMatches.map(m => matchCard(m, matchPredictions[m.key], '…')).join('')
                 : `<p style="color:#475569;font-size:0.85em;margin-bottom:16px;">No remaining matches for team ${focusedTN}.</p>`}
@@ -7023,9 +6997,9 @@ window.renderWatchList = async function renderWatchList() {
 
         <div id="wl-other-header" onclick="window.toggleWLSection('other')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:#94a3b8;font-size:0.75em;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin:16px 0 8px;user-select:none;">
             <span id="wl-other-header-text">Matches to Watch — computing impact…</span>
-            <span id="wl-other-arrow" style="font-size:0.9em;">${wlOtherCollapsed ? '▶' : '▼'}</span>
+            <span id="wl-other-arrow" style="font-size:0.9em;">${state.wlOtherCollapsed ? '▶' : '▼'}</span>
         </div>
-        <div id="wl-other-matches" style="${wlOtherCollapsed ? 'display:none' : ''}">
+        <div id="wl-other-matches" style="${state.wlOtherCollapsed ? 'display:none' : ''}">
             ${otherMatches.map(m => matchCard(m, matchPredictions[m.key], '')).join('')}
         </div>`;
 
@@ -7116,17 +7090,17 @@ window.resetWatchRPThresholds = function (eventKey) {
 };
 
 window.setWatchListCutoff = function (val) {
-    watchListCutoff = val == null ? null : parseInt(val);
+    state.watchListCutoff = val == null ? null : parseInt(val);
     renderWatchList();
 };
 
 // Apply a linear calibration factor derived from backtesting.
 // p_cal = 0.5 + beta*(p − 0.5). Resets to 1.0 (no-op) on page reload.
 window.applyWLCalibration = function (beta) {
-    wlCalibrationBeta = parseFloat(beta) || 1.0;
+    state.wlCalibrationBeta = parseFloat(beta) || 1.0;
     const evk = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
-    if (evk) localStorage.setItem(`wlCalibrationBeta_${evk}`, String(wlCalibrationBeta));
-    watchListDirty = true;
+    if (evk) localStorage.setItem(`wlCalibrationBeta_${evk}`, String(state.wlCalibrationBeta));
+    state.watchListDirty = true;
     if (document.getElementById('schedule-sub-watchlist')?.style.display !== 'none') {
         renderWatchList();
     }
@@ -7373,7 +7347,7 @@ window.runBacktest = async function () {
         betaDenom += (p - 0.5) ** 2;
     }
     const betaOpt = betaDenom > 0 ? Math.max(0.1, Math.min(2.0, betaNum / betaDenom)) : 1.0;
-    const betaCurrent = wlCalibrationBeta;
+    const betaCurrent = state.wlCalibrationBeta;
 
     const pBadge = (p, label) => {
         const [color, verdict] = p > 0.10 ? ['#22c55e', 'calibrated']
@@ -7497,17 +7471,17 @@ window.toggleAlgoSection = function (id) {
 
 window.toggleWLSection = function (section) {
     if (section === 'standings') {
-        wlStandingsCollapsed = !wlStandingsCollapsed;
-        document.getElementById('wl-standings-body').style.display = wlStandingsCollapsed ? 'none' : '';
-        document.getElementById('wl-standings-arrow').textContent = wlStandingsCollapsed ? '▶' : '▼';
+        state.wlStandingsCollapsed = !state.wlStandingsCollapsed;
+        document.getElementById('wl-standings-body').style.display = state.wlStandingsCollapsed ? 'none' : '';
+        document.getElementById('wl-standings-arrow').textContent = state.wlStandingsCollapsed ? '▶' : '▼';
     } else if (section === 'your') {
-        wlYourCollapsed = !wlYourCollapsed;
-        document.getElementById('wl-your-matches').style.display = wlYourCollapsed ? 'none' : '';
-        document.getElementById('wl-your-arrow').textContent = wlYourCollapsed ? '▶' : '▼';
+        state.wlYourCollapsed = !state.wlYourCollapsed;
+        document.getElementById('wl-your-matches').style.display = state.wlYourCollapsed ? 'none' : '';
+        document.getElementById('wl-your-arrow').textContent = state.wlYourCollapsed ? '▶' : '▼';
     } else {
-        wlOtherCollapsed = !wlOtherCollapsed;
-        document.getElementById('wl-other-matches').style.display = wlOtherCollapsed ? 'none' : '';
-        document.getElementById('wl-other-arrow').textContent = wlOtherCollapsed ? '▶' : '▼';
+        state.wlOtherCollapsed = !state.wlOtherCollapsed;
+        document.getElementById('wl-other-matches').style.display = state.wlOtherCollapsed ? 'none' : '';
+        document.getElementById('wl-other-arrow').textContent = state.wlOtherCollapsed ? '▶' : '▼';
     }
 };
 
@@ -7622,7 +7596,7 @@ async function setTeamNav(team) {
     setStepNav(host, null, null);
     let nums = [];
     try { nums = (await db.teams.where('eventKey').equals(team.eventKey).toArray()).map(t => Number(t.teamNumber)).sort((a, b) => a - b); } catch { /* no event */ }
-    if (Number(activeTeamNumber) !== Number(team.teamNumber)) return;      // a newer team took over
+    if (Number(state.activeTeamNumber) !== Number(team.teamNumber)) return;      // a newer team took over
     const i = nums.indexOf(Number(team.teamNumber));
     const mk = (n) => n == null ? null : { label: String(n), title: `Team ${n}`, go: () => stepTo(async () => {
         await window.viewTeamDetail(n, lastDetailTab);        // stay on the same tab: compare team to team
@@ -10949,7 +10923,7 @@ async function _fetchRelayTracks(matchKey, relayAt) {
         doc._relayAt = relayAt;
         try {
             await db.matchTracks.put(doc);
-            routesRenderedFor = null;
+            state.routesRenderedFor = null;
         } catch {}
         return doc;
     } catch { return null; }
@@ -11018,7 +10992,7 @@ async function loadMatchTracks(matchKey) {
             // A newly cached match changes what the team Routes tab should show, and
             // that tab memoises by team number alone. Without this, opening a match and
             // then the Routes tab shows the pre-cache result.
-            routesRenderedFor = null;
+            state.routesRenderedFor = null;
         } catch {}
         return doc;
     } catch { return null; }
@@ -13490,11 +13464,11 @@ async function renderDevTab() {
                 Watch List Settings
             </summary>
             <div style="padding:10px 14px;" id="dev-wl-controls-content">
-                ${wlDetailCache
+                ${state.wlDetailCache
                     ? buildWLControlsHTML(
                         (document.getElementById('eventKeyInput')?.value ?? '').trim().toLowerCase(),
-                        wlDetailCache.effectiveThresholds,
-                        wlDetailCache.allMatches.length)
+                        state.wlDetailCache.effectiveThresholds,
+                        state.wlDetailCache.allMatches.length)
                     : '<div style="color:#64748b;font-size:0.85em;">Open the Watch List tab first to load settings.</div>'}
             </div>
         </details>`;
@@ -13869,10 +13843,10 @@ window.applyTimeMachineSnapshot = async function () {
     localStorage.removeItem('realDraftState');
 
     // ── 6. Reset module-level caches and dirty flags ──────────────────────────
-    wlDetailCache       = null;
-    wlPreEventCache     = null;
-    watchListDirty      = true;
-    wlMatchesRenderedFor = null;
+    state.wlDetailCache       = null;
+    state.wlPreEventCache     = null;
+    state.watchListDirty      = true;
+    state.wlMatchesRenderedFor = null;
 
     const parts = [
         `reset ${matchesReset} match score${matchesReset !== 1 ? 's' : ''}`,
@@ -14285,12 +14259,7 @@ window.goBack = function () {
 let performanceChart = null;
 let matchesChartInstance = null;
 let rpTimelineChart = null;
-let wlMatchesRenderedFor = null;
-let activeTeamNumber = null;
-let activeTeamData = null;
-let activeTBAData = null;
 let lastDetailTab = 'overview';
-let lastDetailDataSubTab = 'epa';
 
 const PHOTO_STYLE = 'width:220px; min-width:220px; height:auto; max-height:320px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a; display:block;';
 
@@ -14572,7 +14541,7 @@ window.switchDetailTab = async function (tab) {
     if (lastDetailTab === 'matches' && tab !== 'matches') {
         if (rpTimelineChart)     { rpTimelineChart.destroy();     rpTimelineChart     = null; }
         if (matchesChartInstance){ matchesChartInstance.destroy(); matchesChartInstance = null; }
-        wlMatchesRenderedFor = null;
+        state.wlMatchesRenderedFor = null;
     }
     lastDetailTab = tab;
     const tabs = ['overview', 'matches', 'data', 'routes'];
@@ -14583,23 +14552,22 @@ window.switchDetailTab = async function (tab) {
     document.querySelectorAll('#teamDetailTabs .detail-tab-btn').forEach((btn, i) => {
         btn.classList.toggle('active', tabs[i] === tab);
     });
-    if (tab === 'overview' && activeTeamData) {
-        await renderOverview(activeTeamData, activeTBAData);
+    if (tab === 'overview' && state.activeTeamData) {
+        await renderOverview(state.activeTeamData, state.activeTBAData);
     }
-    if (tab === 'matches' && activeTeamData) {
-        await renderWLMatchesTab(activeTeamData.teamNumber);
+    if (tab === 'matches' && state.activeTeamData) {
+        await renderWLMatchesTab(state.activeTeamData.teamNumber);
     }
-    if (tab === 'data' && activeTeamData) {
-        await switchDetailDataSubTab(lastDetailDataSubTab);
+    if (tab === 'data' && state.activeTeamData) {
+        await switchDetailDataSubTab(state.lastDetailDataSubTab);
     }
-    if (tab === 'routes' && activeTeamData) {
+    if (tab === 'routes' && state.activeTeamData) {
         // Lazily, on open only: a canvas cannot size itself while its pane is
         // display:none -- the same reason performanceChart is deferred.
-        await renderTeamRoutesTab(activeTeamData.teamNumber);
+        await renderTeamRoutesTab(state.activeTeamData.teamNumber);
     }
 };
 
-let routesRenderedFor = null;
 // Off by default: routes belong to the event the user selected, same as every other
 // surface in the app. The toggle exists because the opposite failure is real too -- a
 // team whose only tracked match is at another event would otherwise show "no tracked
@@ -14609,8 +14577,8 @@ let routesShowAllEvents = false;
 
 window.toggleRoutesAllEvents = function () {
     routesShowAllEvents = !routesShowAllEvents;
-    routesRenderedFor = null;          // memo covers the toggle, so force a re-render
-    if (activeTeamData) renderTeamRoutesTab(activeTeamData.teamNumber);
+    state.routesRenderedFor = null;          // memo covers the toggle, so force a re-render
+    if (state.activeTeamData) renderTeamRoutesTab(state.activeTeamData.teamNumber);
 };
 
 // Auto only. The match-detail view has had this since the scrubber was built, but the
@@ -14624,10 +14592,9 @@ let routesAutoOnly = false;
 
 window.toggleRoutesAuto = function () {
     routesAutoOnly = !routesAutoOnly;
-    routesRenderedFor = null;
-    if (activeTeamData) renderTeamRoutesTab(activeTeamData.teamNumber);
+    state.routesRenderedFor = null;
+    if (state.activeTeamData) renderTeamRoutesTab(state.activeTeamData.teamNumber);
 };
-let _tracksManifest = null;
 let _tracksManifestAt = 0;
 // The manifest is the freshness signal for every cached track doc (see
 // loadMatchTracks), so caching it for the whole session would defeat the revalidation
@@ -14648,26 +14615,26 @@ const TRACKS_MANIFEST_TTL_MS = 60_000;
  */
 async function loadTracksManifest(force = false) {
     const fresh = Date.now() - _tracksManifestAt < TRACKS_MANIFEST_TTL_MS;
-    if (_tracksManifest && fresh && !force) return _tracksManifest;
+    if (state._tracksManifest && fresh && !force) return state._tracksManifest;
     try {
         const url = `${import.meta.env.BASE_URL}tracks/index.json`;
         const head = await fetch(url, { method: 'HEAD' });
         const ct = head.headers.get('content-type') || '';
-        if (!head.ok || !ct.includes('json')) { _tracksManifestAt = Date.now(); return (_tracksManifest = { matches: [] }); }
+        if (!head.ok || !ct.includes('json')) { _tracksManifestAt = Date.now(); return (state._tracksManifest = { matches: [] }); }
         const resp = await fetch(url);
-        if (!resp.ok) { _tracksManifestAt = Date.now(); return (_tracksManifest = { matches: [] }); }
+        if (!resp.ok) { _tracksManifestAt = Date.now(); return (state._tracksManifest = { matches: [] }); }
         const doc = await resp.json();
-        _tracksManifest = (doc && Array.isArray(doc.matches)) ? doc : { matches: [] };
-        try { localStorage.setItem(OFFLINE_MANIFEST, JSON.stringify(_tracksManifest)); } catch {}
+        state._tracksManifest = (doc && Array.isArray(doc.matches)) ? doc : { matches: [] };
+        try { localStorage.setItem(OFFLINE_MANIFEST, JSON.stringify(state._tracksManifest)); } catch {}
     } catch {
         // OFFLINE (the HEAD probe throws, and the service worker does not answer HEAD):
         // the last manifest that loaded, so routes saved in Dexie are still listed. It
         // used to come back empty, hiding every saved route from the Routes tab.
-        try { _tracksManifest = JSON.parse(localStorage.getItem(OFFLINE_MANIFEST) || 'null'); } catch {}
-        if (!_tracksManifest || !Array.isArray(_tracksManifest.matches)) _tracksManifest = { matches: [] };
+        try { state._tracksManifest = JSON.parse(localStorage.getItem(OFFLINE_MANIFEST) || 'null'); } catch {}
+        if (!state._tracksManifest || !Array.isArray(state._tracksManifest.matches)) state._tracksManifest = { matches: [] };
     }
     _tracksManifestAt = Date.now();
-    return _tracksManifest;
+    return state._tracksManifest;
 }
 window.loadTracksManifest = loadTracksManifest;
 
@@ -14731,7 +14698,7 @@ async function syncRoutesForOffline(eventKey) {
                 { at: Date.now(), saved, listed: keys.length, event: ev }));
         } catch {}
         // The Routes tab memoises by team; newly cached routes must reach it.
-        if (saved) routesRenderedFor = null;
+        if (saved) state.routesRenderedFor = null;
         paintOfflineRoutes();
     } finally {
         _routeSyncBusy = false;
@@ -15881,7 +15848,7 @@ async function renderTeamRoutesTab(teamNumber) {
     // The memo has to cover the event key and the toggle, not just the team: both change
     // what this tab should show while the team stays the same.
     const memo = `${team}|${evKey}|${routesShowAllEvents}|${routesAutoOnly}`;
-    if (routesRenderedFor === memo) return;   // memo, mirroring wlMatchesRenderedFor
+    if (state.routesRenderedFor === memo) return;   // memo, mirroring wlMatchesRenderedFor
     // Set AFTER the loads below, not here: loadMatchTracks clears this memo whenever it
     // caches a new match, so claiming it up front would have it cleared by our own
     // fetches and the tab would re-render on every open.
@@ -15957,7 +15924,7 @@ async function renderTeamRoutesTab(teamNumber) {
                     : 'Nothing published to public/tracks/ yet.'}
               </span>
             </p>${toggle}`;
-        routesRenderedFor = memo;
+        state.routesRenderedFor = memo;
         return;
     }
 
@@ -15983,7 +15950,7 @@ async function renderTeamRoutesTab(teamNumber) {
           — not seen on the field during curation, so no route.</p>` : '';
     if (!mine.length) {
         host.innerHTML = `${noShowNote}${toggle}`;
-        routesRenderedFor = memo;
+        state.routesRenderedFor = memo;
         return;
     }
 
@@ -16090,11 +16057,11 @@ async function renderTeamRoutesTab(teamNumber) {
     let sub = 'auto';
     try { sub = localStorage.getItem('teamRoutesSub') || 'auto'; } catch { /* ignore */ }
     setSub(['auto', 'full', 'zones'].includes(sub) ? sub : 'auto');
-    routesRenderedFor = memo;   // claim the memo only once the render actually stands
+    state.routesRenderedFor = memo;   // claim the memo only once the render actually stands
 }
 
 window.switchDetailDataSubTab = async function (tab) {
-    lastDetailDataSubTab = tab;
+    state.lastDetailDataSubTab = tab;
     const panes = { epa: 'tab-epa-opr', scouting: 'tab-scouting', pit: 'tab-pit-data' };
     Object.entries(panes).forEach(([k, id]) => {
         document.getElementById(id).style.display = k === tab ? '' : 'none';
@@ -16102,25 +16069,25 @@ window.switchDetailDataSubTab = async function (tab) {
     document.querySelectorAll('#dataSubTabs .detail-tab-btn').forEach((btn, i) => {
         btn.classList.toggle('active', ['epa', 'scouting', 'pit'][i] === tab);
     });
-    if (tab === 'epa' && activeTeamData) {
-        renderChart(activeTeamData);
-        await renderTBADetail(activeTeamData.teamNumber, activeTBAData);
-    } else if (tab === 'scouting' && activeTeamData) {
-        await renderScoutingTab(activeTeamData.teamNumber);
-    } else if (tab === 'pit' && activeTeamData) {
-        renderPitTab(activeTeamData.teamNumber);
+    if (tab === 'epa' && state.activeTeamData) {
+        renderChart(state.activeTeamData);
+        await renderTBADetail(state.activeTeamData.teamNumber, state.activeTBAData);
+    } else if (tab === 'scouting' && state.activeTeamData) {
+        await renderScoutingTab(state.activeTeamData.teamNumber);
+    } else if (tab === 'pit' && state.activeTeamData) {
+        renderPitTab(state.activeTeamData.teamNumber);
     }
 };
 
 async function renderWLMatchesTab(teamNumber) {
-    if (wlMatchesRenderedFor === teamNumber) return;
+    if (state.wlMatchesRenderedFor === teamNumber) return;
     const tableContainer = document.getElementById('matches-tab-table');
     if (!tableContainer) return;
 
-    if (!wlDetailCache) {
+    if (!state.wlDetailCache) {
         tableContainer.innerHTML = `<p style="color:#64748b;font-style:italic;margin-top:24px;text-align:center;">Computing predictions…</p>`;
         await renderWatchList();   // populates wlDetailCache as a side effect
-        if (!wlDetailCache) {
+        if (!state.wlDetailCache) {
             tableContainer.innerHTML = `<p style="color:#64748b;font-style:italic;margin-top:24px;text-align:center;">No schedule loaded — sync TBA matches first.</p>`;
             if (rpTimelineChart) { rpTimelineChart.destroy(); rpTimelineChart = null; }
             return;
@@ -16128,7 +16095,7 @@ async function renderWLMatchesTab(teamNumber) {
     }
 
     const { allMatches, matchPredictions, baseRP, playedMatches, effectiveThresholds,
-            tbaMap, allTeamNums, relResiduals, diffResiduals, fuelOPRCache, gameConfig } = wlDetailCache;
+            tbaMap, allTeamNums, relResiduals, diffResiduals, fuelOPRCache, gameConfig } = state.wlDetailCache;
     const tnStr = String(teamNumber);
     const playedKeys = new Set(playedMatches.map(m => m.key));
     const thresholds = effectiveThresholds.filter(r => r.threshold != null);
@@ -16151,7 +16118,7 @@ async function renderWLMatchesTab(teamNumber) {
     for (const m of teamMatches) {
         if (!allPredictions[m.key]) {
             allPredictions[m.key] = wlSimulateMatch(
-                m, tbaMap, wlDetailCache.teamsMap, allTeamNums,
+                m, tbaMap, state.wlDetailCache.teamsMap, allTeamNums,
                 relResiduals, diffResiduals, gameConfig, effectiveThresholds, playedMatches, fuelOPRCache
             );
         }
@@ -16226,7 +16193,7 @@ async function renderWLMatchesTab(teamNumber) {
     const thHeaders = thresholds.map(r =>
         `<th style="padding:4px 8px;text-align:center;">${r.label.replace(' RP', '')}</th>`).join('');
 
-    const preMatchPreds = wlPreEventCache?.matchPredictions ?? {};
+    const preMatchPreds = state.wlPreEventCache?.matchPredictions ?? {};
 
     let totalWins = 0, totalActRP = 0, totalExpRP = 0;
     const rows = teamMatches.map(m => {
@@ -16323,12 +16290,12 @@ async function renderWLMatchesTab(teamNumber) {
                 ${tfoot}
             </table>
         </div>`;
-    wlMatchesRenderedFor = teamNumber;
+    state.wlMatchesRenderedFor = teamNumber;
 }
 
 window.setMatchChartYMode = function(mode) {
     localStorage.setItem('matchChartYMode', mode);
-    if (activeTeamNumber) renderMatchesTab(activeTeamNumber, 'matches-tab-perf-chart');
+    if (state.activeTeamNumber) renderMatchesTab(state.activeTeamNumber, 'matches-tab-perf-chart');
 };
 
 async function renderMatchesTab(teamNumber, containerId = 'matches-tab-perf-chart') {
@@ -16750,7 +16717,7 @@ async function renderScoutingTab(teamNumber) {
     let { rows: teamRows, duplicated } = deduplicateTeamRows(rawTeamRows);
 
     // If the user opted to exclude ignored matches from scouting, filter them out.
-    const tbaTeamForFilter = activeTBAData?.teamNumber === teamNumber ? activeTBAData
+    const tbaTeamForFilter = state.activeTBAData?.teamNumber === teamNumber ? state.activeTBAData
         : await db.tbaTeams.get(parseInt(teamNumber));
     const scoutIgnoreKeys = getTeamIgnoredKeys(tbaTeamForFilter);
     const scoutIgnoreActive = tbaTeamForFilter?.scoutingIgnoreActive && scoutIgnoreKeys.length > 0;
@@ -17249,12 +17216,12 @@ async function refreshEPADisplays(teamNumber) {
         renderAtAGlance(),
         renderPickList(),
         renderDraft(),
-        teamNumber != null ? renderTBADetail(String(teamNumber), activeTBAData) : Promise.resolve(),
+        teamNumber != null ? renderTBADetail(String(teamNumber), state.activeTBAData) : Promise.resolve(),
         teamNumber != null ? renderScoutingTab(String(teamNumber))               : Promise.resolve(),
-        teamNumber != null && activeTeamData
-            ? renderOverview(activeTeamData, activeTBAData) : Promise.resolve(),
+        teamNumber != null && state.activeTeamData
+            ? renderOverview(state.activeTeamData, state.activeTBAData) : Promise.resolve(),
     ]);
-    refreshDetailEpaCard(activeTeamData);
+    refreshDetailEpaCard(state.activeTeamData);
 }
 
 // Toggle a match key in/out of a team's individual ignore list.
@@ -17293,14 +17260,14 @@ window.setIgnoredMatch = async function (teamNumber, matchKey) {
         ignoredMatchKey:  null,
         adjustedOPR:      keys.length > 0 ? adjustedOPR : null,
     });
-    activeTBAData = await db.tbaTeams.get(pk);
+    state.activeTBAData = await db.tbaTeams.get(pk);
     if (isLocalEpaEnabled()) {
         await computeLocalEPA(); // recomputes for all local teams; calls refreshEPADisplays internally
     } else {
         await refreshEPADisplays(teamNumber);
     }
     // Refresh the performance chart if the matches tab is currently open for this team
-    if (lastDetailTab === 'matches' && activeTeamData?.teamNumber === pk) {
+    if (lastDetailTab === 'matches' && state.activeTeamData?.teamNumber === pk) {
         await renderMatchesTab(pk, 'matches-tab-perf-chart');
     }
 };
@@ -17308,7 +17275,7 @@ window.setIgnoredMatch = async function (teamNumber, matchKey) {
 window.setScoutingIgnore = async function (teamNumber, active) {
     const pk = parseInt(teamNumber);
     await db.tbaTeams.update(pk, { scoutingIgnoreActive: active || null });
-    activeTBAData = await db.tbaTeams.get(pk);
+    state.activeTBAData = await db.tbaTeams.get(pk);
     await refreshEPADisplays(teamNumber);
 };
 
@@ -17478,9 +17445,9 @@ const bootApp = async () => {
         renderScoutingSection();
         const eventKey = document.getElementById('eventKeyInput').value.trim().toLowerCase();
         updateAppEventKey(eventKey || null);
-        clearTimeout(_archiveCheckTimer);
+        clearTimeout(state._archiveCheckTimer);
         document.getElementById('archiveHint').innerHTML = '';
-        _archiveCheckTimer = setTimeout(() => checkEventArchive(eventKey), 500);
+        state._archiveCheckTimer = setTimeout(() => checkEventArchive(eventKey), 500);
     });
 
     // Restore sync timestamps and OBE indicators

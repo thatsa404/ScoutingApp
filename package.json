@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "eslint": "^9.39.5",
+    "eslint-scope": "^9.1.2",
     "espree": "^11.2.0",
     "globals": "^17.15.0",
     "playwright-core": "^1.65.2",
