@@ -1,5 +1,6 @@
 import Dexie from 'dexie';
 import Chart from 'chart.js/auto';
+import { replaceChart, getChart, destroyChart } from './src/core/charts.js';
 import { getGameConfig, resolveColumnMap, aggregateScoutingData, processScoutingData, fuseScoutingWithTBA, indexObservationsByMatch, detectCumulativeReportingMode, allianceRP, resultRP, periodActuals, EVENT_SOURCES as SCOUTING_SOURCES } from './games/registry.js';
 import { getTeamQuip, logFractionToTier, QUIP_TIERS } from './teamQuips.js';
 import { db } from './src/core/db.js';
@@ -966,9 +967,6 @@ window.displaySchedule = async function () {
     if (document.getElementById('home-tab-live')?.style.display !== 'none') renderLiveEventHome();
 };
 
-let prepChartInstance = null; // Global variable to handle chart destruction
-let breakdownRadarChartRed  = null;
-let breakdownRadarChartBlue = null;
 
 const rightPanelHistory = [];
 
@@ -1543,8 +1541,8 @@ window.openScoutingBreakdown = async function () {
     `;
 
     // Render both radars after DOM is updated
-    if (breakdownRadarChartRed)  { breakdownRadarChartRed.destroy();  breakdownRadarChartRed  = null; }
-    if (breakdownRadarChartBlue) { breakdownRadarChartBlue.destroy(); breakdownRadarChartBlue = null; }
+    destroyChart('breakdownRadarRed');
+    destroyChart('breakdownRadarBlue');
 
     const radarOptions = {
         responsive: true,
@@ -1576,24 +1574,20 @@ window.openScoutingBreakdown = async function () {
     };
 
     const axisLabels = radarAxes.map(a => a.label);
-    breakdownRadarChartRed  = new Chart(document.getElementById('breakdownRadarRed').getContext('2d'),
-        { type: 'radar', data: { labels: axisLabels, datasets: makeDatasets(redTeams,  redPalette)  }, options: radarOptions });
-    breakdownRadarChartBlue = new Chart(document.getElementById('breakdownRadarBlue').getContext('2d'),
-        { type: 'radar', data: { labels: axisLabels, datasets: makeDatasets(blueTeams, bluePalette) }, options: radarOptions });
+    replaceChart('breakdownRadarRed', document.getElementById('breakdownRadarRed').getContext('2d'), { type: 'radar', data: { labels: axisLabels, datasets: makeDatasets(redTeams,  redPalette)  }, options: radarOptions });
+    replaceChart('breakdownRadarBlue', document.getElementById('breakdownRadarBlue').getContext('2d'), { type: 'radar', data: { labels: axisLabels, datasets: makeDatasets(blueTeams, bluePalette) }, options: radarOptions });
 };
 
 window.closeScoutingBreakdown = function () {
     document.getElementById('scoutingBreakdownModal').style.display = 'none';
-    if (breakdownRadarChartRed)  { breakdownRadarChartRed.destroy();  breakdownRadarChartRed  = null; }
-    if (breakdownRadarChartBlue) { breakdownRadarChartBlue.destroy(); breakdownRadarChartBlue = null; }
+    destroyChart('breakdownRadarRed');
+    destroyChart('breakdownRadarBlue');
 };
 
 function renderPrepChart(redTeams, blueTeams) {
     const ctx = document.getElementById('allianceComparisonChart').getContext('2d');
 
-    if (prepChartInstance) {
-        prepChartInstance.destroy();
-    }
+    destroyChart('prep');
 
     const redShades = ['#b91c1c', '#ef4444', '#f87171'];
     const blueShades = ['#1e3a8a', '#3b82f6', '#93c5fd'];
@@ -1624,7 +1618,7 @@ function renderPrepChart(redTeams, blueTeams) {
         })
     ];
 
-    prepChartInstance = new Chart(ctx, {
+    replaceChart('prep', ctx, {
         type: 'bar',
         data: { labels: ['Total EPA', 'Auto', 'Teleop', 'Endgame'], datasets: datasets },
         options: {
@@ -2428,11 +2422,11 @@ window.refreshPrepHighlight = function () {
     });
 
     // 2. Update the Chart segments
-    if (prepChartInstance) {
+    if (getChart('prep')) {
         const redShades = ['#b91c1c', '#ef4444', '#f87171'];
         const blueShades = ['#1e3a8a', '#3b82f6', '#93c5fd'];
 
-        prepChartInstance.data.datasets.forEach((dataset, index) => {
+        getChart('prep').data.datasets.forEach((dataset, index) => {
             // Extract the team number from the label "Team 1768"
             const teamNum = dataset.label.replace('Team ', '');
             const isFocused = (window.currentFocusedTeam === teamNum);
@@ -2449,7 +2443,7 @@ window.refreshPrepHighlight = function () {
             dataset.borderWidth = isFocused ? 2 : 0;
         });
 
-        prepChartInstance.update();
+        getChart('prep').update();
     }
 };
 
@@ -4211,10 +4205,10 @@ async function _silentClearEvent(eventKey) {
     state.wlCalibrationBeta = 0.982;
     state.watchListDirty = true;
 
-    if (teamChartInstance) { teamChartInstance.destroy(); teamChartInstance = null; }
-    if (tbaChartInstance) { tbaChartInstance.destroy(); tbaChartInstance = null; }
-    if (matchInfluenceChartInstance) { matchInfluenceChartInstance.destroy(); matchInfluenceChartInstance = null; }
-    if (dashboardChartInstance) { dashboardChartInstance.destroy(); dashboardChartInstance = null; }
+    destroyChart('team');
+    destroyChart('tba');
+    destroyChart('matchInfluence');
+    destroyChart('dashboard');
 }
 
 window.clearEvent = async function () {
@@ -4474,18 +4468,16 @@ window.sortBy = function (column) {
 
 
 
-let teamChartInstance     = null;
-let dashboardChartInstance = null;
 
 function renderTeamChart(sortedTeams) {
     const ctx = document.getElementById('teamComparisonChart').getContext('2d');
-    if (teamChartInstance) teamChartInstance.destroy();
+    destroyChart('team');
 
     const isMobile = document.body.classList.contains('mobile-ui');
     // Prepare labels (Team Numbers)
     const labels = sortedTeams.map(t => t.teamNumber.toString());
 
-    teamChartInstance = new Chart(ctx, {
+    replaceChart('team', ctx, {
         type: 'bar',
         data: {
             labels: labels,
@@ -4875,10 +4867,8 @@ window.syncTBAMatches = async function () {
 
 // ─── TBA CHART & TABLE ───────────────────────────────────────────────────────
 
-let tbaChartInstance = null;
 let tbaSortColumn = 'opr';
 let tbaSortOrder = 1;
-let matchInfluenceChartInstance = null;
 let currentTBATab = 'teams';
 
 window.sortTBABy = function (column) {
@@ -4893,7 +4883,7 @@ window.sortTBABy = function (column) {
 
 function renderTBAChart(teams, effOPR) {
     const ctx = document.getElementById('tbaComparisonChart').getContext('2d');
-    if (tbaChartInstance) tbaChartInstance.destroy();
+    destroyChart('tba');
     const isMobile = document.body.classList.contains('mobile-ui');
     const hasComponents = teams.some(t => t.autoOPR != null);
     const labels = teams.map(t => t.teamNumber.toString());
@@ -4917,7 +4907,7 @@ function renderTBAChart(teams, effOPR) {
         pointHoverRadius: isMobile ? 4 : 7,
         order: 1,
     });
-    tbaChartInstance = new Chart(ctx, {
+    replaceChart('tba', ctx, {
         type: 'bar',
         data: { labels, datasets },
         options: {
@@ -5065,7 +5055,7 @@ function renderDashboardChart(rows) {
     lastDashboardRows = rows;
     const canvas = document.getElementById('dashboardComparisonChart');
     if (!canvas) return;
-    if (dashboardChartInstance) { dashboardChartInstance.destroy(); dashboardChartInstance = null; }
+    destroyChart('dashboard');
 
     const labels  = rows.map(r => String(r.team.teamNumber));
     const epas    = rows.map(r => r.epaVal   ?? null);
@@ -5111,7 +5101,7 @@ function renderDashboardChart(rows) {
     };
 
     const condensed = dashboardChartCondensed;
-    dashboardChartInstance = new Chart(canvas.getContext('2d'), {
+    replaceChart('dashboard', canvas.getContext('2d'), {
         type: 'bar',
         data: { labels, datasets },
         plugins: [tierBgPlugin],
@@ -5426,7 +5416,7 @@ async function computeMatchInfluences() {
 function renderMatchInfluenceChart(sorted) {
     const ctx = document.getElementById('matchInfluenceChart');
     if (!ctx) return;
-    if (matchInfluenceChartInstance) matchInfluenceChartInstance.destroy();
+    destroyChart('matchInfluence');
 
     const influences = sorted.map(r => r.influence ?? 0);
     const total = influences.reduce((s, v) => s + v, 0);
@@ -5436,7 +5426,7 @@ function renderMatchInfluenceChart(sorted) {
         return total > 0 ? +((cum / total) * 100).toFixed(1) : 0;
     });
 
-    matchInfluenceChartInstance = new Chart(ctx, {
+    replaceChart('matchInfluence', ctx, {
         data: {
             labels: sorted.map(r => `Q${r.m.matchNumber}`),
             datasets: [
@@ -7889,7 +7879,6 @@ window.switchDataTab = function (tab) {
 
 // ─── SCOUTING DATA TAB ────────────────────────────────────────────────────────
 
-let scoutingChartInstance = null;
 let scoutingSortCol = 'total';
 let scoutingSortDir = 1;
 let scoutingTableView   = 'epa';    // 'epa' | 'functional'
@@ -7913,10 +7902,10 @@ window.setScoutingTableFormat = function (fmt) {
 
 function renderScoutingChart(rows) {
     const ctx = document.getElementById('scoutingComparisonChart').getContext('2d');
-    if (scoutingChartInstance) scoutingChartInstance.destroy();
+    destroyChart('scouting');
     const isMobile = document.body.classList.contains('mobile-ui');
     const labels = rows.map(r => r.teamNumber);
-    scoutingChartInstance = new Chart(ctx, {
+    replaceChart('scouting', ctx, {
         type: 'bar',
         data: {
             labels,
@@ -14256,9 +14245,6 @@ window.goBack = function () {
 
 
 
-let performanceChart = null;
-let matchesChartInstance = null;
-let rpTimelineChart = null;
 let lastDetailTab = 'overview';
 
 const PHOTO_STYLE = 'width:220px; min-width:220px; height:auto; max-height:320px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a; display:block;';
@@ -14539,8 +14525,8 @@ function renderPitTab(teamNumber) {
 window.switchDetailTab = async function (tab) {
     // Destroy charts when navigating away from Matches tab
     if (lastDetailTab === 'matches' && tab !== 'matches') {
-        if (rpTimelineChart)     { rpTimelineChart.destroy();     rpTimelineChart     = null; }
-        if (matchesChartInstance){ matchesChartInstance.destroy(); matchesChartInstance = null; }
+        destroyChart('rpTimeline');
+        destroyChart('teamMatches');
         state.wlMatchesRenderedFor = null;
     }
     lastDetailTab = tab;
@@ -15496,7 +15482,6 @@ function drivingTeams(docs) {
 
 // ── Data > Routes: three sub-tabs over one computation ───────────────────────
 let _dfMemo = { key: null, list: null, drive: null, docs: 0, ev: null };
-let routeQuadrantChart = null;
 let _rmSub = (() => { try { return localStorage.getItem('rtrackRouteSub') || 'positioning'; } catch { return 'positioning'; } })();
 const _rmSort = { positioning: { col: 'nearOpp', dir: -1 }, defense: { col: 'score', dir: -1 }, driving: { col: 'top', dir: -1 } };
 
@@ -15547,7 +15532,7 @@ async function renderRouteMetricsTab() {
     if (!host) return;
     const ev = _loadedEventKey();
     const msg = (t) => { host.innerHTML = `<p style="color:#94a3b8;font-size:0.85em;">${t}</p>`;
-                         if (routeQuadrantChart) { routeQuadrantChart.destroy(); routeQuadrantChart = null; } };
+                         destroyChart('routeQuadrant'); };
     if (!ev) return msg('Load an event to see route metrics.');
     let docs = [];
     try { docs = await db.matchTracks.where('eventKey').equals(ev).toArray(); } catch {}
@@ -15595,7 +15580,7 @@ function _rmRender() {
         try { localStorage.setItem('rtrackRouteSub', _rmSub); } catch {}
         _rmRender();
     });
-    if (routeQuadrantChart) { routeQuadrantChart.destroy(); routeQuadrantChart = null; }
+    destroyChart('routeQuadrant');
     if (sub === 'positioning') _dfQuadrant(_dfMemo.list);
     _rmTable(sub, list);
 }
@@ -15624,7 +15609,7 @@ function _dfQuadrant(list) {
             ctx.restore();
         },
     };
-    routeQuadrantChart = new Chart(cv, {
+    replaceChart('routeQuadrant', cv, {
         type: 'scatter',
         data: { datasets: [{
             data: pts.map(r => ({ x: 100 * r.nearOpp, y: 100 * r.nearAlly })),
@@ -16089,7 +16074,7 @@ async function renderWLMatchesTab(teamNumber) {
         await renderWatchList();   // populates wlDetailCache as a side effect
         if (!state.wlDetailCache) {
             tableContainer.innerHTML = `<p style="color:#64748b;font-style:italic;margin-top:24px;text-align:center;">No schedule loaded — sync TBA matches first.</p>`;
-            if (rpTimelineChart) { rpTimelineChart.destroy(); rpTimelineChart = null; }
+            destroyChart('rpTimeline');
             return;
         }
     }
@@ -16149,10 +16134,10 @@ async function renderWLMatchesTab(teamNumber) {
         }
     }
 
-    if (rpTimelineChart) { rpTimelineChart.destroy(); rpTimelineChart = null; }
+    destroyChart('rpTimeline');
     const canvas = document.getElementById('rpTimelineChart');
     if (canvas) {
-        rpTimelineChart = new Chart(canvas.getContext('2d'), {
+        replaceChart('rpTimeline', canvas.getContext('2d'), {
             type: 'line',
             data: {
                 labels,
@@ -16524,7 +16509,7 @@ async function renderMatchesTab(teamNumber, containerId = 'matches-tab-perf-char
         }).join('');
     }
 
-    if (matchesChartInstance) { matchesChartInstance.destroy(); matchesChartInstance = null; }
+    destroyChart('teamMatches');
 
     // Align the button/link rows to chart columns by reading chartArea after render.
     const alignLinksPlugin = {
@@ -16570,7 +16555,7 @@ async function renderMatchesTab(teamNumber, containerId = 'matches-tab-perf-char
     };
 
     const chartCtx = document.getElementById('matchesChart').getContext('2d');
-    matchesChartInstance = new Chart(chartCtx, {
+    replaceChart('teamMatches', chartCtx, {
         type: 'bar',
         data: {
             labels,
@@ -17281,7 +17266,7 @@ window.setScoutingIgnore = async function (teamNumber, active) {
 
 function renderChart(team) {
     const ctx = document.getElementById('performanceChart').getContext('2d');
-    if (performanceChart) performanceChart.destroy();
+    destroyChart('performance');
 
     const playedMatches = (team.rawStatboticsData || []).filter(m => m.epa?.post);
     const epaData = playedMatches.map(m => m.epa.post);
@@ -17362,7 +17347,7 @@ function renderChart(team) {
         });
     }
 
-    performanceChart = new Chart(ctx, {
+    replaceChart('performance', ctx, {
         type: 'line',
         data: {
             labels: chartLabels,
