@@ -4,9 +4,10 @@ import { galleryEsc } from '../../core/format.js';
 import { applyFieldOrientation } from '../../analytics/tracks/geometry.js';
 import Chart from 'chart.js/auto';
 import { relayUrl } from '../../api/relay.js';
-import { mountFollowupFlags, routeNeighbors } from '../../../main.js';
+import { routeNeighbors } from '../../../main.js';
 import { loadMatchTracks } from './tracks-data.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';
+import { mountFollowupFlags } from '../schedule/match-detail.js';
 
 export let _inspect = null;
 

@@ -13,8 +13,8 @@
 // follow a robot, and "Routes off" drops the routes when buffering makes them disagree.
 import { _camPoints, _trackFlip, _trackNorm } from '../../analytics/tracks/geometry.js';
 import { navLayerClosed, navLayerOpen } from '../../core/nav.js';
-import { _YT_ID_RE, loadYTApi } from '../../../main.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';
+import { _YT_ID_RE, loadYTApi } from '../schedule/video.js';
 
 export const WATCH_LEAD_S = 2;          // a clicked moment opens this much earlier: the lead-up
 

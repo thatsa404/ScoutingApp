@@ -6,8 +6,9 @@ import { state } from '../../core/state.js';
 import { getGameConfig } from '../../../games/registry.js';
 import { getEffectiveThresholds } from '../../analytics/watchlist.js';
 import { getScoutingSource, getPitSource } from '../../api/sheets.js';
-import { updateNexusUI, updateLocalEpaUI, updateAppEventKey, renderAtAGlance, renderPickList, renderDraft, maybeAutoActivateNexus, startNexusDirectPolling, _fetchAndStoreWebcasts } from '../../../main.js';
+import { updateLocalEpaUI, updateAppEventKey, renderAtAGlance, renderPickList, renderDraft, _fetchAndStoreWebcasts } from '../../../main.js';
 import { renderScoutingSection } from './data-tab.js';
+import { updateNexusUI, maybeAutoActivateNexus, startNexusDirectPolling } from '../schedule/nexus-live.js';
 
 export async function importArchiveBundle(data, eventKey) {
     localStorage.removeItem(`scoutingFusedStats_${eventKey}`);
