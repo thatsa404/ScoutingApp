@@ -1,0 +1,26 @@
+name: Check
+
+# Lint (undefined names), tests and a production build on every pull request.
+# This is the gate for the main.js refactor (docs/REFACTOR_PLAN.md): `vite build`
+# alone does not catch a missing import, which only fails when the code runs.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # No API keys here: the build inlines undefined for them, which is fine for a check.
+      - run: npm run build

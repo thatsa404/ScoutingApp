@@ -6,8 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm run dev      # Start Vite dev server (hot-reload)
-npm run build    # Production build into dist/ -- the only check there is (no lint/tests)
+npm run lint     # ESLint, correctness only (no-undef etc.) -- catches missing imports
+npm test         # Vitest (tests/); always via npm, see tools/vitest.mjs for why
+npm run check    # lint + test + build: run before every commit; CI runs it on PRs
+npm run build    # Production build into dist/
 ```
+
+`main.js` is being split into modules under `src/`: follow `docs/REFACTOR_PLAN.md` (rules, target layout, status board) and use `tools/decls.mjs` to move declarations. Never import from `main.js`.
 
 Pushing to `main` deploys: `.github/workflows/deploy.yml` runs `npm run build` and publishes `dist/` to GitHub Pages. `vite.config.js` `base` must match the repo name.
 

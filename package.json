@@ -2,10 +2,12 @@
   "name": "scoutingapp",
   "version": "1.0.0",
   "description": "Test version of Nashoba Robotics scouting dashboard web app",
-  "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "lint": "eslint .",
+    "test": "node tools/vitest.mjs run",
+    "check": "npm run lint && npm test && npm run build"
   },
   "repository": {
     "type": "git",
@@ -14,7 +16,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/thatsa404/ScoutingApp/issues"
   },
@@ -23,5 +25,10 @@
     "chart.js": "^4.5.1",
     "dexie": "^4.4.2",
     "vite": "^8.0.11"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "vitest": "^5.1.2"
   }
 }
