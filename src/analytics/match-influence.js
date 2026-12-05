@@ -6,6 +6,9 @@ import { computeLocalOPR } from './opr.js';
 
 // Returns [{m, influence, isIgnored}] for every played match.
 // influence = Σ|ΔOPR| across all teams when this match is removed (or added back if ignored).
+// Playoff matches are included on purpose: this measures the app's local OPR, which is
+// recomputed from quals AND playoffs whenever a match is ignored (see the activePlayed
+// recomputations in main.js). Ranking-point code is the part that is quals-only.
 export async function computeMatchInfluences() {
     const allMatches = await db.matches.toArray();
     const globalIgnored = new Set(allMatches.filter(m => m.globallyIgnored).map(m => m.key));

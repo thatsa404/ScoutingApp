@@ -516,8 +516,8 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
   - ~~**`btChi2P` inaccurate at df 1–2**~~ — fixed: exact closed forms for whole-number df.
   - ~~**`fitExponentialGrowth([])` loops forever**~~ — fixed: returns the fallback.
   - ~~**`computeLocalOPR` checks only `redScore`**~~ — fixed: such matches are skipped.
-  - **`computeMatchInfluences` includes playoff matches**, unlike the other OPR paths.
-    Possibly intended; decide and document.
+  - ~~**`computeMatchInfluences` includes playoff matches**~~ — by design, now documented:
+    the app's local OPR (recomputed when matches are ignored) includes playoffs too.
   - ~~Flat EPA data misses the ceiling fallback~~ — fixed (k must exceed 1e-9).
     Singular OPR systems: by design, now documented on `gaussianElim` (an unplayed team
     gets 0 while the rest solve normally; returning null would lose that).
