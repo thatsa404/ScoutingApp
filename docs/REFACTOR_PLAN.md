@@ -511,7 +511,8 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
     as 0 fuel for threshold RPs. Fix: map `eventEPA` → `epa` in `importArchiveBundle`.
   - **`wlSimulateMatch` tie handling leans red**: `if (diff > 0) red; else if (|diff| < 1) tie`
     counts +0.5 as a red win but -0.5 as a tie. Check `|diff| < 1` first.
-  - **`wlComputeImpact` ignores ties**: it only forces red-win and blue-win outcomes.
+  - ~~**`wlComputeImpact` ignores ties**~~ — by design, now documented in the code: ties
+    are ~0.4% of outcomes, and a max-over-outcomes metric would let them dominate.
   - **`btChi2P` is used with df = 1** by Hosmer-Lemeshow although its approximation is
     documented for df ≥ 3 (gives 0.047 for the 0.05 critical value).
   - **`fitExponentialGrowth([])` loops forever** (`Math.max()` is -Infinity, so A never

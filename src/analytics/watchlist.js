@@ -351,6 +351,13 @@ export function wlSimulateStandings(baseRP, unplayed, matchPredictions, effectiv
 
 // Estimate how much a single match outcome shifts the focused team's projected rank.
 // Runs two fixed-outcome simulations (red wins / blue wins) and returns the larger delta.
+// How much one unplayed match matters to focusedTN: the larger rank swing (vs the
+// baseline mean rank) between "red wins" and "blue wins", with every other match
+// simulated. Ties are deliberately NOT one of the outcomes: they are rare (~0.4% of
+// simulated 2026 outcomes), and as a max-over-outcomes metric a tie -- which can be the
+// most extreme case for a team outside the match, since all six robots get +1 RP --
+// would let a 1-in-250 event set the number. It would also cost 50% more simulation.
+// (runFixed(0) still simulates a forced tie if a caller ever wants it.)
 export function wlComputeImpact(focusedTN, baselineMean, matchKey, unplayed, matchPredictions, baseRP, effectiveThresholds, N = 500) {
     const runFixed = (forceRed) => {
         const sums = [];
