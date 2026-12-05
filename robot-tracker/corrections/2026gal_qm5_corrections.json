@@ -1,0 +1,2706 @@
+{
+ "schemaVersion": 1,
+ "video": "2026gal_qm5",
+ "match": "2026gal_qm5",
+ "createdAt": "2026-10-14T01:15:17.525Z",
+ "session": {
+  "startedAt": "2026-10-12T15:52:26.343Z",
+  "activeSec": 446,
+  "wallSec": 120171,
+  "actions": 187,
+  "sends": 1,
+  "idleGapS": 60,
+  "mode": "team",
+  "unanswered": 12
+ },
+ "labels": [
+  {
+   "f": 592,
+   "xy": [
+    87,
+    655
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": "8119",
+   "ms": 1159,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 592,
+   "xy": [
+    738,
+    306
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4125",
+   "ms": 1027,
+   "round": 1
+  },
+  {
+   "f": 592,
+   "xy": [
+    795,
+    448
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "4607",
+   "ms": 885,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 592,
+   "xy": [
+    1162,
+    317
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "2468",
+   "ms": 1000,
+   "round": 1
+  },
+  {
+   "f": 592,
+   "xy": [
+    1381,
+    465
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2556",
+   "ms": 1456,
+   "round": 1
+  },
+  {
+   "f": 592,
+   "xy": [
+    1872,
+    499
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "364",
+   "ms": 1006,
+   "round": 1
+  },
+  {
+   "f": 592,
+   "xy": [
+    394,
+    418
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": null,
+   "ms": 2481,
+   "round": 1
+  },
+  {
+   "f": 1076,
+   "xy": [
+    290,
+    476
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "4125",
+   "ms": 2326,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1076,
+   "xy": [
+    897,
+    477
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1352,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1076,
+   "xy": [
+    925,
+    363
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "8119",
+   "ms": 2156,
+   "round": 1
+  },
+  {
+   "f": 1076,
+   "xy": [
+    1788,
+    474
+   ],
+   "unknown": true,
+   "src": "human",
+   "was": "364",
+   "ms": 1691,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1076,
+   "xy": [
+    396,
+    418
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": null,
+   "ms": 1417,
+   "round": 1
+  },
+  {
+   "f": 1548,
+   "xy": [
+    89,
+    650
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": "4607",
+   "ms": 1275,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1548,
+   "xy": [
+    640,
+    612
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "2556",
+   "ms": 6081,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1548,
+   "xy": [
+    1621,
+    479
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 5456,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1548,
+   "xy": [
+    1794,
+    489
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "364",
+   "ms": 7488,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1548,
+   "xy": [
+    393,
+    419
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": null,
+   "ms": 1461,
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    66,
+    653
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": "4607",
+   "ms": 1057,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    282,
+    494
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "2556",
+   "ms": 1442,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    301,
+    411
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 1249,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    960,
+    327
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4125",
+   "ms": 991,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    1116,
+    398
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "364",
+   "ms": 801,
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    1273,
+    535
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": null,
+   "ms": 4587,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2136,
+   "xy": [
+    1599,
+    372
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1120,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    351,
+    395
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 1853,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    412,
+    349
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1189,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    1042,
+    429
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "4125",
+   "ms": 909,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    1175,
+    321
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1159,
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    1269,
+    603
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": "364",
+   "ms": 1106,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    1631,
+    471
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "2556",
+   "ms": 2415,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    89,
+    644
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 2096,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 2920,
+   "xy": [
+    1478,
+    460
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": null,
+   "ms": 952,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3252,
+   "xy": [
+    852,
+    324
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1743,
+   "round": 1
+  },
+  {
+   "f": 3252,
+   "xy": [
+    1058,
+    459
+   ],
+   "unknown": true,
+   "src": "human",
+   "was": "364",
+   "ms": 4779,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3252,
+   "xy": [
+    1147,
+    504
+   ],
+   "unknown": true,
+   "src": "human",
+   "was": "4125",
+   "ms": 1204,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3252,
+   "xy": [
+    1458,
+    479
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 3106,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3252,
+   "xy": [
+    88,
+    651
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1203,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3252,
+   "xy": [
+    1127,
+    532
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 1080,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    310,
+    374
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "8119",
+   "ms": 1030,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    1046,
+    424
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 1112,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    1015,
+    426
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "4607",
+   "ms": 938,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    1259,
+    305
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 7663,
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    1343,
+    458
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 2219,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    89,
+    654
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1321,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    1096,
+    525
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 1486,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 3860,
+   "xy": [
+    1858,
+    635
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1363,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    874,
+    344
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1209,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    907,
+    572
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 4489,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    1377,
+    531
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 1014,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    1653,
+    497
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 3188,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    1685,
+    362
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 2034,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    86,
+    653
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1157,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    1110,
+    520
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 1647,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 4412,
+   "xy": [
+    1862,
+    634
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1155,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    1215,
+    393
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1030,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    1444,
+    470
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 2494,
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    1627,
+    445
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 1373,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    1668,
+    510
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 2000,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    1770,
+    435
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1042,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    88,
+    649
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1254,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5316,
+   "xy": [
+    1095,
+    491
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 1259,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    295,
+    363
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1795,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    883,
+    319
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 3376,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    1192,
+    605
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 2425,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    1529,
+    337
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 1103,
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    1690,
+    546
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 2457,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    86,
+    650
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1206,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 5700,
+   "xy": [
+    894,
+    384
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 1376,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    308,
+    438
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "364",
+   "ms": 1043,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    371,
+    325
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 899,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    709,
+    415
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1381,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    834,
+    575
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 2519,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    878,
+    636
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "4125",
+   "ms": 825,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    1519,
+    614
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 5103,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6148,
+   "xy": [
+    1041,
+    355
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 2752,
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    41,
+    544
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1982,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    381,
+    315
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1317,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    583,
+    548
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 1575,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    832,
+    615
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 1583,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    760,
+    608
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "4125",
+   "ms": 860,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    1052,
+    485
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1439,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6412,
+   "xy": [
+    1883,
+    554
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": null,
+   "ms": 1532,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    343,
+    430
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 4091,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    457,
+    463
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 2434,
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    1157,
+    298
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "4125",
+   "ms": 1458,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    1253,
+    491
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 2050,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    1295,
+    496
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "364",
+   "ms": 697,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    1335,
+    506
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2468",
+   "ms": 1134,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    1066,
+    484
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1354,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 6888,
+   "xy": [
+    1899,
+    532
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": null,
+   "ms": 2612,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    90,
+    650
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": "4125",
+   "ms": 1166,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    1025,
+    311
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 926,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    1554,
+    358
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2556",
+   "ms": 1210,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    1649,
+    388
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "364",
+   "ms": 790,
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    1820,
+    452
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 1265,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    1069,
+    484
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1543,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 7832,
+   "xy": [
+    859,
+    394
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 774,
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    91,
+    646
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": "4125",
+   "ms": 1056,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    1164,
+    305
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1109,
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    1582,
+    366
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2556",
+   "ms": 1090,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    1713,
+    434
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "364",
+   "ms": 1066,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    675,
+    565
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1627,
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    1071,
+    486
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1154,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    1273,
+    586
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": null,
+   "ms": 1568,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 8252,
+   "xy": [
+    1775,
+    542
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": null,
+   "ms": 802,
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    87,
+    493
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "4125",
+   "ms": 977,
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    346,
+    359
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 912,
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    746,
+    383
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2468",
+   "ms": 1358,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    761,
+    478
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 817,
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    762,
+    347
+   ],
+   "unknown": true,
+   "src": "human",
+   "was": "364",
+   "ms": 12033,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    1749,
+    431
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2556",
+   "ms": 1183,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9048,
+   "xy": [
+    1068,
+    475
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1262,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9744,
+   "xy": [
+    223,
+    535
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 1205,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9744,
+   "xy": [
+    267,
+    369
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "4125",
+   "ms": 959,
+   "round": 1
+  },
+  {
+   "f": 9744,
+   "xy": [
+    382,
+    349
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 924,
+   "round": 1
+  },
+  {
+   "f": 9744,
+   "xy": [
+    1312,
+    592
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 1393,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9744,
+   "xy": [
+    1574,
+    341
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "364",
+   "ms": 967,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9744,
+   "xy": [
+    1068,
+    474
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1320,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9988,
+   "xy": [
+    313,
+    480
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "8119",
+   "ms": 4033,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9988,
+   "xy": [
+    343,
+    395
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "4125",
+   "ms": 818,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9988,
+   "xy": [
+    871,
+    360
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 854,
+   "round": 1
+  },
+  {
+   "f": 9988,
+   "xy": [
+    1136,
+    325
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 3117,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9988,
+   "xy": [
+    1806,
+    472
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 865,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 9988,
+   "xy": [
+    1068,
+    472
+   ],
+   "team": "364",
+   "src": "human",
+   "was": null,
+   "ms": 1273,
+   "aid": [
+    "views"
+   ],
+   "round": 1
+  },
+  {
+   "f": 1868,
+   "xy": [
+    392,
+    419
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 5707,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1868,
+   "xy": [
+    487,
+    619
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 352,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1868,
+   "xy": [
+    1662,
+    504
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 7206,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1868,
+   "xy": [
+    1803,
+    471
+   ],
+   "team": "2556",
+   "src": "machine",
+   "round": 2
+  },
+  {
+   "f": 1924,
+   "xy": [
+    1674,
+    440
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 8263,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1956,
+   "xy": [
+    1673,
+    442
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 1168,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1988,
+   "xy": [
+    1651,
+    470
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 307,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1992,
+   "xy": [
+    1638,
+    469
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 1942,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2044,
+   "xy": [
+    1542,
+    469
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 1761,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2076,
+   "xy": [
+    1467,
+    464
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 266,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2108,
+   "xy": [
+    1401,
+    501
+   ],
+   "team": "2556",
+   "src": "human",
+   "was": "2556",
+   "ms": 385,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1988,
+   "xy": [
+    1598,
+    371
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 9760,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1924,
+   "xy": [
+    1607,
+    378
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 401,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1992,
+   "xy": [
+    1598,
+    371
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 508,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5716,
+   "xy": [
+    1528,
+    335
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 4114,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5720,
+   "xy": [
+    1515,
+    333
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 4320,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1992,
+   "xy": [
+    1321,
+    485
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "4607",
+   "ms": 3221,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1988,
+   "xy": [
+    1332,
+    493
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "4607",
+   "ms": 458,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2044,
+   "xy": [
+    1175,
+    408
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1434,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2076,
+   "xy": [
+    1177,
+    432
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 501,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2108,
+   "xy": [
+    1098,
+    426
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "2468",
+   "ms": 1569,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5752,
+   "xy": [
+    1002,
+    356
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "8119",
+   "ms": 3587,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5672,
+   "xy": [
+    1558,
+    370
+   ],
+   "team": "2468",
+   "src": "human",
+   "was": "364",
+   "ms": 2518,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5752,
+   "xy": [
+    268,
+    369
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 15273,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5720,
+   "xy": [
+    279,
+    369
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 559,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5716,
+   "xy": [
+    282,
+    368
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 509,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5672,
+   "xy": [
+    319,
+    347
+   ],
+   "team": "4607",
+   "src": "human",
+   "was": "4607",
+   "ms": 1767,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1992,
+   "xy": [
+    56,
+    647
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 7318,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2108,
+   "xy": [
+    63,
+    654
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 340,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5716,
+   "xy": [
+    86,
+    649
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 1896,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5672,
+   "xy": [
+    85,
+    650
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 283,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5752,
+   "xy": [
+    87,
+    648
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 251,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5720,
+   "xy": [
+    86,
+    648
+   ],
+   "notrobot": true,
+   "src": "human",
+   "was": null,
+   "ms": 234,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1924,
+   "xy": [
+    390,
+    418
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 423,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1956,
+   "xy": [
+    390,
+    418
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 378,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1988,
+   "xy": [
+    318,
+    415
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 989,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2044,
+   "xy": [
+    267,
+    414
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 477,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2108,
+   "xy": [
+    286,
+    417
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 257,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2076,
+   "xy": [
+    287,
+    431
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 221,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1992,
+   "xy": [
+    298,
+    417
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 348,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5752,
+   "xy": [
+    1725,
+    580
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 8041,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5720,
+   "xy": [
+    1734,
+    569
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 775,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5716,
+   "xy": [
+    1721,
+    563
+   ],
+   "team": "4125",
+   "src": "human",
+   "was": "4125",
+   "ms": 266,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1956,
+   "xy": [
+    219,
+    511
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 5999,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1924,
+   "xy": [
+    247,
+    567
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 1825,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1988,
+   "xy": [
+    284,
+    487
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 643,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1992,
+   "xy": [
+    292,
+    486
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 324,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2108,
+   "xy": [
+    292,
+    488
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 1812,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2076,
+   "xy": [
+    287,
+    494
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 324,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2044,
+   "xy": [
+    296,
+    474
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 283,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5672,
+   "xy": [
+    921,
+    381
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 1861,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5716,
+   "xy": [
+    899,
+    383
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 334,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5752,
+   "xy": [
+    822,
+    390
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "2556",
+   "ms": 501,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5720,
+   "xy": [
+    895,
+    365
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "2556",
+   "ms": 316,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 5720,
+   "xy": [
+    898,
+    398
+   ],
+   "team": "8119",
+   "src": "human",
+   "was": "8119",
+   "ms": 217,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2108,
+   "xy": [
+    1600,
+    372
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 3496,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 1956,
+   "xy": [
+    1599,
+    371
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 292,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2044,
+   "xy": [
+    1597,
+    370
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 307,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  },
+  {
+   "f": 2076,
+   "xy": [
+    1599,
+    370
+   ],
+   "team": "364",
+   "src": "human",
+   "was": "364",
+   "ms": 752,
+   "aid": [
+    "gallery"
+   ],
+   "round": 2
+  }
+ ],
+ "rounds": [
+  {
+   "createdAt": "2026-10-12T15:57:32.579Z",
+   "session": {
+    "startedAt": "2026-10-12T15:52:26.343Z",
+    "activeSec": 306,
+    "wallSec": 306,
+    "actions": 128,
+    "sends": 0,
+    "idleGapS": 60
+   },
+   "labels": 124
+  },
+  {
+   "createdAt": "2026-10-14T01:15:17.525Z",
+   "session": {
+    "startedAt": "2026-10-12T15:52:26.343Z",
+    "activeSec": 446,
+    "wallSec": 120171,
+    "actions": 187,
+    "sends": 1,
+    "idleGapS": 60,
+    "mode": "team",
+    "unanswered": 12
+   },
+   "labels": 59
+  }
+ ],
+ "retired": []
+}
