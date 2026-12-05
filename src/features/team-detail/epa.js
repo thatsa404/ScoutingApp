@@ -3,11 +3,13 @@ import { db } from '../../core/db.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';
 import { computeLocalOPR } from '../../analytics/opr.js';
 import { destroyChart, replaceChart } from '../../core/charts.js';
-import { isLocalEpaEnabled, teamHasSbEventData, renderAtAGlance, renderPickList, renderDraft, computeLocalEPA } from '../../../main.js';
+import { renderPickList, renderDraft } from '../../../main.js';
 import { renderMatchesTab } from './matches.js';
 import { renderOverview } from './overview.js';
 import { renderScoutingTab } from './scouting.js';
 import { renderTBADetail } from './tba.js';
+import { renderAtAGlance } from '../home/dashboard.js';
+import { isLocalEpaEnabled, teamHasSbEventData, computeLocalEPA } from '../event/local-epa.js';
 
 export function refreshDetailEpaCard(team) {
     const card = document.getElementById('detailEpaCard');

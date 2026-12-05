@@ -12,7 +12,7 @@ import { renderChart } from './epa.js';
 import { renderTBADetail } from './tba.js';
 import { renderScoutingTab } from './scouting.js';
 import { renderPitTab } from './pit.js';
-import { isLocalEpaEnabled, teamHasSbEventData } from '../../../main.js';
+import { isLocalEpaEnabled, teamHasSbEventData } from '../event/local-epa.js';
 
 window.viewTeamDetail = async function (teamNumber, tab = 'overview') {
     state.activeTeamNumber = teamNumber; // <--- ADD THIS LINE

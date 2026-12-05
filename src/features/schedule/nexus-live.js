@@ -3,8 +3,8 @@ import { db } from '../../core/db.js';
 import { check1768QueueNotifications, fireNotif } from '../../core/notify.js';
 import { state } from '../../core/state.js';
 import { NEXUS_KEY } from '../../core/env.js';
-import { updateHomeBanner } from '../../../main.js';
 import { updateScheduleCountdowns } from './schedule.js';
+import { updateHomeBanner } from '../home/banner.js';
 
 export let _nexusInterval       = null;
 

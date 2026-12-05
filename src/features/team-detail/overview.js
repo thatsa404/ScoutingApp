@@ -7,7 +7,7 @@ import { processScoutingData } from '../../../games/registry.js';
 import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { deduplicateTeamRows, refilteredFusedStats } from '../scouting/fusion.js';
 import { fetchTBA } from '../../api/tba.js';
-import { isLocalEpaEnabled, teamHasSbEventData, localEpaBadge } from '../../../main.js';
+import { isLocalEpaEnabled, teamHasSbEventData, localEpaBadge } from '../event/local-epa.js';
 
 export const PHOTO_STYLE = 'width:220px; min-width:220px; height:auto; max-height:320px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a; display:block;';
 

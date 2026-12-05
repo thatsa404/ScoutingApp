@@ -7,8 +7,8 @@ import { processScoutingData, indexObservationsByMatch, fuseScoutingWithTBA } fr
 import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { destroyChart, replaceChart, getChart } from '../../core/charts.js';
 import { deduplicateTeamRows } from '../scouting/fusion.js';
-import { localEpaBadge } from '../../../main.js';
 import { applyScheduleFilter } from './schedule.js';
+import { localEpaBadge } from '../event/local-epa.js';
 
 export let currentPrepMatch = null;
 

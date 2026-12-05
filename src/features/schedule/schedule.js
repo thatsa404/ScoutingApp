@@ -3,7 +3,8 @@ import { state } from '../../core/state.js';
 import { mobileTeamChip } from '../../ui/team-chips.js';
 import { db } from '../../core/db.js';
 import { _nexusStatusBadge } from './nexus-live.js';
-import { updateHomeBanner, showWatchListStale } from '../../../main.js';
+import { showWatchListStale } from '../../../main.js';
+import { updateHomeBanner } from '../home/banner.js';
 
 export function renderMobileScheduleCards(matches) {
     const host = document.getElementById('mobileScheduleCards');
