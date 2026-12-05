@@ -3,6 +3,7 @@
 import { relayUrl, relayTracksIndex, OFFLINE_MANIFEST } from '../../api/relay.js';
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
+import { cmpMatch } from '../../core/nav.js';
 
 export const _TRACK_SHADES = {
     red:  ['#ef4444', '#f87171', '#b91c1c'],
@@ -143,3 +144,19 @@ export async function loadTracksManifest(force = false) {
 }
 
 window.loadTracksManifest = loadTracksManifest;
+
+// Tracked matches (manifest + relay) for an event, in match order.
+export async function routeMatchKeys(eventKey) {
+    const keys = new Set();
+    const man = await loadTracksManifest();
+    for (const m of man.matches || []) if (String(m.key).startsWith(eventKey + '_')) keys.add(m.key);
+    try { for (const k of (await relayTracksIndex()).keys()) if (String(k).startsWith(eventKey + '_')) keys.add(k); } catch { /* relay down */ }
+    return [...keys].sort(cmpMatch);
+}
+
+// navKeys restricts the walk (a team's own matches); otherwise every tracked match of the event.
+export async function routeNeighbors(key, navKeys = null) {
+    const keys = navKeys ? [...new Set(navKeys)].sort(cmpMatch) : await routeMatchKeys(String(key).split('_')[0]);
+    const i = keys.indexOf(key);
+    return { prev: i > 0 ? keys[i - 1] : null, next: (i >= 0 && i < keys.length - 1) ? keys[i + 1] : null };
+}

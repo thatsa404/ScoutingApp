@@ -8,7 +8,7 @@ import { renderScoutingSection } from '../scouting/data-tab.js';
 import { updateNexusUI } from '../schedule/nexus-live.js';
 import { fitExponentialGrowth, getBootstrappedCeiling } from '../../analytics/ceiling.js';
 import { refreshEPADisplays, renderChart } from '../team-detail/epa.js';
-import { renderPickList } from '../../../main.js';
+import { renderPickList } from '../picks/picklist.js';
 
 window.clearCache = async function () {
     if (!confirm("Clear all API data (Statbotics + TBA)? This cannot be undone.")) {

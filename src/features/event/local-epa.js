@@ -3,7 +3,7 @@ import { replayLocalEPA } from '../../analytics/local-epa.js';
 import { state } from '../../core/state.js';
 import { _updateSyncDataStatus } from './sync.js';
 import { refreshEPADisplays, renderChart } from '../team-detail/epa.js';
-import { _setSnapshotStale } from '../../../main.js';
+import { _setSnapshotStale } from '../watchlist/panel.js';
 
 export function isLocalEpaEnabled() { return localStorage.getItem('localEpaEnabled') === 'true'; }
 

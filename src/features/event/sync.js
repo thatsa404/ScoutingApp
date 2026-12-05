@@ -10,8 +10,8 @@ import { state } from '../../core/state.js';
 import { _fmtAgo } from '../../core/format.js';
 import { getGameConfig } from '../../../games/registry.js';
 import { check1768QueueNotifications, _firedNotifIds, fireNotif } from '../../core/notify.js';
-import { _setSnapshotStale } from '../../../main.js';
 import { isLocalEpaEnabled, computeLocalEPA } from './local-epa.js';
+import { _setSnapshotStale } from '../watchlist/panel.js';
 
 export async function processTeamPerformance(teamNumber, eventKey, force = false, teamEventData = null) {
     const year = eventKey.slice(0, 4);

@@ -6,9 +6,8 @@
 import { navLayerClosed, navLayerOpen, setStepNav, attachStepSwipe, shortKey, stepTo } from '../../core/nav.js';
 import { autoSpanOf } from '../../analytics/tracks/auto-routines.js';
 import { applyFieldOrientation, _trackFlip, _trackNorm } from '../../analytics/tracks/geometry.js';
-import { routeNeighbors } from '../../../main.js';
 import { routeVideo } from './watch.js';
-import { loadMatchTracks } from './tracks-data.js';
+import { loadMatchTracks, routeNeighbors } from './tracks-data.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';
 
 export let _fsRoutes = null;
