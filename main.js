@@ -25,11 +25,15 @@ import { DF_TO, DF_NEAR, DF_GOAL_W, DF_GOAL_RANGE, DF_MOMENT_S, defenseTeams } f
 import { DV_MOVING, DV_TRIP_MIN, DV_MIN_SEEN_S, drivingTeams } from './src/analytics/tracks/driving.js';
 import { INSPECT_DT, INSPECT_FAST, INSPECT_FIELD_S, INSPECT_FRAME_S, inspectBudget, _alpha, inspectSeries, inspectSuspects } from './src/analytics/tracks/inspect.js';
 import { replayLocalEPA } from './src/analytics/local-epa.js';
+import { fetchTBA } from './src/api/tba.js';
+import { fetchStatbotics, statboticsSourceNote, getMatchHistory } from './src/api/statbotics.js';
+import { getScoutingSource, getPitSource, getScoutingColumnOverrides, sheetsInputToCsvUrl } from './src/api/sheets.js';
+import { getNexusUrl, isNexusEnabled, fetchNexusLiveStatus, getNexusEventKey } from './src/api/nexus.js';
+import { RELAY_KEY, RELAY_BAKED, relayUrl, OFFLINE_MANIFEST, relayTracksIndex, _relayIndex, CONTROL_TOKEN_KEY, AGENT_ID_KEY, controlToken, relayAgents, postControl, waitForAgentReceipt, newNonce, postJob } from './src/api/relay.js';
 
 // 1. DATABASE SETUP -> src/core/db.js
 
 // 2. CONFIG & API KEYS
-const _tbaCache = new Map(); // endpoint → { etag, data }
 
 // SCOUTING_SOURCES is imported as EVENT_SOURCES from ./games/registry.js above.
 // To add events, edit the eventSources field in the appropriate games/ config file.
@@ -47,13 +51,6 @@ let _queueNotifInterval  = null; // periodic fallback for time-based queueing no
 let _nexusLastKey        = sessionStorage.getItem('nexusLastKey') || null; // "label|status" dedup key
 let _nexusStatusBarKey   = null; // db match key currently shown in the status bar
 
-// Fixed per build (repository secret RELAY_URL_NEXUS, else this team's relay); there is
-// no field for it any more. A URL saved on a device or carried in an imported archive is
-// ignored, so an old entry cannot point a phone somewhere stale.
-const NEXUS_DEFAULT_URL = (import.meta.env.VITE_NEXUS_RELAY || 'https://nexus-relay.thatsa404.workers.dev').trim();
-
-function getNexusUrl()     { return NEXUS_DEFAULT_URL; }
-function isNexusEnabled()  { return localStorage.getItem('nexusEnabled') === 'true'; }
 
 async function maybeAutoActivateNexus() {
     if (isNexusEnabled()) return;
@@ -380,22 +377,6 @@ function initNexusIntegration() {
 // ── Nexus REST API ─────────────────────────────────────────────────────────────
 // Direct pull (not webhook) — fetches full event status including all matches.
 
-async function fetchNexusLiveStatus(eventKey) {
-    if (!NEXUS_KEY || !eventKey) return null;
-    try {
-        const resp = await fetch(`https://frc.nexus/api/v1/event/${eventKey}`, {
-            headers: { 'Nexus-Api-Key': NEXUS_KEY },
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
-        localStorage.setItem(`nexusEventData_${eventKey}`, JSON.stringify({ data, ts: Date.now() }));
-        return data;
-    } catch (e) {
-        console.warn('[Nexus] fetchLiveStatus failed:', e.message);
-        return null;
-    }
-}
-
 function updateAppEventKey(eventKey) {
     const subtitle = document.getElementById('headerSubtitle');
     const selectBtn = document.getElementById('selectEventBtn');
@@ -618,26 +599,6 @@ function saveTeamNote(teamNumber, text, qm = null) {
 
 // ── Scouting data helpers ─────────────────────────────────────────────────────
 
-// Returns the source URL for an event: checks SCOUTING_SOURCES first, then a
-// per-device localStorage override (saved when the user pastes a URL manually).
-function getScoutingSource(eventKey) {
-    if (!eventKey) return null;
-    const entry = SCOUTING_SOURCES[eventKey];
-    if (entry?.url) return entry.url;
-    if (typeof entry === 'string') return entry; // legacy string form
-    return localStorage.getItem(`scoutingSheetUrl_${eventKey}`) || null;
-}
-
-function getPitSource(eventKey) {
-    if (!eventKey) return null;
-    return SCOUTING_SOURCES[eventKey]?.pitUrl || localStorage.getItem(`pitSheetUrl_${eventKey}`) || null;
-}
-
-// Returns any per-event column name overrides defined in SCOUTING_SOURCES.
-function getScoutingColumnOverrides(eventKey) {
-    return SCOUTING_SOURCES[eventKey]?.columnOverrides || {};
-}
-
 // Returns scout comments for one team at an event, sorted by match number.
 // Each entry: { matchNumber, text }
 function getScoutingComments(teamNumber, eventKey) {
@@ -653,24 +614,6 @@ function getScoutingComments(teamNumber, eventKey) {
 }
 
 
-
-async function fetchTBA(endpoint) {
-    const cached = _tbaCache.get(endpoint);
-    const headers = { 'X-TBA-Auth-Key': TBA_KEY };
-    if (cached?.etag) headers['If-None-Match'] = cached.etag;
-
-    const response = await fetch(`${TBA_BASE}${endpoint}`, { headers });
-
-    if (response.status === 304 && cached) return cached.data;
-    if (!response.ok) throw new Error(`TBA ${response.status}: ${endpoint}`);
-
-    const etag = response.headers.get('ETag');
-    const data = await response.json();
-    if (etag) _tbaCache.set(endpoint, { etag, data });
-    state._tbaGotFreshData = true;
-    state._tbaLastFreshMs  = Date.now();
-    return data;
-}
 
 
 initTeamChips();   // long-press listeners (src/ui/team-chips.js)
@@ -2336,135 +2279,7 @@ window.refreshPrepHighlight = function () {
 
 
 // ── STATBOTICS WITH MIRRORS ──────────────────────────────────────────────────
-//
-// api.statbotics.io went down in a summer rebuild -- every v3 data route returned 500
-// while the service root still answered -- and the Chief Delphi thread "Statbotics API"
-// (chiefdelphi.com/t/statbotics-api/523282) lists community mirrors of the same codebase.
-// Each was probed against the exact routes this file calls before being trusted:
-//
-//     route                      official   railway   iterativerefinement
-//     /v3/team/X                  500        200       200
-//     /v3/team_year/X/Y           500        200       200
-//     /v3/team_events?event=      500        200       200
-//     /v3/team_matches?...        404        200       404
-//
-// team_matches is the one that matters most and the one only railway still serves -- it
-// feeds getMatchHistory, so without it there is no EPA timeline and no ceiling analysis.
-// Both mirrors send Access-Control-Allow-Origin: *, and these are simple GETs, so no
-// preflight is involved. Both carry full 2026 coverage (necmp1 and mawor rosters match TBA).
-//
-// Order is official first, because it is the source of truth when it is up. Mirrors are
-// forks and can legitimately DIFFER -- iterativerefinement restored offseason events that
-// upstream removed -- so the source that served a sync is reported rather than hidden.
-// Override the list without a rebuild via localStorage 'statboticsBases' (a JSON array),
-// which is the escape hatch for the day a mirror disappears.
-const STATBOTICS_DEFAULT_BASES = [
-    'https://api.statbotics.io',
-    'https://statbotics-production.up.railway.app',
-    'https://api-statbotics.iterativerefinement.com',
-];
 
-function statboticsBases() {
-    try {
-        const v = JSON.parse(localStorage.getItem('statboticsBases') || 'null');
-        if (Array.isArray(v) && v.length && v.every(x => typeof x === 'string')) {
-            return v.map(x => x.trim().replace(/\/+$/, '')).filter(Boolean);
-        }
-    } catch { /* malformed override: fall back to the defaults */ }
-    return STATBOTICS_DEFAULT_BASES;
-}
-
-// PER-ATTEMPT TIMEOUT. The official API did not fail fast while broken: it took 3-8 s to
-// return each 500. A sync makes ~150 calls, so letting a sick primary set the pace would
-// turn a one-minute sync into a twenty-minute one.
-const STATBOTICS_TIMEOUT_MS = 6000;
-
-// CIRCUIT BREAKER. A base that errors or times out is skipped for this long, so a dead
-// primary costs one slow attempt per window instead of one per call. 404 never trips it:
-// a 404 is an answer about a resource or a route, not a sign the server is unwell.
-const STATBOTICS_COOLDOWN_MS = 10 * 60 * 1000;
-const _sbDownUntil = new Map();
-
-// Which base served the most recent successful request, for the sync status line.
-let lastStatboticsSource = null;
-
-function statboticsSourceLabel(base) {
-    if (!base) return null;
-    try { return new URL(base).hostname; } catch { return base; }
-}
-
-// Drop-in for fetch(`https://api.statbotics.io${path}`): returns a Response, so every
-// caller's existing .ok / .status / .json() handling works unchanged.
-//
-//   2xx      -> return it immediately.
-//   404      -> try the next base. A route one mirror lacks (team_matches on
-//               iterativerefinement) is rescued by one that has it. If EVERY base says 404,
-//               that is returned -- which is also the right answer for a team that did not
-//               exist that season, the case getMatchHistory already handles as "no data".
-//   5xx      -> trip the breaker for that base, try the next.
-//   network  -> same as 5xx. Throws only if no base produced an HTTP response at all,
-//               matching fetch's own contract so callers' try/catch still means "offline".
-async function fetchStatbotics(path) {
-    const bases = statboticsBases();
-    const now = Date.now();
-    let live = bases.filter(b => (_sbDownUntil.get(b) || 0) <= now);
-    // Every base is cooling down: try them all anyway rather than fail without asking.
-    // A breaker exists to save time, never to make a reachable server unreachable.
-    if (!live.length) live = bases;
-
-    let notFound = null, lastBad = null, lastErr = null;
-    for (const base of live) {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), STATBOTICS_TIMEOUT_MS);
-        try {
-            const r = await fetch(base + path, { signal: ctl.signal });
-            clearTimeout(timer);
-            if (r.ok) {
-                _sbDownUntil.delete(base);
-                lastStatboticsSource = base;
-                return r;
-            }
-            if (r.status === 404) { notFound = r; continue; }
-            if (r.status >= 500) _sbDownUntil.set(base, Date.now() + STATBOTICS_COOLDOWN_MS);
-            lastBad = r;
-        } catch (e) {
-            clearTimeout(timer);
-            _sbDownUntil.set(base, Date.now() + STATBOTICS_COOLDOWN_MS);
-            lastErr = e;
-        }
-    }
-    // A 404 is a meaningful answer; a 500 is not. Prefer the one a caller can act on.
-    if (notFound) return notFound;
-    if (lastBad) return lastBad;
-    throw lastErr || new Error('Statbotics unreachable on every configured base');
-}
-
-// For the status line: nothing when the official API served, the mirror host when one did.
-function statboticsSourceNote() {
-    const src = lastStatboticsSource;
-    if (!src || src === STATBOTICS_DEFAULT_BASES[0]) return '';
-    return ` · Statbotics via mirror ${statboticsSourceLabel(src)}`;
-}
-
-async function getMatchHistory(teamNumber, year) {
-    const response = await fetchStatbotics(`/v3/team_matches?team=${teamNumber}&year=${year}`);
-    // A team that did not exist in `year` is a 404 with a JSON error body, which is the
-    // normal case when loading an old event: the roster comes from TBA (present-day) and
-    // is queried against a past season. Not an error worth propagating -- no matches is
-    // the right answer.
-    if (!response.ok) return [];
-    const json = await response.json();
-    const matchArray = json.data || json.results || json;
-
-    // Array.isArray, not a length check: an error body is an object whose `length` is
-    // undefined, which passes `!== 0` and then fails on .sort().
-    if (!Array.isArray(matchArray) || matchArray.length === 0) return [];
-
-    // We still sort it so the order is preserved in the database
-    matchArray.sort((a, b) => a.time - b.time);
-
-    return matchArray; // Return the full objects, not just EPA
-}
 
 // teamEventData: the full record from team_events?event= (passed in from syncProjections).
 // Keeps component EPAs event-specific without an extra per-team network call.
@@ -3391,17 +3206,6 @@ window.toggleScoutingAutoSync = function () {
         _updateScoutingAutoSyncStatus();
     }
 };
-
-function sheetsInputToCsvUrl(input) {
-    // Accept: bare sheet ID, any Google Sheets URL (edit/view/pub), or existing CSV export URL
-    const idMatch = input.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
-    const id = idMatch ? idMatch[1] : input.replace(/\s/g, '');
-    if (!id) return null;
-    // Preserve gid if present in the pasted URL (query param or fragment), otherwise default to first sheet (gid=0)
-    const gidMatch = input.match(/[?&#]gid=(\d+)/);
-    const gid = gidMatch ? gidMatch[1] : '0';
-    return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
-}
 
 window.saveScoutingSheetUrl = function () {
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
@@ -5400,12 +5204,6 @@ window.saveNexusEventKeyOverride = function () {
     if (val) localStorage.setItem('nexusEventKeyOverride', val);
     else localStorage.removeItem('nexusEventKeyOverride');
 };
-
-function getNexusEventKey() {
-    return localStorage.getItem('nexusEventKeyOverride')?.trim().toLowerCase()
-        || document.getElementById('eventKeyInput')?.value.trim().toLowerCase()
-        || '';
-}
 
 let _bracketMode = localStorage.getItem('bracketMode') || 'bracket';
 
@@ -7860,55 +7658,7 @@ window.switchToolsTab = function (tab) {
 //   the relay's /index        what is IN FLIGHT (bundle waiting, answer returned)
 // A match can be in either, both, or neither.
 
-const RELAY_KEY = 'rtrackRelay';
 
-// The BAKED URL WINS (repository secret RELAY_URL_RTRACK, set at build time), and the
-// URL field is only shown on a build without one -- nobody should have to know or type
-// it. A value a device saved earlier is used only then, so a stale entry from before the
-// secret existed cannot shadow it. Same precedence in public/rtrack/*.html, which get
-// the value through the generated rtrack/relay.js since they are not bundled.
-const RELAY_BAKED = (import.meta.env.VITE_RTRACK_RELAY || '').trim();
-function relayUrl() {
-    return (RELAY_BAKED || localStorage.getItem(RELAY_KEY) || '').trim().replace(/\/+$/, '');
-}
-
-// The index is one small GET, but loadMatchTracks runs once per match and the team
-// Routes tab loads a whole event at a time -- 25 matches would be 25 identical
-// requests. Memoised for a few seconds, which is long enough to cover one render and
-// short enough that a freshly published match shows up on the next interaction.
-let _relayIdx = null, _relayIdxAt = 0;
-const OFFLINE_RELAY_IDX = 'rtrackRelayIdxCache';
-const OFFLINE_MANIFEST = 'rtrackManifestCache';
-const RELAY_IDX_TTL_MS = 8000;
-
-async function relayTracksIndex() {
-    const url = relayUrl();
-    if (!url) return new Map();
-    if (_relayIdx && Date.now() - _relayIdxAt < RELAY_IDX_TTL_MS) return _relayIdx;
-    const items = await _relayIndex(url);
-    let m = new Map();
-    for (const it of items || []) {
-        if (it.kind === 'tracks' && it.id) m.set(it.id, it.at || 0);
-    }
-    // OFFLINE: the last list that loaded, so relay-only routes saved in Dexie can still be
-    // found by the Routes tab. Their stored _relayAt matches it, so they serve from cache.
-    if (items) { try { localStorage.setItem(OFFLINE_RELAY_IDX, JSON.stringify([...m])); } catch {} }
-    else { try { m = new Map(JSON.parse(localStorage.getItem(OFFLINE_RELAY_IDX) || '[]')); } catch {} }
-    // A failed fetch caches an EMPTY map for the TTL rather than retrying per match.
-    // Falling back to git on a flaky relay is correct; hammering it is not.
-    _relayIdx = m; _relayIdxAt = Date.now();
-    return m;
-}
-
-async function _relayIndex(url) {
-    if (!url) return null;
-    try {
-        const r = await fetch(`${url.replace(/\/+$/, '')}/index`, { cache: 'no-store' });
-        if (!r.ok) return null;
-        const d = await r.json();
-        return Array.isArray(d.items) ? d.items : null;
-    } catch { return null; }
-}
 
 // ── Reviewed appearance gallery queue --------------------------------------
 // Gallery review is deliberately a delta workflow.  The Tracks tab shows relay
@@ -8350,38 +8100,11 @@ async function renderGalleryReviewQueueV2(host, relay, items, matches, hydratedR
 }
 
 // ── RELAY CONTROL: arming the home machine from the app ──────────────────────
-//
-// The home machine sits behind residential NAT and the lead scout is on venue wifi, so
-// neither can reach the other; both can reach the Worker. rtrack.agent polls
-// control/<agentId> for DESIRED STATE and reports status/<agentId> back.
-//
-// A SEPARATE TOKEN FROM THE CURATOR ONE, deliberately. `rtrackToken` is typed into
-// curate.html by whoever is labelling boxes and is expected to be widely shared -- it can
-// only post answers, so that is fine. Arming starts real work on a machine somebody owns,
-// so it gets its own secret that curators never see.
-const CONTROL_TOKEN_KEY = 'rtrackControlToken';
-const AGENT_ID_KEY      = 'rtrackAgentId';
 
 // rtrack.agent beats every 10 min idle / 2 min running -- slow on purpose, because each
 // status post costs two of the relay's 1,000/day KV writes. So "stale" has to be generous
 // enough to survive one missed idle beat without crying wolf.
 const AGENT_STALE_MS = 25 * 60 * 1000;
-
-function controlToken() { return (localStorage.getItem(CONTROL_TOKEN_KEY) || '').trim(); }
-
-// Agents that have ever reported, freshest heartbeat first. Built from the /index entries
-// renderTracksTab already fetched, so the common case costs no extra request -- the full
-// status document is only pulled when someone arms or disarms.
-function relayAgents(items) {
-    const byId = new Map();
-    for (const it of items || []) {
-        if (it.kind !== 'status' && it.kind !== 'control') continue;
-        const e = byId.get(it.id) || { id: it.id, status: null, control: null };
-        e[it.kind] = it;
-        byId.set(it.id, e);
-    }
-    return [...byId.values()].sort((a, b) => (b.status?.at || 0) - (a.status?.at || 0));
-}
 
 function agentHealth(agent) {
     const at = agent?.status?.at || 0;
@@ -8413,53 +8136,6 @@ function resolveEventStream(eventKey) {
              url: `https://www.youtube.com/watch?v=${pick.channel}`,
              startTimestamp: pick.startTimestamp ?? null,
              date: pick.date ?? null };
-}
-
-async function postControl(relay, agentId, body) {
-    const r = await fetch(`${relay}/control/${encodeURIComponent(agentId)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Rtrack-Token': controlToken() },
-        body: JSON.stringify(body),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || `relay returned ${r.status}`);
-    return d;
-}
-
-// THE RECEIPT, and the reason this is not fire-and-forget. Posting a control document
-// proves only that the RELAY has it. The agent echoing the nonce back as
-// status.appliedNonce is what proves the home machine does. Without this wait the UI could
-// only ever claim to have "sent" something -- which is the exact ambiguity that let two
-// dead watchers go unnoticed for hours while curation answers piled up.
-//
-// The agent reads /control every 30 s, so a receipt can legitimately take ~35 s.
-async function waitForAgentReceipt(relay, agentId, nonce, onTick, timeoutMs = 120000) {
-    const t0 = Date.now();
-    while (Date.now() - t0 < timeoutMs) {
-        try {
-            const r = await fetch(`${relay}/status/${encodeURIComponent(agentId)}`,
-                                  { cache: 'no-store' });
-            if (r.ok) {
-                const doc = await r.json();
-                if (doc.appliedNonce === nonce) return doc;
-            }
-        } catch { /* a flaky poll is not a failure; the timeout is the failure */ }
-        onTick?.(Math.round((Date.now() - t0) / 1000));
-        await new Promise(res => setTimeout(res, 3000));
-    }
-    return null;
-}
-
-// getRandomValues, not randomUUID, as the fallback: randomUUID needs a SECURE CONTEXT and
-// is undefined over plain http, which is how the app gets opened on the LAN at an event.
-// The first arm from a phone produced the nonce "0.6881832734" -- a Math.random() string
-// that kept its "0." prefix and so carried ~10 digits where 12 were intended. It worked,
-// because a nonce only has to differ from the last one, but it should not depend on luck.
-function newNonce() {
-    if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-    const b = new Uint8Array(6);
-    crypto.getRandomValues(b);
-    return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
 async function sendAgentCommand(relay, agentId, desired, extra, statusEl) {
@@ -8498,57 +8174,6 @@ async function sendAgentCommand(relay, agentId, desired, extra, statusEl) {
             + `${galleryEsc(doc.state)}${doc.event ? ' ' + galleryEsc(doc.event) : ''}.</span>`;
     }
     renderTracksTab();
-    return true;
-}
-
-// Requesting WORK is not the same as setting desired state, so it is not a control
-// document. "Be watching event X" is idempotent and re-postable; "detect qm26 through
-// qm100" must run exactly once, which is why each job is its own document with its own id
-// and the agent keeps a local ledger of what it has finished.
-async function postJob(relay, agentId, body, statusEl) {
-    const tok = controlToken();
-    if (!tok) {
-        statusEl.innerHTML = `<span style="color:#f87171;">Enter the control token first.</span>`;
-        return false;
-    }
-    const jobId = newNonce() + newNonce();
-    statusEl.textContent = 'Queueing\u2026';
-    const payload = JSON.stringify({ schemaVersion: 1, jobId, agentId, requestedBy: 'app',
-                                     requestedAt: new Date().toISOString(), ...body });
-    // CONFIRMED IN THE INDEX, not just stored. The relay's index is one document that
-    // every write rewrites, so a write landing alongside another (heartbeats, route
-    // pushes) can drop this job from it -- stored, but invisible to the agent, which
-    // finds jobs only through the index (a 2026necmp1_qm40 request was lost exactly so).
-    // Re-posting the same job id restores the entry and is otherwise harmless.
-    let listed = false;
-    try {
-        for (let attempt = 0; attempt < 6 && !listed; attempt++) {
-            const r = await fetch(`${relay}/job/${jobId}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Rtrack-Token': tok },
-                body: payload,
-            });
-            const d = await r.json().catch(() => ({}));
-            if (!r.ok) throw new Error(d.error || `relay returned ${r.status}`);
-            await new Promise(res => setTimeout(res, 800 + 700 * attempt));
-            const idx = await fetch(`${relay}/index`, { cache: 'no-store' }).then(x => x.json()).catch(() => null);
-            listed = !!idx?.items?.some(it => it.kind === 'job' && it.id === jobId);
-        }
-    } catch (e) {
-        statusEl.innerHTML = `<span style="color:#f87171;">${galleryEsc(e.message)}</span>`;
-        return false;
-    }
-    if (!listed) {
-        // The relay's storage can take a while to show a write everywhere, so this is
-        // "not confirmed", not "failed". Callers keep their inputs so it can be resent.
-        statusEl.innerHTML = `<span style="color:#fbbf24;">Sent, but not yet confirmed in the relay's job list. If the home machine has not picked it up within a minute, press the button again -- your selection is kept.</span>`;
-        return 'unconfirmed';
-    }
-    // No receipt wait here, unlike arming. A job can sit behind another one for hours, so
-    // "the agent has picked it up" is not a thing to block a button on -- the jobs line in
-    // the panel is where progress belongs.
-    statusEl.innerHTML = `<span style="color:#22c55e;">Queued. Progress appears in the `
-        + `jobs line once the agent picks it up (within ~30s if it is idle).</span>`;
     return true;
 }
 

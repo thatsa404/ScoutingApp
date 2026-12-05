@@ -66,6 +66,7 @@ calculations become unit-testable.
 | `npm test` | Vitest via `tools/vitest.mjs`. Always use `npm test`, not bare `npx vitest`: on Windows a lowercase `c:\` working directory makes every test fail with "Cannot read properties of undefined (reading 'config')". The wrapper fixes the drive letter. |
 | `npm run check` | lint → test → build. |
 | `npm run smoke` | **The test deployment.** Builds, serves `dist/` with `vite preview`, loads 2026necmp1 from its archive in a real browser (Edge/Chrome via `playwright-core`), and walks all 49 steps: every view, tab and sub-tab, computing the watch list, the backtest, local EPA, the route analytics, a team detail, a match and a match prep card. It fails on **new** console errors or exceptions *and* on **any change in the visible page text** at any step, compared with `tests/smoke-baseline.json` (recorded from pre-refactor code). Math.random is seeded and the clock frozen, so runs repeat exactly. Screenshots and text are written to `tools/.smoke/`. External requests are blocked. `--update` re-records the baseline: do that only for an intended visible change, and say so in the commit. |
+| `npm run smoke -- --live` | Real network: after loading the event it runs the sync actions (TBA schedule, OPR, match breakdowns; Statbotics) and checks each one stored data. No baseline comparison, since live data changes; it fails only on exceptions or a sync that stored nothing. Use it for any change to `src/api/` or the sync code, and compare with the same run on `main` (Phase 3: identical, including 3 pre-existing console errors). |
 | `node tools/decls.mjs list [file]` | Every top-level declaration with its line range, under the file's section banners, plus top-level **statements** (load-time code) marked `stmt`. Use it to plan a package. |
 | `node tools/decls.mjs move <from> <to> <names…> [--dry-run]` | Cuts the named declarations (with their comment blocks) into `<to>`, adds `export`, and adds `import { … }` to `<from>` for names it still uses. Warns about `let`s that need the state object, and about load-time statements left behind. Refuses to write if the cut doesn't balance. |
 | `node tools/decls.mjs deps <file> [names…]` | For each top-level declaration: the names of `<file>` it **needs** and the declarations it is **used by** (scope-resolved; names already imported from modules are not listed). Run it before planning a move: a group can leave `main.js` only if everything it needs moves with it or already lives in a module. |
@@ -450,9 +451,9 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 ### Phase 3 — API clients
 | # | Package | Status |
 |---|---|---|
-| 3.1 ∥ | `api/tba.js`, `api/statbotics.js`, `api/sheets.js` | todo |
-| 3.2 ∥ | `api/nexus.js` | todo |
-| 3.3 ∥ | `api/relay.js` | todo |
+| 3.1 ∥ | `api/tba.js`, `api/statbotics.js`, `api/sheets.js` | done |
+| 3.2 ∥ | `api/nexus.js`: URL, enabled flag, live-status fetch, event key. Polling and applying status to the screens are UI → phase 4 (home/schedule); `saveNexusEventKeyOverride` is a form handler → bracket. | done |
+| 3.3 ∥ | `api/relay.js` (18 declarations). `sendAgentCommand` re-renders the tracks tab → stays for 4.1. | done |
 
 ### Phase 4 — Features (one branch each; ∥ where sections don't overlap)
 | # | Package | Status |

@@ -6,6 +6,12 @@
 //   npm run smoke -- --no-build   reuse the current dist/
 //   npm run smoke -- --update     rewrite tests/smoke-baseline.json from this run
 //   npm run smoke -- --headed     watch it happen
+//   npm run smoke -- --live       real network: also runs the sync actions (TBA schedule,
+//                                 OPR, matches; Statbotics) and checks each stored data.
+//                                 Live data changes, so no baseline comparison: it fails
+//                                 only on exceptions or a sync that stored nothing. Uses
+//                                 the .env keys baked into the local build. Output goes to
+//                                 tools/.smoke-live/.
 //
 // What it does: serves dist/ with `vite preview`, opens it in Edge (or Chrome) via
 // playwright-core, loads the 2026necmp1 archive through the event selector, then
@@ -35,13 +41,34 @@ import { chromium } from 'playwright-core';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BASELINE = `${ROOT}tests/smoke-baseline.json`;
-const SHOTS = `${ROOT}tools/.smoke`;
+const SHOTS = `${ROOT}tools/.smoke${process.argv.includes("--live") ? "-live" : ""}`;
 const PORT = 4317;
 const URL_BASE = `http://localhost:${PORT}/ScoutingApp/`;
 const EVENT = '2026necmp1';
 
 const args = new Set(process.argv.slice(2));
+const LIVE = args.has('--live');
 const VITE = `${ROOT}node_modules/vite/bin/vite.js`;   // run directly: no shell needed
+
+// --live only: real sync actions, each followed by a check that it stored something.
+const liveSync = (name, call, check) => ({
+    name: `live: ${name}`, settle: 1500,
+    run: `async () => {
+        await ${call};
+        const ok = await (${check})();
+        if (!ok) throw new Error('${name} stored nothing');
+    }`,
+});
+const LIVE_STEPS = [
+    liveSync('sync schedule (TBA)', 'window.syncSchedule()',
+        `async () => (await window.db.matches.where('eventKey').equals('${EVENT}').count()) > 0`),
+    liveSync('sync OPR (TBA)', 'window.syncTBAOPR()',
+        `async () => (await window.db.tbaTeams.where('eventKey').equals('${EVENT}').toArray()).some(t => Number.isFinite(t.opr))`),
+    liveSync('sync match breakdowns (TBA)', 'window.syncTBAMatches()',
+        `async () => (await window.db.matches.where('eventKey').equals('${EVENT}').toArray()).some(m => m.redBreakdown)`),
+    liveSync('sync Statbotics', 'window.syncStatboticsLive()',
+        `async () => (await window.db.teams.where('eventKey').equals('${EVENT}').toArray()).some(t => t.epa)`),
+];
 
 // ── the walk ─────────────────────────────────────────────────────────────────
 // Each step clicks the first element whose onclick contains `click`, or the first
@@ -52,6 +79,7 @@ const css = (name, selector, settle) => ({ name, css: selector, settle });
 const STEPS = [
     { name: 'boot', run: null },
     { name: `select event ${EVENT}`, run: `async () => { await window.selectPresetEvent('${EVENT}'); }`, settle: 4000 },
+    ...(LIVE ? LIVE_STEPS : []),
     tab('switchView', 'homeView'),
     ...['overview', 'live', 'stream', 'setup'].map(t => tab('switchHomeTab', t)),
     tab('switchView', 'scheduleView'),
@@ -110,7 +138,7 @@ function normalise(text) {
 let page;
 async function settle(realMs) {
     await page.waitForTimeout(realMs);
-    await page.clock.runFor(3000);
+    if (!LIVE) await page.clock.runFor(3000);   // live runs use the real clock
     await page.waitForTimeout(150);   // paint
 }
 
@@ -167,13 +195,16 @@ try {
             return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
     });
-    await page.clock.install({ time: new Date('2026-12-05T12:00:00') });
-    // install() alone keeps ticking with real time; pause so time moves ONLY via settle().
-    await page.clock.pauseAt(new Date('2026-12-05T12:00:01'));
-    await context.route('**/*', route => {
-        const u = new URL(route.request().url());
-        return u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? route.continue() : route.abort();
-    });
+    if (!LIVE) {
+        // (Live runs keep the real clock: request timeouts need real timers.)
+        await page.clock.install({ time: new Date('2026-12-05T12:00:00') });
+        // install() alone keeps ticking with real time; pause so time moves ONLY via settle().
+        await page.clock.pauseAt(new Date('2026-12-05T12:00:01'));
+        await context.route('**/*', route => {
+            const u = new URL(route.request().url());
+            return u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? route.continue() : route.abort();
+        });
+    }
 
     await page.goto(URL_BASE, { waitUntil: 'load' });
     await settle(1500);
@@ -228,7 +259,15 @@ try {
 const sig = o => `${o.step} | ${o.kind} | ${o.text}`;
 const now = [...new Set(observed.map(sig))].sort();
 
-if (exitCode === 0) {
+if (exitCode === 0 && LIVE) {
+    const fatal = observed.filter(o => o.kind === 'pageerror' || o.kind === 'smoke');
+    const consoleErrors = [...new Set(observed.filter(o => o.kind === 'console').map(sig))];
+    console.log(`smoke --live: ${STEPS.length} steps, ${fatal.length} failures, ${consoleErrors.length} distinct console errors`);
+    for (const s of consoleErrors) console.log(`  console: ${s}`);
+    for (const o of fatal) console.log(`  FAIL: ${sig(o)}`);
+    if (fatal.length) exitCode = 1;
+    else console.log('smoke --live: OK (every sync stored data; no exceptions). Output in tools/.smoke-live/');
+} else if (exitCode === 0) {
     if (args.has('--update') || !existsSync(BASELINE)) {
         writeFileSync(BASELINE, JSON.stringify({ event: EVENT, recordedAt: new Date().toISOString(), errors: now, texts }, null, 2) + '\n');
         console.log(`smoke: baseline written (${now.length} known messages) -> tests/smoke-baseline.json`);

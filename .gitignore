@@ -44,3 +44,4 @@ robot-tracker/**/*.onnx
 
 # Smoke-test screenshots (tools/smoke.mjs)
 tools/.smoke/
+tools/.smoke-live/
