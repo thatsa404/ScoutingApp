@@ -5,6 +5,14 @@ dist
 # Working notes. Scratch thinking, feedback lists and occasionally a credential
 # pasted in while debugging -- none of it belongs in a shared history.
 notes.txt
+notes[0-9]*.txt
+
+# Timestamped hand backups and superseded copies (corrections/, calib/), e.g.
+# qm2_corrections.json.bak-20261012-105500, .pre-roundtag-*, .superseded-*.
+# Local safety nets only -- once the live file is committed, git history is the backup.
+*.bak-*
+*.json.pre-*
+*.superseded-*
 
 # Local Claude Code settings. Machine-specific absolute paths and per-machine tool
 # permissions; nothing another checkout can use.

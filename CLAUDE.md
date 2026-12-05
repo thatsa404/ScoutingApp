@@ -6,15 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm run dev      # Start Vite dev server (hot-reload)
+npm run build    # Production build into dist/ -- the only check there is (no lint/tests)
 ```
 
-There are no build, lint, or test scripts. The app is served directly via Vite from `index.html` + `main.js`. Deploy by pushing to GitHub Pages — no build step required for the dev workflow.
+Pushing to `main` deploys: `.github/workflows/deploy.yml` runs `npm run build` and publishes `dist/` to GitHub Pages. `vite.config.js` `base` must match the repo name.
 
-The TBA API key lives in `.env` as `VITE_TBA_KEY` and is accessed in JS via `import.meta.env.VITE_TBA_KEY`. Never hardcode it.
+Keys live in `.env` (`VITE_TBA_KEY`, `VITE_YOUTUBE_KEY`, `VITE_NEXUS_KEY`, `VITE_RTRACK_*`) and are read via `import.meta.env`; CI gets them from repo secrets. Never hardcode them.
+
+Static assets (images, `sw.js`, `manifest.json`, scouting archives, tracks) live in `public/` only. Don't add copies at the repo root.
 
 ## Architecture
 
-Everything lives in two files: `index.html` (markup + all CSS) and `main.js` (all logic). There is no component framework.
+The web app is `index.html` (markup + most CSS), `mobile-workflow.css`, `main.js` (nearly all logic), `teamQuips.js`, and `games/` (per-season game configs). There is no component framework. Alongside it:
+
+- `games/registry.js` + `games/<year>_<name>.js` -- everything season-specific (sheet columns, scoring, fusion, RP rules, COPR mapping). **Game knowledge belongs here, not in `main.js`.** Configs are picked by the event/match key's year via `getGameConfig()`. Adding a season: follow `games/NEW_GAME_CHECKLIST.md`.
+- `public/rtrack/*.html` -- standalone curator/calibrator pages (deliberately not bundled).
+- `nexus-relay/`, `rtrack-relay/` -- Cloudflare Workers.
+- `robot-tracker/` -- offline Python CV pipeline (see its README) that publishes `public/tracks/`.
 
 ### Data flow
 
@@ -22,13 +30,14 @@ Everything lives in two files: `index.html` (markup + all CSS) and `main.js` (al
 2. **Display functions** read from IndexedDB and render into existing DOM elements.
 3. On boot, `bootApp()` calls all display functions to hydrate the UI from cache — so the app works offline after first sync.
 
-### Storage (Dexie / IndexedDB) — `ScoutingAppDB` v2
+### Storage (Dexie / IndexedDB) — `ScoutingAppDB` v3
 
 | Table | Key | Contents |
 |---|---|---|
 | `teams` | `teamNumber` | Statbotics EPA data, match history, ceiling analysis |
 | `matches` | `key` | TBA qual match records; `redBreakdown`/`blueBreakdown` populated after "Sync TBA Matches" |
 | `tbaTeams` | `teamNumber` | TBA OPR/DPR/CCWM + component OPRs from COPRs endpoint |
+| `matchTracks` | `key` | Robot position tracks from `public/tracks/<matchKey>.json` |
 
 When adding a new table, increment `db.version()` and include **all** tables in the new version block.
 
@@ -41,25 +50,26 @@ When adding a new table, increment `db.version()` and include **all** tables in 
 
 TBA is always called through the `fetchTBA(endpoint)` helper which handles the auth header.
 
-The COPRs endpoint (`/event/{key}/coprs`) returns `{ componentName: { frcXXXX: value } }`. Field names are game-specific and detected at runtime — always log `Object.keys(coprData)` when debugging a new season. For 2026 (Rebuilt): auto=`totalAutoPoints`, teleop=`totalTeleopPoints`, endgame=`Hub Endgame Fuel Count` + `endGameTowerPoints`.
+The COPRs endpoint (`/event/{key}/coprs`) returns `{ componentName: { frcXXXX: value } }`. Component names are game-specific and are listed per period in the game config's `coprComponents` (summed). Always log `Object.keys(coprData)` when setting up a new season. COPR names are **not** match-breakdown field names (e.g. 2026's COPR `Hub Endgame Fuel Count` is `hubScore.endgamePoints` in a breakdown).
 
-**2026 Ranking Points (Rebuilt):** 3 RP win / 1 RP tie / 0 RP loss, plus up to 3 bonus RPs stored as booleans in the match breakdown: `energizedAchieved`, `superchargedAchieved`, `traversalAchieved`. TBA also provides a pre-computed `rp` field per alliance — use that when present and fall back to summing the above.
+**Ranking points** are computed only through `allianceRP(match, color)` in `games/registry.js`: TBA's per-alliance `rp` when present, otherwise `resultRP` (win/tie/loss, from the config) plus one per `matchBreakdown.bonusRPFields` flag. Never re-derive RPs inline.
 
 ### Views
 
-Navigation is handled by `switchView(viewId)` which shows/hides `<div class="app-view">` containers. `teamDetailView` is a fixed full-screen overlay managed separately from the main nav. It has its own tab system (`switchDetailTab`) with four tabs: Overview, EPA/OPR, Scouting, Pit Data.
+Navigation is handled by `switchView(viewId)` which shows/hides `<div class="app-view">` containers. `teamDetailView` is a fixed full-screen overlay managed separately from the main nav. It has its own tab system (`switchDetailTab`).
 
 The match detail modal (`matchDetailView`) is a separate overlay triggered from the schedule result cells. It shows score breakdowns from `match.redBreakdown`/`match.blueBreakdown` — only populated after "Sync TBA Matches".
 
 ### Key algorithmic pieces
 
 - **Ceiling projection** (`fitExponentialGrowth`): fits `y = A - B·e^(-kx)` to a team's EPA timeline, with 100-sample bootstrap for 90% confidence intervals.
-- **OPR computation** (`computeOPR`, `gaussianElim`): least-squares matrix solve for component OPRs from match score breakdowns. Superseded by the COPRs endpoint for high-level auto/teleop/endgame splits, but retained as a fallback.
+- **Local OPR** (`computeLocalOPR`, `gaussianElim`): least-squares solve over played matches, used where TBA's OPR/COPRs aren't available or a custom score component is needed.
+- **Local EPA** (`computeLocalEPA`): Statbotics-style per-match update; auto/endgame actuals come from the game config's `periodActuals(breakdown)`.
 - **Team highlighting** (`highlightTeam`, `refreshPrepHighlight`): toggling a focused team updates schedule cells, match prep cards, and the Chart.js prep chart simultaneously. Chart colors must be updated via `prepChartInstance.update()` (not `update('none')`) to force full element re-resolution.
 
 ### Chart instances
 
-Three Chart.js instances are module-level globals: `teamChartInstance` (Statbotics bar chart), `prepChartInstance` (match prep horizontal bars), `tbaChartInstance` (TBA OPR bar chart), and `performanceChart` (team detail EPA timeline). Always destroy before recreating. The performance chart is rendered lazily — only when the EPA/OPR detail tab is opened — because Chart.js cannot size itself against a hidden canvas.
+Chart.js instances are module-level `let …Chart…` globals in `main.js` (e.g. `teamChartInstance`, `prepChartInstance`, `tbaChartInstance`, `performanceChart`). Always destroy before recreating. The performance chart is rendered lazily — only when the EPA/OPR detail tab is opened — because Chart.js cannot size itself against a hidden canvas.
 
 # Compact Instructions
 

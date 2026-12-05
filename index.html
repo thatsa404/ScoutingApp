@@ -2130,6 +2130,7 @@
             <button class="detail-tab-btn active" onclick="switchDataTab('statbotics')"><img src="statbotics.ico" class="source-logo">Statbotics</button>
             <button class="detail-tab-btn" onclick="switchDataTab('tba')"><img src="tba.png" class="source-logo">TBA</button>
             <button class="detail-tab-btn" onclick="switchDataTab('scouting')"><img src="sheets.png" class="source-logo">Scouting</button>
+            <button class="detail-tab-btn" onclick="switchDataTab('routes')"><img src="routes.svg" class="source-logo">Routes</button>
             <button class="detail-tab-btn" onclick="switchDataTab('algorithms')">Algorithms</button>
             <button id="dataChartToggleBtn" onclick="toggleDataChart()"
                 style="margin-left:auto;background:transparent;color:#64748b;border:1px solid #334155;border-radius:5px;padding:3px 10px;font-size:0.72em;font-weight:600;cursor:pointer;">
@@ -2264,6 +2265,11 @@
             <div id="scouting-subtab-notes" style="display:none;">
                 <div id="scouting-notes-content"></div>
             </div>
+        </div>
+
+        <!-- Filled by renderRouteMetricsTab: Positioning / Defense / Driving sub-tabs -->
+        <div id="data-tab-routes" style="display:none; padding-bottom:40px;">
+            <div id="routeMetricsHost"></div>
         </div>
 
         <div id="data-tab-algorithms" style="display:none; max-width:860px; padding-bottom:40px;">

@@ -475,4 +475,11 @@ export default {
         ],
         bonusRPFields: [],
     },
+
+    resultRP: { win: 3, tie: 1, loss: 0 },
+
+    periodActuals: (bd) => ({
+        auto:    bd.totalAutoPoints ?? null,
+        endgame: bd.endGameBargePoints ?? null,
+    }),
 };

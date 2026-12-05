@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import Chart from 'chart.js/auto';
-import { getGameConfig, resolveColumnMap, aggregateScoutingData, processScoutingData, fuseScoutingWithTBA, indexObservationsByMatch, detectCumulativeReportingMode, EVENT_SOURCES as SCOUTING_SOURCES } from './games/registry.js';
+import { getGameConfig, resolveColumnMap, aggregateScoutingData, processScoutingData, fuseScoutingWithTBA, indexObservationsByMatch, detectCumulativeReportingMode, allianceRP, resultRP, periodActuals, EVENT_SOURCES as SCOUTING_SOURCES } from './games/registry.js';
 import { getTeamQuip, logFractionToTier, QUIP_TIERS } from './teamQuips.js';
 
 // 1. DATABASE SETUP
@@ -614,7 +614,6 @@ window.selectCustomEvent = function () {
 window.openEventSelector = function () { showEventSelector(); };
 
 // 3. UTILITY FUNCTIONS
-const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
 function getTeamNotes() {
     try { return JSON.parse(localStorage.getItem('teamNotes') || '{}'); } catch { return {}; }
@@ -697,14 +696,6 @@ function getPitSource(eventKey) {
 // Returns any per-event column name overrides defined in SCOUTING_SOURCES.
 function getScoutingColumnOverrides(eventKey) {
     return SCOUTING_SOURCES[eventKey]?.columnOverrides || {};
-}
-
-// Returns aggregated scouting stats for all teams at an event, or null if no
-// raw data or no game config exists for that event key.
-function getScoutingStats(eventKey) {
-    const raw = localStorage.getItem(`scoutingData_${eventKey}`);
-    if (!raw) return null;
-    return aggregateScoutingData(eventKey, JSON.parse(raw), getScoutingColumnOverrides(eventKey));
 }
 
 // Returns scout comments for one team at an event, sorted by match number.
@@ -791,39 +782,6 @@ async function fetchTBA(endpoint) {
     _tbaLastFreshMs  = Date.now();
     return data;
 }
-
-window.fetchSchedule = async function (eventKey) {
-    const statusDiv = document.getElementById('status');
-    try {
-        const response = await fetch(`https://www.thebluealliance.com/api/v3/event/${eventKey}/matches/simple`, {
-            headers: { 'X-TBA-Auth-Key': TBA_KEY }
-        });
-        const matches = await response.json();
-
-        // Filter for Qualifications only and sort by match number
-        const qualMatches = matches
-            .filter(m => m.comp_level === 'qm')
-            .sort((a, b) => a.match_number - b.match_number);
-
-        // Save to Dexie
-        await db.matches.bulkPut(qualMatches.map(m => ({
-            key: m.key,
-            eventKey: eventKey,
-            matchNumber: m.match_number,
-            red: m.alliances.red.team_keys.map(t => t.replace('frc', '')),
-            blue: m.alliances.blue.team_keys.map(t => t.replace('frc', '')),
-            redScore: m.alliances.red.score,
-            blueScore: m.alliances.blue.score,
-            predictedTime: m.predicted_time || null,
-            actualTime: m.actual_time || null,
-            videos: (m.videos || []).filter(v => v.type === 'youtube').map(v => v.key),
-        })));
-
-        console.log(`Loaded ${qualMatches.length} matches into schedule.`);
-    } catch (err) {
-        console.error("TBA Fetch Error:", err);
-    }
-};
 
 function escapeMobileText(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -1768,10 +1726,11 @@ window.viewMatchDetail = async function (matchKey) {
 
     if (rbd && bbd) {
         const eventKeyFromMatch = matchKey.split('_')[0];
-        const mb = getGameConfig(eventKeyFromMatch)?.matchBreakdown;
+        const cfg = getGameConfig(eventKeyFromMatch);
+        const mb = cfg?.matchBreakdown;
 
-        const redResultRP  = redWon ? 3 : match.redScore === match.blueScore ? 1 : 0;
-        const blueResultRP = blueWon ? 3 : match.redScore === match.blueScore ? 1 : 0;
+        const redResultRP  = resultRP(cfg, match.redScore, match.blueScore);
+        const blueResultRP = resultRP(cfg, match.blueScore, match.redScore);
 
         const bonusRPFields = mb?.bonusRPFields ?? [];
         const check = val => val ? `<span style="color:#4ade80;">✓</span>` : `<span style="color:#475569;">✗</span>`;
@@ -3061,24 +3020,6 @@ window.syncSchedule = async function () {
     localStorage.setItem('lastEventKey', eventKey);
 };
 
-window.syncAll = async function () {
-    const eventKey = document.getElementById('eventKeyInput').value.trim();
-    if (!eventKey) return alert("Please enter an Event Key.");
-
-    const statusDiv = document.getElementById('status');
-
-    // Run them sequentially so the status messages don't fight
-    statusDiv.innerText = "🚀 Starting Master Sync...";
-
-    await window.syncProjections();
-    await window.syncSchedule();
-    await window.syncTBAOPR();
-    await window.syncTBAMatches();
-    await renderAtAGlance();
-
-    statusDiv.innerText = "🎉 All systems up to date!";
-};
-
 // ── Auto-sync ─────────────────────────────────────────────────────────────
 
 let _autoSyncTimer = null;
@@ -3310,8 +3251,7 @@ async function computeLocalEPA() {
             const predTotal   = members.reduce((s, t) => s + getE(t).current, 0);
             const predAuto    = members.reduce((s, t) => s + getE(t).auto,    0);
             const predEndgame = members.reduce((s, t) => s + getE(t).endgame, 0);
-            const autoActual    = bd?.totalAutoPoints ?? null;
-            const endgameActual = bd ? ((bd.endGameTowerPoints || 0) + (bd['Hub Endgame Fuel Count'] || 0)) : null;
+            const { auto: autoActual, endgame: endgameActual } = periodActuals(m.key, bd);
             const N = members.length || 1;
 
             for (const t of members) {
@@ -3997,9 +3937,6 @@ window.saveArchiveBundle = async function (mode = 'full') {
     showArchiveSummaryModal(bundle);
 };
 
-// Backwards-compatible alias
-window.saveScoutingArchive = () => saveArchiveBundle('full');
-
 // ── Adjustments bundle (ignored matches, ceilings, notes) ────────────────────
 
 async function buildAdjBundle(eventKey) {
@@ -4385,26 +4322,6 @@ window.clearEvent = async function () {
     }
 };
 
-window.clearScoutingData = function () {
-    const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
-    if (!eventKey) return;
-    if (!confirm(`Clear scouting data for ${eventKey}? This cannot be undone.`)) return;
-    localStorage.removeItem(`scoutingData_${eventKey}`);
-    localStorage.removeItem(`scoutingFusedStats_${eventKey}`);
-    localStorage.removeItem('lastSync_scoutingData');
-    renderScoutingSection();
-    displayScoutingTeams();
-};
-
-window.clearPitData = function () {
-    const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
-    if (!eventKey) return;
-    if (!confirm(`Clear pit scouting data for ${eventKey}? This cannot be undone.`)) return;
-    localStorage.removeItem(`pitData_${eventKey}`);
-    localStorage.removeItem('lastSync_pitData');
-    renderScoutingSection();
-};
-
 window.clearScouting = function () {
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
     if (!eventKey) return;
@@ -4498,7 +4415,6 @@ window.runManualAnalysis = async function () {
 
 
 // 7. UI HOOKS
-const eventInput = document.getElementById('eventKeyInput');
 
 
 function fitExponentialGrowth(timeline) {
@@ -4610,7 +4526,6 @@ function getBootstrappedCeiling(timeline) {
     };
 }
 
-let currentSortKey = 'ceiling'; // Default sort
 let currentSortOrder = 1; // 1 for descending, -1 for ascending
 let currentSortColumn = 'ceiling'; // Add this line
 
@@ -4837,16 +4752,6 @@ displayTeams();
 
 
 
-window.setSort = function (key) {
-    if (currentSortKey === key) {
-        currentSortOrder *= -1;
-    } else {
-        currentSortKey = key;
-        currentSortOrder = -1;
-    }
-    displayTeams();
-};
-
 // ─── OPR COMPUTATION ────────────────────────────────────────────────────────
 
 // Works on local db.matches records (red/blue string arrays, redScore/blueScore).
@@ -4901,37 +4806,6 @@ function gaussianElim(A, b) {
     return Array.from({ length: n }, (_, i) => M[i][i] === 0 ? 0 : M[i][n] / M[i][i]);
 }
 
-function computeOPR(matches, teamKeys, getScore) {
-    const n = teamKeys.length;
-    if (n === 0) return null;
-    const idx = Object.fromEntries(teamKeys.map((k, i) => [k, i]));
-    const rows = [], scores = [];
-    for (const m of matches) {
-        if (m.comp_level !== 'qm' || !m.alliances) continue;
-        for (const color of ['red', 'blue']) {
-            const score = m.score_breakdown ? getScore(m.score_breakdown[color]) : null;
-            if (score == null || isNaN(score)) continue;
-            const row = new Array(n).fill(0);
-            for (const key of (m.alliances[color].team_keys || [])) {
-                if (idx[key] !== undefined) row[idx[key]] = 1;
-            }
-            rows.push(row);
-            scores.push(score);
-        }
-    }
-    if (rows.length < n) return null;
-    const ATA = Array.from({ length: n }, () => new Array(n).fill(0));
-    const ATb = new Array(n).fill(0);
-    for (let k = 0; k < rows.length; k++) {
-        for (let i = 0; i < n; i++) {
-            if (!rows[k][i]) continue;
-            ATb[i] += scores[k];
-            for (let j = 0; j < n; j++) ATA[i][j] += rows[k][j];
-        }
-    }
-    return gaussianElim(ATA, ATb);
-}
-
 // ─── TBA OPR SYNC ────────────────────────────────────────────────────────────
 
 window.syncTBAOPR = async function () {
@@ -4951,19 +4825,23 @@ window.syncTBAOPR = async function () {
         if (coprData && typeof coprData === 'object' && !coprData.Errors) {
             const keys = Object.keys(coprData);
             console.log('[TBA COPRs] Available components:', keys.join(', '));
-            const autoKey = ['totalAutoPoints', 'autoPoints'].find(k => keys.includes(k));
-            const teleopKey = ['totalTeleopPoints', 'teleopPoints'].find(k => keys.includes(k));
-            if (autoKey) autoMap = coprData[autoKey];
-            if (teleopKey) teleopMap = coprData[teleopKey];
-            // Endgame = tower climbing + fuel scored during the endgame window
-            const towerMap = coprData['endGameTowerPoints'] || null;
-            const endgameFuelMap = coprData['Hub Endgame Fuel Count'] || null;
-            if (towerMap || endgameFuelMap) {
-                const allKeys = Object.keys(towerMap || endgameFuelMap);
-                endgameMap = Object.fromEntries(
-                    allKeys.map(k => [k, (towerMap?.[k] || 0) + (endgameFuelMap?.[k] || 0)])
-                );
-            }
+            // Which COPR components make up each period is game knowledge: see
+            // coprComponents in games/<year>.js. Without one, guess the common names.
+            const comps = getGameConfig(eventKey)?.coprComponents ?? {
+                auto:    [['totalAutoPoints', 'autoPoints'].find(k => keys.includes(k))],
+                teleop:  [['totalTeleopPoints', 'teleopPoints'].find(k => keys.includes(k))],
+                endgame: [],
+            };
+            // Sum the listed components per team; null when none of them is present.
+            const sumCopr = fields => {
+                const maps = (fields || []).map(f => f && coprData[f]).filter(Boolean);
+                if (!maps.length) return null;
+                const teamKeys = new Set(maps.flatMap(mp => Object.keys(mp)));
+                return Object.fromEntries([...teamKeys].map(k => [k, maps.reduce((s, mp) => s + (mp[k] || 0), 0)]));
+            };
+            autoMap = sumCopr(comps.auto);
+            teleopMap = sumCopr(comps.teleop);
+            endgameMap = sumCopr(comps.endgame);
         }
 
         const teamKeys = Object.keys(oprData.oprs).sort();
@@ -4989,43 +4867,6 @@ window.syncTBAOPR = async function () {
         statusDiv.innerText = `❌ TBA OPR Sync Failed: ${err.message}`;
     }
 };
-
-// Detects score breakdown field names and recomputes component OPRs from stored match data.
-async function recomputeComponentOPRs(matches, eventKey) {
-    const tbaTeams = await db.tbaTeams.where('eventKey').equals(eventKey).toArray();
-    if (tbaTeams.length === 0) return;
-    const teamKeys = tbaTeams.map(t => t.teamKey).sort();
-
-    const sampleBd = matches.find(m => m.score_breakdown?.red)?.score_breakdown?.red;
-    if (!sampleBd) {
-        console.log('[TBA] No score breakdowns available — matches may not have been played yet.');
-        return;
-    }
-    const fields = Object.keys(sampleBd);
-    console.log('[TBA] Score breakdown fields:', fields.join(', '));
-
-    const autoF = ['autoPoints'].find(f => fields.includes(f));
-    const teleopF = ['teleopPoints'].find(f => fields.includes(f));
-    const endgameF = ['endgamePoints', 'endGamePoints', 'endgameBargePoints', 'endgameTotalStagePoints']
-        .find(f => fields.includes(f));
-    console.log(`[TBA] Mapping → auto:${autoF} | teleop:${teleopF} | endgame:${endgameF}`);
-
-    const autoOPRs = autoF ? computeOPR(matches, teamKeys, bd => bd?.[autoF] ?? null) : null;
-    const teleopOPRs = teleopF ? computeOPR(matches, teamKeys, bd => bd?.[teleopF] ?? null) : null;
-    const endgameOPRs = endgameF ? computeOPR(matches, teamKeys, bd => bd?.[endgameF] ?? null) : null;
-
-    const updates = tbaTeams.map(team => {
-        const i = teamKeys.indexOf(team.teamKey);
-        if (i === -1) return team;
-        return {
-            ...team,
-            autoOPR: autoOPRs ? +autoOPRs[i].toFixed(2) : null,
-            teleopOPR: teleopOPRs ? +teleopOPRs[i].toFixed(2) : null,
-            endgameOPR: endgameOPRs ? +endgameOPRs[i].toFixed(2) : null,
-        };
-    });
-    await db.tbaTeams.bulkPut(updates);
-}
 
 window.syncTBAMatches = async function () {
     const eventKey = document.getElementById('eventKeyInput').value.trim().toLowerCase();
@@ -5433,15 +5274,8 @@ async function renderAtAGlance() {
         const blueWon = m.blueScore > m.redScore;
         const tie = m.redScore === m.blueScore;
 
-        // Use TBA's pre-computed rankingPoints when available; otherwise compute from
-        // match result (3/1/0) + 2026 bonus RPs (Energized, Supercharged, Traversal).
-        const bonusRP = bd => bd ? (
-            (bd.energizedAchieved ? 1 : 0) +
-            (bd.superchargedAchieved ? 1 : 0) +
-            (bd.traversalAchieved ? 1 : 0)
-        ) : 0;
-        const redRP = m.redBreakdown?.rp ?? ((redWon ? 3 : tie ? 1 : 0) + bonusRP(m.redBreakdown));
-        const blueRP = m.blueBreakdown?.rp ?? ((blueWon ? 3 : tie ? 1 : 0) + bonusRP(m.blueBreakdown));
+        const redRP = allianceRP(m, 'red');
+        const blueRP = allianceRP(m, 'blue');
         if (m.redBreakdown != null) hasBreakdown = true;
 
         for (const team of (m.red || [])) {
@@ -5947,10 +5781,6 @@ function fitDetailLabel() {
     }
 }
 
-window.closeDetail = function () {
-    document.getElementById('teamDetailView').style.display = 'none';
-};
-
 
 // At the top of main.js
 window.currentView = 'scheduleView';
@@ -6099,27 +5929,6 @@ window.setBracketMode = function (mode) {
     document.getElementById('bracketViewBtn')?.classList.toggle('active', mode === 'bracket');
     document.getElementById('bracketListBtn')?.classList.toggle('active', mode === 'list');
     window.renderBracketTab();
-};
-
-// FRC double-elimination bracket: match number → {round, upper/lower}
-// Official FRC numbering: M1-M4 upper R1, M5-M6 lower R2, M7-M8 upper R2,
-// M9-M10 lower R3, M11 lower R4, M12 upper final (R4), M13 lower final (R5), M14-M15 grand finals
-const _FRC_BRACKET = {
-    1:  { col:0, row:0, label:'Match 1',  upper:true  },
-    2:  { col:0, row:2, label:'Match 2',  upper:true  },
-    3:  { col:0, row:4, label:'Match 3',  upper:true  },
-    4:  { col:0, row:6, label:'Match 4',  upper:true  },
-    5:  { col:1, row:1, label:'Match 5',  upper:false },
-    6:  { col:1, row:5, label:'Match 6',  upper:false },
-    7:  { col:1, row:0, label:'Match 7',  upper:true  },
-    8:  { col:1, row:4, label:'Match 8',  upper:true  },
-    9:  { col:2, row:2, label:'Match 9',  upper:false },
-    10: { col:2, row:4, label:'Match 10', upper:false },
-    11: { col:3, row:3, label:'Match 11', upper:false },
-    12: { col:3, row:1, label:'Match 12', upper:true  },
-    13: { col:4, row:2, label:'Match 13', upper:false },
-    14: { col:5, row:2, label:'F1',  upper:null  },
-    15: { col:5, row:3, label:'F2',  upper:null  },
 };
 
 window.renderBracketTab = async function () {
@@ -8113,7 +7922,7 @@ window.toggleDataChart = function () {
     dataChartVisible = !dataChartVisible;
     const display = dataChartVisible ? '' : 'none';
     const label   = dataChartVisible ? 'Hide Chart' : 'Show Chart';
-    ['statboticsChartContainer', 'tbaChartContainer', 'scoutingChartContainer', 'dashboardChartContainer']
+    ['statboticsChartContainer', 'tbaChartContainer', 'scoutingChartContainer', 'dashboardChartContainer', 'routeQuadrantContainer']
         .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = display; });
     ['dataChartToggleBtn', 'dashboardChartToggleBtn']
         .forEach(id => { const el = document.getElementById(id); if (el) el.textContent = label; });
@@ -8147,13 +7956,16 @@ const positionMobileSubTabs = positionMobileTabBars;
 
 window.switchDataTab = function (tab) {
     currentDataTab = tab;
-    ['statbotics', 'tba', 'scouting', 'algorithms'].forEach(t => {
+    // In button order: the active-state toggle below matches buttons to this by index.
+    const DATA_TABS = ['statbotics', 'tba', 'scouting', 'routes', 'algorithms'];
+    DATA_TABS.forEach(t => {
         document.getElementById(`data-tab-${t}`).style.display = t === tab ? 'block' : 'none';
     });
     document.querySelectorAll('#dataTabs .detail-tab-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', ['statbotics', 'tba', 'scouting', 'algorithms'][i] === tab);
+        btn.classList.toggle('active', DATA_TABS[i] === tab);
     });
     positionMobileSubTabs();
+    if (tab === 'routes') renderRouteMetricsTab();
     if (tab === 'scouting') {
         displayScoutingTeams();   // immediate render from cache or raw scouting
         computeScoutingFusion();  // async — re-renders when fusion completes
@@ -9303,7 +9115,6 @@ async function _relayIndex(url) {
 // Gallery review is deliberately a delta workflow.  The Tracks tab shows relay
 // metadata first and fetches the bounded image bundle only when a person opens it.
 let _galleryReviewBundle = null;
-let _galleryReviewId = null;
 let _galleryReviewQueue = [];
 
 function galleryNextTarget(reviewId, team) {
@@ -9319,43 +9130,8 @@ function galleryEsc(value) {
     return el.innerHTML;
 }
 
-function legacyGalleryReviewItems(items) {
-    const out = new Map();
-    for (const item of items || []) {
-        if (!item?.id || !item.kind?.startsWith('gallery-')) continue;
-        const row = out.get(item.id) || { id: item.id };
-        row[item.kind] = item;
-        out.set(item.id, row);
-    }
-    return [...out.values()].sort((a, b) => (b['gallery-bundle']?.at || 0)
-        - (a['gallery-bundle']?.at || 0));
-}
-
-async function legacyLoadGalleryReviewBundle(relay, reviewId) {
-    if (!relay || !reviewId) return null;
-    try {
-        const response = await fetch(`${relay}/gallery-bundle/${encodeURIComponent(reviewId)}`,
-                                     { cache: 'no-store' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const bundle = await response.json();
-        if (bundle.kind !== 'galleryReviewBundle' || bundle.schemaVersion !== 1
-            || !Array.isArray(bundle.candidates)) throw new Error('invalid gallery bundle');
-        return bundle;
-    } catch (error) {
-        alert(`Could not load gallery review: ${error.message}`);
-        return null;
-    }
-}
-
 function galleryDraftKey(bundle) {
     return `galleryReview:${bundle.reviewId}:${bundle.bundleHash}`;
-}
-
-function legacyReadGalleryDraft(bundle) {
-    try {
-        const draft = JSON.parse(localStorage.getItem(galleryDraftKey(bundle)) || 'null');
-        return draft?.bundleHash === bundle.bundleHash ? draft : { decisions: {}, teamStates: {} };
-    } catch { return { decisions: {}, teamStates: {} }; }
 }
 
 function saveGalleryDraft(bundle, draft) {
@@ -9364,160 +9140,6 @@ function saveGalleryDraft(bundle, draft) {
         selections: draft.selections || {}, touched: draft.touched || {},
         teamStates: draft.teamStates || {}, updatedAt: new Date().toISOString(),
     }));
-}
-
-function galleryDecisionFor(bundle, draft, candidate) {
-    return draft.decisions?.[candidate.candidateId] || null;
-}
-
-function legacyRenderGalleryReviewPanel(host, relay, bundle) {
-    const draft = readGalleryDraft(bundle);
-    _galleryReviewBundle = bundle;
-    const actionColor = { accept: '#22c55e', relabel: '#60a5fa', reject: '#ef4444',
-                          mixed: '#f59e0b', split: '#c084fc', defer: '#64748b' };
-    host.innerHTML = `
-      <div style="border:1px solid #2563eb;border-radius:8px;padding:12px;margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
-          <div><b>Gallery review</b> · ${galleryEsc(bundle.reviewId.slice(0, 12))}
-            <div style="font-size:.76em;color:#64748b;margin-top:3px;">
-              ${bundle.candidates.length} tracklets · ${bundle.candidates.reduce((n, c) => n + c.views.length, 0)} views ·
-              base ${galleryEsc((bundle.galleryVersion || '').slice(0, 12))}</div></div>
-          <button id="galleryReviewClose" style="padding:6px 10px;background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:6px;cursor:pointer;">Close</button>
-        </div>
-        <p style="font-size:.8em;color:#94a3b8;line-height:1.5;">Review the source tracklet as a group. Accept only when the visible robot is consistently the proposed team. Relabel, reject, or mark mixed when it is not safe gallery evidence.</p>
-        <div id="galleryCandidateList"></div>
-        <div id="galleryTeamStates" style="border-top:1px solid #1e293b;margin-top:8px;padding-top:10px;"></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #1e293b;">
-          <button id="gallerySubmit" style="padding:8px 14px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:600;">Submit review</button>
-          <button id="galleryClearDraft" style="padding:8px 12px;background:transparent;color:#f87171;border:1px solid #7f1d1d;border-radius:6px;cursor:pointer;">Clear draft</button>
-          <span id="galleryDraftStatus" style="font-size:.78em;color:#64748b;"></span>
-        </div>
-      </div>`;
-    document.getElementById('galleryReviewClose').onclick = () => {
-        _galleryReviewBundle = null; _galleryReviewId = null; renderTracksTab();
-    };
-    const list = document.getElementById('galleryCandidateList');
-    for (const candidate of bundle.candidates) {
-        const decision = galleryDecisionFor(bundle, draft, candidate);
-        const card = document.createElement('div');
-        card.style.cssText = 'border-top:1px solid #1e293b;padding:12px 0;';
-        const proposed = galleryEsc(candidate.proposedTeam || 'unassigned');
-        const source = `${galleryEsc(candidate.source?.match || '')} · track ${galleryEsc(candidate.source?.sourceTrack)} · ${galleryEsc(candidate.source?.startS)}–${galleryEsc(candidate.source?.endS)}s`;
-        card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;">
-          <b>${proposed}</b><span style="font-size:.76em;color:#64748b;">${source}</span>
-          <span class="galleryCandidateState" style="font-size:.75em;color:${actionColor[decision?.action] || '#64748b'};">${galleryEsc(decision?.action || 'unreviewed')}</span></div>
-          <div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0;">${candidate.views.map(v => v.thumbnail?.startsWith('data:image/jpeg;base64,')
-              ? `<img src="${v.thumbnail}" alt="gallery candidate" style="height:150px;width:auto;border-radius:5px;border:1px solid #334155;">`
-              : '<span style="color:#64748b;padding:30px 8px;">thumbnail unavailable</span>').join('')}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;"><button data-action="accept">Accept</button><button data-action="relabel">Relabel</button><button data-action="reject">Reject</button><button data-action="mixed">Mixed</button><button data-action="split">Split</button><button data-action="defer">Defer</button></div>`;
-        card.querySelectorAll('button[data-action]').forEach(button => {
-            button.style.cssText = 'padding:5px 9px;background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:5px;cursor:pointer;font-size:.78em;';
-            button.onclick = () => {
-                const action = button.dataset.action;
-                let team = candidate.proposedTeam;
-                if (action === 'relabel') {
-                    team = prompt('Team number for this tracklet:', candidate.proposedTeam || '');
-                    if (!team) return;
-                }
-                draft.decisions[candidate.candidateId] = {
-                    action, team, acceptedViewHashes: action === 'accept' || action === 'relabel'
-                        ? candidate.views.map(v => v.cropHash).filter(Boolean) : [],
-                };
-                saveGalleryDraft(bundle, draft);
-                renderGalleryReviewPanel(host, relay, bundle);
-            };
-        });
-        list.appendChild(card);
-    }
-    const stateHost = document.getElementById('galleryTeamStates');
-    const proposedTeams = [...new Set(bundle.candidates.map(c => String(c.proposedTeam || '')).filter(Boolean))].sort();
-    if (proposedTeams.length) {
-        stateHost.innerHTML = `<div style="font-size:.78em;color:#94a3b8;margin-bottom:6px;">Team gallery state</div>`;
-        for (const team of proposedTeams) {
-            const row = document.createElement('label');
-            row.style.cssText = 'display:inline-flex;align-items:center;gap:5px;margin:0 12px 5px 0;font-size:.78em;color:#cbd5e1;';
-            row.innerHTML = `<span>${galleryEsc(team)}</span><select data-team-state="${galleryEsc(team)}" style="background:#0f172a;color:#cbd5e1;border:1px solid #334155;border-radius:4px;padding:3px;"><option value="">unchanged</option><option value="needs-more">needs more</option><option value="sufficient">sufficient</option><option value="robot-changed">robot changed</option></select>`;
-            const select = row.querySelector('select');
-            select.value = draft.teamStates?.[team] || '';
-            select.onchange = () => {
-                if (select.value) draft.teamStates[team] = select.value;
-                else delete draft.teamStates[team];
-                saveGalleryDraft(bundle, draft);
-            };
-            stateHost.appendChild(row);
-        }
-    }
-    document.getElementById('galleryClearDraft').onclick = () => {
-        localStorage.removeItem(galleryDraftKey(bundle));
-        renderGalleryReviewPanel(host, relay, bundle);
-    };
-    document.getElementById('gallerySubmit').onclick = async () => {
-        const decisions = Object.entries(draft.decisions || {}).map(([candidateId, value]) => ({
-            candidateId, ...value,
-        }));
-        if (!decisions.length) return alert('Review at least one tracklet first.');
-        const payload = { kind: 'galleryReviewAnswer', schemaVersion: 1,
-            reviewId: bundle.reviewId, bundleHash: bundle.bundleHash,
-            baseGalleryVersion: bundle.galleryVersion, submittedAt: new Date().toISOString(),
-            decisions, teamStates: Object.entries(draft.teamStates || {}).map(([team, state]) => ({ team, state })) };
-        const token = localStorage.getItem('rtrackToken') || '';
-        try {
-            const response = await fetch(`${relay}/gallery-answer/${encodeURIComponent(bundle.reviewId)}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json', 'Rtrack-Token': token },
-                body: JSON.stringify(payload),
-            });
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
-            localStorage.removeItem(galleryDraftKey(bundle));
-            alert('Gallery review submitted.');
-            _galleryReviewBundle = null; _galleryReviewId = null; renderTracksTab();
-        } catch (error) { alert(`Gallery review failed: ${error.message}`); }
-    };
-}
-
-function legacyRenderGalleryReviewQueue(host, relay, items) {
-    const reviews = galleryReviewItems(items);
-    const replayItems = (items || []).filter(item => item?.kind === 'gallery-status');
-    const block = document.createElement('div');
-    block.style.cssText = 'border:1px solid #1e293b;border-radius:8px;padding:10px 12px;margin-bottom:14px;';
-    block.innerHTML = `<h4 style="margin:0 0 2px;font-size:.9em;color:#e2e8f0;">Gallery review</h4>
-      <p style="margin:0 0 8px;font-size:.76em;color:#64748b;">Human-approved appearance evidence · bundles are bounded deltas, not the season gallery.</p>`;
-    if (replayItems.length) {
-        const counts = {};
-        for (const item of replayItems) counts[item.state || 'unknown'] = (counts[item.state || 'unknown'] || 0) + 1;
-        block.innerHTML += `<p style="margin:5px 0 8px;color:#94a3b8;font-size:.78em;">Replay: ${Object.entries(counts).map(([state, count]) => `${galleryEsc(state)} ${count}`).join(' · ')}</p>`;
-    }
-    if (!relay) { block.innerHTML += '<p style="margin:0;color:#f59e0b;font-size:.82em;">Configure the relay above to review gallery candidates.</p>'; host.prepend(block); return; }
-    // An unresolvable scope shows nothing and SAYS SO. Silently empty would read as "no
-    // work waiting" when the truth is "we do not know which event you mean" -- and the
-    // previous behaviour, listing every event at once, was worse than either.
-    if (!eventKey) {
-        block.innerHTML += '<p style="margin:0;color:#f59e0b;font-size:.82em;">'
-            + 'Enter an event key above, or arm the auto-tracker, to review galleries. '
-            + 'Gallery candidates are scoped to one event.</p>';
-        host.prepend(block); return;
-    }
-    if (!reviews.length) { block.innerHTML += '<p style="margin:0;color:#64748b;font-size:.82em;">No gallery review bundles waiting.</p>'; host.prepend(block); return; }
-    const table = document.createElement('table');
-    table.style.cssText = 'width:100%;border-collapse:collapse;font-size:.84em;';
-    table.innerHTML = '<tr style="color:#64748b;text-align:left;"><th style="padding:6px 4px;">Review</th><th style="padding:6px 4px;">Candidates</th><th style="padding:6px 4px;">State</th><th style="padding:6px 4px;text-align:right;">Action</th></tr>';
-    reviews.forEach(review => {
-        const bundle = review['gallery-bundle'];
-        const answer = review['gallery-answer'];
-        const tr = document.createElement('tr');
-        tr.style.borderTop = '1px solid #1e293b';
-        tr.innerHTML = `<td style="padding:7px 4px;font-weight:600;">${galleryEsc(review.id.slice(0, 12))}</td>
-          <td style="padding:7px 4px;">${galleryEsc(bundle?.candidateCount ?? '—')}</td>
-          <td style="padding:7px 4px;color:${answer ? '#22c55e' : '#f59e0b'};">${answer ? 'submitted' : 'ready'}</td>
-          <td style="padding:7px 4px;text-align:right;"><button class="galleryOpen" style="padding:5px 10px;background:#2563eb;color:#fff;border:0;border-radius:5px;cursor:pointer;">${answer ? 'View' : 'Review'}</button></td>`;
-        tr.querySelector('.galleryOpen').onclick = async () => {
-            const loaded = await loadGalleryReviewBundle(relay, review.id);
-            if (loaded) renderGalleryReviewPanel(host, relay, loaded);
-        };
-        table.appendChild(tr);
-    });
-    block.appendChild(table);
-    host.prepend(block);
 }
 
 // Team-oriented gallery review.  This definition intentionally follows the original
@@ -13021,9 +12643,8 @@ async function renderPickList() {
     const playedMatches = allMatches.filter(m => (m.redScore ?? -1) >= 0 && (!m.compLevel || m.compLevel === 'qm'));
     for (const m of playedMatches) {
         const redWon = m.redScore > m.blueScore, blueWon = m.blueScore > m.redScore, tie = m.redScore === m.blueScore;
-        const bonusRP = bd => bd ? ((bd.energizedAchieved ? 1 : 0) + (bd.superchargedAchieved ? 1 : 0) + (bd.traversalAchieved ? 1 : 0)) : 0;
-        const redRP = m.redBreakdown?.rp ?? ((redWon ? 3 : tie ? 1 : 0) + bonusRP(m.redBreakdown));
-        const blueRP = m.blueBreakdown?.rp ?? ((blueWon ? 3 : tie ? 1 : 0) + bonusRP(m.blueBreakdown));
+        const redRP = allianceRP(m, 'red');
+        const blueRP = allianceRP(m, 'blue');
         for (const team of (m.red || [])) {
             if (!rpMap[team]) rpMap[team] = { rp: 0, wins: 0, ties: 0, losses: 0, totalScore: 0, matches: 0 };
             rpMap[team].rp += redRP;
@@ -13623,8 +13244,7 @@ window.refreshLocalEPADebug = async function () {
                     epaBefore: e.current,
                 });
                 e.current += delta;
-                const autoActual    = bd?.totalAutoPoints ?? null;
-                const endgameActual = bd ? ((bd.endGameTowerPoints || 0) + (bd['Hub Endgame Fuel Count'] || 0)) : null;
+                const { auto: autoActual, endgame: endgameActual } = periodActuals(m.key, bd);
                 if (autoActual    != null) e.auto    += K * (autoActual    - members.reduce((s, t2) => s + getE(t2).auto,    0)) / N;
                 if (endgameActual != null) e.endgame += K * (endgameActual - members.reduce((s, t2) => s + getE(t2).endgame, 0)) / N;
             }
@@ -14546,12 +14166,11 @@ async function renderDraft() {
 
     // RP totals (mirrors renderPickList logic)
     const rpTotals = {};
-    const played = allMatches.filter(m => (m.redScore ?? -1) >= 0);
+    // Quals only, as in renderPickList: playoff matches award no ranking points.
+    const played = allMatches.filter(m => (m.redScore ?? -1) >= 0 && (!m.compLevel || m.compLevel === 'qm'));
     for (const m of played) {
-        const redWon = m.redScore > m.blueScore, tie = m.redScore === m.blueScore, blueWon = !redWon && !tie;
-        const bonusRP = bd => bd ? ((bd.energizedAchieved ? 1 : 0) + (bd.superchargedAchieved ? 1 : 0) + (bd.traversalAchieved ? 1 : 0)) : 0;
-        const rRP = m.redBreakdown?.rp ?? ((redWon ? 3 : tie ? 1 : 0) + bonusRP(m.redBreakdown));
-        const bRP = m.blueBreakdown?.rp ?? ((blueWon ? 3 : tie ? 1 : 0) + bonusRP(m.blueBreakdown));
+        const rRP = allianceRP(m, 'red');
+        const bRP = allianceRP(m, 'blue');
         (m.red || []).forEach(t => { rpTotals[t] = (rpTotals[t] || 0) + rRP; });
         (m.blue || []).forEach(t => { rpTotals[t] = (rpTotals[t] || 0) + bRP; });
     }
@@ -15672,6 +15291,518 @@ function zoneMatch(doc, team) {
         out.cells.push([x, y, kind === 'long' ? 0.5 : 1]);
     }
     return out;
+}
+
+// ── DEFENSE AND INTERACTION (Data > Routes) ──────────────────────────────────
+//
+// Per team, from routes, in teleop: where it plays relative to the opposition and how
+// closely it engages. Every measure here was scored against the scouts' per-shift
+// "Defender?" flags on 2026gal (1324 team-shifts, 227 flagged), as AUC -- how well it
+// ranks defending shifts above the rest, 0.5 being chance:
+//
+//   opposing zone 0.81   goal-side 0.75   near opponent 0.75   shadowing 0.73
+//   near ally 0.36 (defenders are near allies LESS)   velocity / lateral mirroring 0.52-0.55
+//
+// The DEFENSE SCORE is opposing-zone time and goal-side time, z-scored across the event's
+// teams and averaged: 0.845 per shift, and 0.87 correlation with the share of shifts
+// scouts flagged each team as defending (75 teams). Mirroring is shown but kept out of
+// the score -- it barely separates scouted defense, though zone-style covering at a
+// distance is exactly what a scout might not call defense, so it stays visible.
+const DF_DT = 0.2;
+const DF_FILL = 3.0;          // interpolate across gaps up to this long
+const DF_FROM = 23, DF_TO = 158;   // teleop, seconds after first motion
+const DF_NEAR = 2.0;          // "near": centres within this many metres
+const DF_GOAL_W = 1.25;       // goal-side: within this of the opponent->hub line
+const DF_GOAL_RANGE = 7;      // ...of an opponent this close
+const DF_MIR_WIN = 40, DF_MIR_STEP = 10;   // 8 s windows every 2 s
+const DF_MIN_SEEN = 0.4;      // a team-match counts with at least this share of teleop known
+const DF_MOMENT_S = 3;        // defensive stretches this long are listed as moments
+
+function _dfGrid(r, on, n) {
+    const S = [...(r.samples || [])].sort((a, b) => a.t - b.t);
+    const X = new Float32Array(n).fill(NaN), Y = new Float32Array(n).fill(NaN);
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+        const t = on + i * DF_DT;
+        while (j < S.length && S[j].t < t - 1e-9) j++;
+        if (j < S.length && Math.abs(S[j].t - t) < 1e-6) { X[i] = S[j].x; Y[i] = S[j].y; continue; }
+        if (j > 0 && j < S.length) {
+            const a = S[j - 1], b = S[j], gap = b.t - a.t;
+            if (gap <= DF_FILL) { const f = (t - a.t) / gap; X[i] = a.x + f * (b.x - a.x); Y[i] = a.y + f * (b.y - a.y); }
+        }
+    }
+    return { X, Y };
+}
+
+function _dfCorr(a, b) {
+    let ma = 0, mb = 0;
+    for (let k = 0; k < a.length; k++) { ma += a[k]; mb += b[k]; }
+    ma /= a.length; mb /= b.length;
+    let sab = 0, saa = 0, sbb = 0;
+    for (let k = 0; k < a.length; k++) { const p = a[k] - ma, q = b[k] - mb; sab += p * q; saa += p * p; sbb += q * q; }
+    return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
+}
+
+// One match: per team, counts over teleop, plus defensive moments.
+function defenseMatch(doc) {
+    const w = autoWindowOf(doc);
+    let on = w.on;
+    if (on === undefined) {
+        const { cnt, t0, step } = _arMovingCount(doc);
+        const i = cnt.findIndex(c => c >= 2);
+        on = i >= 0 ? t0 + i * step : 0;
+    }
+    const own = _znOwnLow(doc, on);
+    const [, FW] = doc.field?.sizeM || [16.541, 8.069];
+    const n = Math.round(DF_TO / DF_DT);
+    const R = (doc.robots || []).map(r => ({ team: String(r.team), alliance: r.alliance, ...(_dfGrid(r, on, n)) }));
+    const i0 = Math.round(DF_FROM / DF_DT), span = n - i0;
+    const hubOf = (al) => [own[al] ? ZN_HUB_LO : ZN_HUB_HI, FW / 2];
+    const out = {};
+    for (const A of R) {
+        const opp = R.filter(B => B.alliance !== A.alliance), ally = R.filter(B => B.alliance === A.alliance && B !== A);
+        const c = { seen: 0, zone: [0, 0, 0], oppZone: 0, goal: 0, nearOpp: 0, nearOppN: 0, nearAlly: 0, nearAllyN: 0,
+                    shadow: {}, mirWin: 0, mirHit: 0, mirWith: {}, moments: [] };
+        let run = null;
+        const close = (i) => {
+            if (run && (i - run.i) * DF_DT >= DF_MOMENT_S) {
+                const tgt = Object.entries(run.with).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+                c.moments.push({ t: on + run.i * DF_DT, dur: (i - run.i) * DF_DT, target: tgt });
+            }
+            run = null;
+        };
+        for (let i = i0; i < n; i++) {
+            const x = A.X[i], y = A.Y[i];
+            if (Number.isNaN(x)) { close(i); continue; }
+            c.seen++;
+            const z = _znZone(x, own[A.alliance]);
+            c.zone[z]++;
+            if (z === 2) c.oppZone++;
+            let dOpp = Infinity, nearest = null, goalHit = null;
+            for (const B of opp) {
+                const bx = B.X[i], by = B.Y[i];
+                if (Number.isNaN(bx)) continue;
+                const d = Math.hypot(x - bx, y - by);
+                if (d < dOpp) { dOpp = d; nearest = B.team; }
+                if (d < DF_NEAR) c.shadow[B.team] = (c.shadow[B.team] || 0) + 1;
+                // Goal-side: standing on the line from an opponent to the hub it scores in.
+                if (!goalHit && d <= DF_GOAL_RANGE) {
+                    const [hx, hy] = hubOf(B.alliance);
+                    const vx = hx - bx, vy = hy - by, vv = vx * vx + vy * vy;
+                    if (vv > 1) {
+                        const s = Math.max(0, Math.min(1, ((x - bx) * vx + (y - by) * vy) / vv));
+                        if (s > 0.05 && Math.hypot(x - bx - s * vx, y - by - s * vy) < DF_GOAL_W) goalHit = B.team;
+                    }
+                }
+            }
+            if (dOpp < Infinity) { c.nearOppN++; if (dOpp < DF_NEAR) c.nearOpp++; }
+            let dAlly = Infinity;
+            for (const B of ally) {
+                if (Number.isNaN(B.X[i])) continue;
+                dAlly = Math.min(dAlly, Math.hypot(x - B.X[i], y - B.Y[i]));
+            }
+            if (dAlly < Infinity) { c.nearAllyN++; if (dAlly < DF_NEAR) c.nearAlly++; }
+            if (goalHit) c.goal++;
+            // A defensive moment: away from its own zone, and either goal-side or close.
+            const engaged = z !== 0 && (goalHit || dOpp < DF_NEAR);
+            if (engaged) {
+                run ||= { i, with: {} };
+                const who = goalHit || nearest;
+                run.with[who] = (run.with[who] || 0) + 1;
+            } else close(i);
+        }
+        close(n);
+        // Lateral mirroring at a distance (experimental): its y follows an opponent's y.
+        for (let wI = i0; wI + DF_MIR_WIN <= n; wI += DF_MIR_STEP) {
+            c.mirWin++;
+            const ay = A.Y.subarray(wI, wI + DF_MIR_WIN), ax = A.X.subarray(wI, wI + DF_MIR_WIN);
+            if (ay.some(Number.isNaN)) continue;
+            for (const B of opp) {
+                const by = B.Y.subarray(wI, wI + DF_MIR_WIN), bx = B.X.subarray(wI, wI + DF_MIR_WIN);
+                if (by.some(Number.isNaN)) continue;
+                let m = 0, s = 0;
+                const d = [];
+                for (let k = 0; k < by.length; k++) { m += by[k]; d.push(Math.hypot(ax[k] - bx[k], ay[k] - by[k])); }
+                m /= by.length;
+                for (let k = 0; k < by.length; k++) s += (by[k] - m) ** 2;
+                d.sort((p, q) => p - q);
+                const med = d[d.length >> 1];
+                if (Math.sqrt(s / by.length) < 0.4 || med < 1.5 || med > 8) continue;
+                if (_dfCorr(ay, by) >= 0.7) { c.mirHit++; c.mirWith[B.team] = (c.mirWith[B.team] || 0) + 1; break; }
+            }
+        }
+        out[A.team] = { ...c, span, key: doc.match?.key || doc.key };
+    }
+    return out;
+}
+
+// Every tracked match of the event -> per team aggregates.
+function defenseTeams(docs) {
+    const T = {};
+    for (const doc of docs) {
+        let per;
+        try { per = defenseMatch(doc); } catch { continue; }
+        for (const [team, c] of Object.entries(per)) {
+            if (c.seen < DF_MIN_SEEN * c.span) continue;
+            const t = (T[team] ||= { team, matches: 0, seen: 0, zone: [0, 0, 0], oppZone: 0, goal: 0, nearOpp: 0, nearOppN: 0,
+                                     nearAlly: 0, nearAllyN: 0, shadow: {}, mirWin: 0, mirHit: 0, mirWith: {}, moments: [] });
+            t.matches++;
+            for (let z = 0; z < 3; z++) t.zone[z] += c.zone[z];
+            for (const k of ['seen', 'oppZone', 'goal', 'nearOpp', 'nearOppN', 'nearAlly', 'nearAllyN', 'mirWin', 'mirHit']) t[k] += c[k];
+            for (const [o, v] of Object.entries(c.shadow)) t.shadow[o] = (t.shadow[o] || 0) + v;
+            for (const [o, v] of Object.entries(c.mirWith)) t.mirWith[o] = (t.mirWith[o] || 0) + v;
+            for (const m of c.moments) t.moments.push({ ...m, key: c.key, doc });
+        }
+    }
+    const list = Object.values(T).map(t => ({
+        team: t.team, matches: t.matches,
+        ownZone: t.zone[0] / t.seen, neutral: t.zone[1] / t.seen,
+        oppZone: t.oppZone / t.seen, goal: t.goal / t.seen,
+        nearOpp: t.nearOppN ? t.nearOpp / t.nearOppN : null,
+        nearAlly: t.nearAllyN ? t.nearAlly / t.nearAllyN : null,
+        // most-shadowed opponent: seconds within DF_NEAR, per match it was tracked in
+        shadowTop: Object.entries(t.shadow).sort((a, b) => b[1] - a[1])[0] || null,
+        shadowS: Object.values(t.shadow).reduce((s, v) => s + v, 0) * DF_DT / t.matches,
+        mirror: t.mirWin ? t.mirHit / t.mirWin : null,
+        mirrorTop: Object.entries(t.mirWith).sort((a, b) => b[1] - a[1])[0] || null,
+        moments: t.moments.sort((a, b) => b.dur - a.dur),
+    }));
+    // Defense score: opposing-zone and goal-side time, z-scored across the event, averaged,
+    // then shown as a 0-100 rank so it reads without knowing the scale.
+    const z = (k) => {
+        const v = list.map(r => r[k]), m = v.reduce((s, x) => s + x, 0) / (v.length || 1);
+        const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length || 1)) || 1;
+        return (x) => (x - m) / sd;
+    };
+    const zo = z('oppZone'), zg = z('goal');
+    list.forEach(r => { r.raw = (zo(r.oppZone) + zg(r.goal)) / 2; });
+    const order = [...list].sort((a, b) => a.raw - b.raw);
+    order.forEach((r, i) => { r.score = list.length > 1 ? Math.round(100 * i / (list.length - 1)) : 50; });
+    return list;
+}
+
+// ── DRIVING (Data > Routes > Driving) ────────────────────────────────────────
+//
+// How a robot moves, from SEEN motion only: consecutive samples no more than
+// DV_SEEN_GAP apart. Speeds across a gap would be the straight line between sightings,
+// which is slower than the robot (it took some path) or, across an identity swap,
+// impossibly fast -- neither is driving. Smoothed routes make speed and acceleration
+// usable at all: before smoothing, box wobble alone produced 1-2 m/s of fake motion.
+//
+// Per match first, then the MEDIAN across matches for the peaks (top speed, hard
+// acceleration), so one bad match -- a swap the solver missed -- cannot set a team's
+// number. Distance is per minute TRACKED, so coverage does not masquerade as driving.
+const DV_SEEN_GAP = 0.45;
+const DV_MOVING = 0.5;        // m/s: above this a robot is "moving"
+const DV_STOP = 0.3;          // m/s: below this for DV_STOP_S, a trip ends
+const DV_STOP_S = 0.6;
+const DV_TRIP_MIN = 2;        // m: trips shorter than this are not scored for efficiency
+const DV_MIN_SEEN_S = 30;     // a team-match counts with this much seen motion data
+
+function drivingMatch(doc) {
+    const w = autoWindowOf(doc);
+    let on = w.on;
+    if (on === undefined) {
+        const { cnt, t0, step } = _arMovingCount(doc);
+        const i = cnt.findIndex(c => c >= 2);
+        on = i >= 0 ? t0 + i * step : 0;
+    }
+    const out = {};
+    for (const r of doc.robots || []) {
+        const S = [...(r.samples || [])].filter(s => s.t >= on && s.t <= on + DF_TO).sort((a, b) => a.t - b.t);
+        // contiguous runs of seen samples
+        const runs = [];
+        let cur = [];
+        for (const s of S) {
+            if (cur.length && s.t - cur[cur.length - 1].t > DV_SEEN_GAP) { if (cur.length > 2) runs.push(cur); cur = []; }
+            cur.push(s);
+        }
+        if (cur.length > 2) runs.push(cur);
+        let seen = 0, dist = 0, mov = 0, nv = 0, top = 0;
+        const speeds = [], accs = [], effs = [];
+        for (const R of runs) {
+            seen += R[R.length - 1].t - R[0].t;
+            for (let k = 1; k < R.length; k++) dist += Math.hypot(R[k].x - R[k - 1].x, R[k].y - R[k - 1].y);
+            // central-difference velocity
+            const V = [];
+            for (let k = 1; k < R.length - 1; k++) {
+                const dt = R[k + 1].t - R[k - 1].t;
+                V.push({ t: R[k].t, vx: (R[k + 1].x - R[k - 1].x) / dt, vy: (R[k + 1].y - R[k - 1].y) / dt, k });
+            }
+            for (const v of V) {
+                const sp = Math.hypot(v.vx, v.vy);
+                nv++;
+                if (sp > DV_MOVING) { mov++; speeds.push(sp); }
+            }
+            for (let k = 1; k < V.length - 1; k++) {
+                const dt = V[k + 1].t - V[k - 1].t;
+                if (Math.hypot(V[k].vx, V[k].vy) > DV_MOVING)
+                    accs.push(Math.hypot(V[k + 1].vx - V[k - 1].vx, V[k + 1].vy - V[k - 1].vy) / dt);
+            }
+            // top speed: best 1 s average along the run
+            for (let a = 0, b = 0; a < R.length; a++) {
+                while (b < R.length && R[b].t - R[a].t < 1.0) b++;
+                if (b < R.length) top = Math.max(top, Math.hypot(R[b].x - R[a].x, R[b].y - R[a].y) / (R[b].t - R[a].t));
+            }
+            // trips between stops: straight-line distance over distance driven
+            let start = 0, still = 0, len = 0;
+            const endTrip = (k) => {
+                if (len >= DV_TRIP_MIN) effs.push(Math.hypot(R[k].x - R[start].x, R[k].y - R[start].y) / len);
+                start = k; len = 0;
+            };
+            for (const v of V) {
+                const k = v.k;
+                len += Math.hypot(R[k].x - R[k - 1].x, R[k].y - R[k - 1].y);
+                if (Math.hypot(v.vx, v.vy) < DV_STOP) {
+                    still += R[k].t - R[k - 1].t;
+                    if (still >= DV_STOP_S && len > 0) endTrip(k);
+                } else still = 0;
+            }
+            endTrip(R.length - 1);
+        }
+        if (seen < DV_MIN_SEEN_S) continue;
+        const q = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+        out[String(r.team)] = { seen, dist, moving: nv ? mov / nv : null, cruise: q(speeds, 0.5), top,
+                                accel: q(accs, 0.9), effs };
+    }
+    return out;
+}
+
+function drivingTeams(docs) {
+    const T = {};
+    for (const doc of docs) {
+        let per;
+        try { per = drivingMatch(doc); } catch { continue; }
+        for (const [team, m] of Object.entries(per)) {
+            const t = (T[team] ||= { team, matches: 0, seen: 0, dist: 0, movingW: 0, cruise: [], top: [], accel: [], effs: [] });
+            t.matches++; t.seen += m.seen; t.dist += m.dist;
+            if (m.moving != null) t.movingW += m.moving * m.seen;
+            if (m.cruise != null) t.cruise.push(m.cruise);
+            t.top.push(m.top);
+            if (m.accel != null) t.accel.push(m.accel);
+            t.effs.push(...m.effs);
+        }
+    }
+    const med = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+    return Object.values(T).map(t => ({
+        team: t.team, matches: t.matches,
+        distMin: t.dist / (t.seen / 60), moving: t.movingW / t.seen,
+        cruise: med(t.cruise), top: med(t.top), accel: med(t.accel), eff: med(t.effs), trips: t.effs.length,
+        seenPerMatch: t.seen / t.matches,
+    }));
+}
+
+// ── Data > Routes: three sub-tabs over one computation ───────────────────────
+let _dfMemo = { key: null, list: null, drive: null, docs: 0, ev: null };
+let routeQuadrantChart = null;
+let _rmSub = (() => { try { return localStorage.getItem('rtrackRouteSub') || 'positioning'; } catch { return 'positioning'; } })();
+const _rmSort = { positioning: { col: 'nearOpp', dir: -1 }, defense: { col: 'score', dir: -1 }, driving: { col: 'top', dir: -1 } };
+
+const _dfPct = (v) => v == null ? '—' : `${Math.round(100 * v)}%`;
+
+// Column definitions. `tip` is the header tooltip AND the line in the explainer, so the
+// two can never drift apart.
+const RM_COLS = {
+    positioning: [
+        { k: 'team', l: 'Team' },
+        { k: 'matches', l: 'Matches', tip: 'Tracked matches counted (at least 40% of teleop known).' },
+        { k: 'ownZone', l: 'Own zone', f: _dfPct, tip: 'Share of teleop in its own alliance zone (its side of its hub line).' },
+        { k: 'neutral', l: 'Neutral', f: _dfPct, tip: 'Share of teleop between the two hub lines.' },
+        { k: 'oppZone', l: 'Opp zone', f: _dfPct, tip: 'Share of teleop in the opposing alliance zone.' },
+        { k: 'nearOpp', l: 'Near opp', f: _dfPct, tip: `Share of teleop with an opponent within ${DF_NEAR} m (centre to centre). The chart's x axis.` },
+        { k: 'nearAlly', l: 'Near ally', f: _dfPct, tip: `Share of teleop with an alliance partner within ${DF_NEAR} m. The chart's y axis.` },
+    ],
+    defense: [
+        { k: 'team', l: 'Team' },
+        { k: 'matches', l: 'Matches', tip: 'Tracked matches counted (at least 40% of teleop known).' },
+        { k: 'score', l: 'Defense', bar: true, tip: 'Defense score, 0-100: the team\'s rank at this event on opposing-zone time and goal-side time combined. 100 = defends the most.' },
+        { k: 'oppZone', l: 'Opp zone', f: _dfPct, tip: 'Share of teleop in the opposing alliance zone. The strongest single sign of defense.' },
+        { k: 'goal', l: 'Goal-side', f: _dfPct, tip: `Share of teleop standing between an opponent (within ${DF_GOAL_RANGE} m) and the hub that opponent scores in: within ${DF_GOAL_W} m of the line from robot to hub.` },
+        { k: 'nearOpp', l: 'Near opp', f: _dfPct, tip: `Share of teleop with an opponent within ${DF_NEAR} m.` },
+        { k: 'shadowS', l: 'Shadowing', f: (v, r) => `${v.toFixed(0)} s/match${r.shadowTop ? ` <span style="color:#64748b;">(most: ${r.shadowTop[0]})</span>` : ''}`,
+          tip: `Seconds per match spent within ${DF_NEAR} m of an opponent, and the opponent it was closest to most often.` },
+        { k: 'mirror', l: 'Mirroring*', f: (v, r) => `${_dfPct(v)}${r.mirrorTop ? ` <span style="color:#64748b;">(${r.mirrorTop[0]})</span>` : ''}`,
+          tip: 'EXPERIMENTAL. Share of 8-second windows in which its sideways (y) movement follows an opponent 1.5-8 m away (correlation >= 0.7) -- covering a robot from a distance. Not part of the score: it barely matched scouts\' defense calls.' },
+    ],
+    driving: [
+        { k: 'team', l: 'Team' },
+        { k: 'matches', l: 'Matches', tip: `Tracked matches with at least ${DV_MIN_SEEN_S} s of seen motion.` },
+        { k: 'distMin', l: 'Distance', f: (v) => `${v.toFixed(0)} m/min`, tip: 'Metres driven per minute it was tracked (seen motion only), so camera coverage does not inflate it.' },
+        { k: 'moving', l: 'Moving', f: _dfPct, tip: `Share of tracked time faster than ${DV_MOVING} m/s.` },
+        { k: 'cruise', l: 'Cruise', f: (v) => v == null ? '—' : `${v.toFixed(1)} m/s`, tip: 'Median speed while moving.' },
+        { k: 'top', l: 'Top speed', f: (v) => v == null ? '—' : `${v.toFixed(1)} m/s`, tip: 'Fastest 1-second average in a match, median across its matches -- so one bad match cannot set it.' },
+        { k: 'accel', l: 'Hard accel', f: (v) => v == null ? '—' : `${v.toFixed(1)} m/s²`, tip: 'The 90th-percentile change of velocity while moving (speeding up, braking and turning), median across matches. Higher = punchier, or more jinking.' },
+        { k: 'eff', l: 'Path eff.', f: _dfPct, tip: `Straight-line distance over distance driven, per trip between stops (trips of ${DV_TRIP_MIN} m or more), median. 100% = drives dead straight; low = weaving, circling or wandering.` },
+    ],
+};
+const RM_INTRO = {
+    positioning: `Where each team plays in teleop, and who it plays near. The chart puts every team on time near an opponent (x) against time near an alliance partner (y); the dashed lines are the event medians. Bottom-right robots engage opponents away from their partners -- defenders; top-left robots work alongside their partners. Click a point to find its row.`,
+    defense: `How much each team defends, in teleop. The defense score combines the two measures that best matched the scouts' per-shift "Defender?" calls on 2026gal (score vs. how often scouts flagged each team: r = 0.86). Click a row for its longest defensive stretches; ▶ opens the video there with both robots shown.`,
+    driving: `How each robot drives, from the smoothed routes, counting only stretches it was continuously seen -- a gap is never treated as driving. Peaks are medians across matches so one misidentified match cannot set them.`,
+};
+const RM_CAVEAT = `All numbers come from tracked routes: a robot misidentified for a stretch carries its numbers to the wrong team (about 4% of route time on curated matches), and anything the camera cannot see is left out. Treat teams with fewer than 3 matches (amber dot) as indicative.`;
+
+async function renderRouteMetricsTab() {
+    const host = document.getElementById('routeMetricsHost');
+    if (!host) return;
+    const ev = _loadedEventKey();
+    const msg = (t) => { host.innerHTML = `<p style="color:#94a3b8;font-size:0.85em;">${t}</p>`;
+                         if (routeQuadrantChart) { routeQuadrantChart.destroy(); routeQuadrantChart = null; } };
+    if (!ev) return msg('Load an event to see route metrics.');
+    let docs = [];
+    try { docs = await db.matchTracks.where('eventKey').equals(ev).toArray(); } catch {}
+    docs = docs.filter(d => /_qm\d+$/.test(d.key || d.match?.key || ''));
+    if (!docs.length) return msg(`No tracked matches for ${ev} yet. Routes download when the event loads.`);
+    const memoKey = ev + '|' + docs.map(d => d.key + (d.generator?.createdAt || '')).sort().join(',');
+    if (_dfMemo.key !== memoKey) {
+        msg(`Computing from ${docs.length} tracked matches…`);
+        await new Promise(r => setTimeout(r, 0));
+        _dfMemo = { key: memoKey, list: defenseTeams(docs), drive: drivingTeams(docs), docs: docs.length, ev };
+    }
+    _rmRender();
+}
+window.renderRouteMetricsTab = renderRouteMetricsTab;
+
+function _rmRender() {
+    const host = document.getElementById('routeMetricsHost');
+    const sub = _rmSub;
+    const list = sub === 'driving' ? _dfMemo.drive : _dfMemo.list;
+    const tabs = [['positioning', 'Positioning'], ['defense', 'Defense'], ['driving', 'Driving']];
+    const defs = RM_COLS[sub].filter(c => c.tip);
+    host.innerHTML = `
+        <div class="detail-tabs" id="rmSubTabs" style="margin-top:0;margin-bottom:10px;border-bottom:1px solid #1e293b;padding-bottom:4px;">
+          ${tabs.map(([k, l]) => `<button class="detail-tab-btn${k === sub ? ' active' : ''}" data-sub="${k}">${l}</button>`).join('')}
+        </div>
+        <p style="color:#cbd5e1;font-size:0.85em;margin:4px 0 6px;max-width:900px;">${RM_INTRO[sub]}</p>
+        <details id="rmDefs" style="margin:0 0 10px;max-width:900px;">
+          <summary style="cursor:pointer;color:#60a5fa;font-size:0.82em;">What these numbers mean</summary>
+          <dl style="margin:8px 0 0;font-size:0.82em;color:#94a3b8;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;">
+            ${defs.map(c => `<dt style="color:#e2e8f0;font-weight:600;">${c.l}</dt><dd style="margin:0;">${c.tip}</dd>`).join('')}
+          </dl>
+          <p style="font-size:0.78em;color:#64748b;margin:8px 0 0;">${RM_CAVEAT}</p>
+        </details>
+        <div style="color:#64748b;font-size:0.78em;margin-bottom:8px;">${list.length} teams · ${_dfMemo.docs} tracked ${_dfMemo.ev} matches${sub === 'driving' ? ' · whole match' : ' · teleop'}</div>
+        ${sub === 'positioning' ? `<div id="routeQuadrantContainer" class="chart-container-main" style="height:420px;${dataChartVisible === false ? 'display:none;' : ''}"><canvas id="routeQuadrantChart"></canvas></div>` : ''}
+        <div class="tbl-scroll" style="margin-top:12px;">
+          <table id="routeMetricsTable"><thead><tr id="routeMetricsHead"></tr></thead><tbody id="routeMetricsBody"></tbody></table>
+        </div>`;
+    try { if (localStorage.getItem('rtrackRouteDefsOpen') === '1') host.querySelector('#rmDefs').open = true; } catch {}
+    host.querySelector('#rmDefs').addEventListener('toggle', (e) => {
+        try { localStorage.setItem('rtrackRouteDefsOpen', e.target.open ? '1' : '0'); } catch {}
+    });
+    host.querySelectorAll('#rmSubTabs button').forEach(b => b.onclick = () => {
+        _rmSub = b.dataset.sub;
+        try { localStorage.setItem('rtrackRouteSub', _rmSub); } catch {}
+        _rmRender();
+    });
+    if (routeQuadrantChart) { routeQuadrantChart.destroy(); routeQuadrantChart = null; }
+    if (sub === 'positioning') _dfQuadrant(_dfMemo.list);
+    _rmTable(sub, list);
+}
+
+function _dfQuadrant(list) {
+    const cv = document.getElementById('routeQuadrantChart');
+    if (!cv) return;
+    const pts = list.filter(r => r.nearOpp != null && r.nearAlly != null);
+    const med = (k) => { const v = pts.map(r => r[k]).sort((a, b) => a - b); return v.length ? v[v.length >> 1] * 100 : 0; };
+    const mx = med('nearOpp'), my = med('nearAlly');
+    const colour = (s) => `hsl(${Math.round(210 - 210 * s / 100)}, 80%, ${s > 70 ? 60 : 55}%)`;
+    const labels = {
+        id: 'dfLabels',
+        afterDatasetsDraw(chart) {
+            const { ctx, chartArea: a, scales: { x, y } } = chart;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(x.getPixelForValue(mx), a.top); ctx.lineTo(x.getPixelForValue(mx), a.bottom);
+            ctx.moveTo(a.left, y.getPixelForValue(my)); ctx.lineTo(a.right, y.getPixelForValue(my)); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '600 10px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1';
+            chart.getDatasetMeta(0).data.forEach((p, k) => ctx.fillText(pts[k].team, p.x + 6, p.y - 5));
+            ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'right'; ctx.fillText('engages opponents, away from partners', a.right - 8, a.bottom - 8);
+            ctx.textAlign = 'left'; ctx.fillText('works alongside partners', a.left + 8, a.top + 14);
+            ctx.restore();
+        },
+    };
+    routeQuadrantChart = new Chart(cv, {
+        type: 'scatter',
+        data: { datasets: [{
+            data: pts.map(r => ({ x: 100 * r.nearOpp, y: 100 * r.nearAlly })),
+            pointBackgroundColor: pts.map(r => colour(r.score)), pointRadius: pts.map(r => r.matches >= 3 ? 5 : 3),
+            pointBorderColor: '#0f172a',
+        }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (c) => {
+                    const r = pts[c.dataIndex];
+                    return `${r.team}: near opp ${_dfPct(r.nearOpp)}, near ally ${_dfPct(r.nearAlly)}, defense ${r.score} (${r.matches} matches)`;
+                } } },
+            },
+            scales: {
+                x: { title: { display: true, text: 'Time near an opponent (%)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' }, min: 0 },
+                y: { title: { display: true, text: 'Time near an alliance partner (%)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' }, min: 0 },
+            },
+            onClick: (_e, els) => {
+                if (!els.length) return;
+                const row = document.querySelector(`#routeMetricsBody tr[data-team="${pts[els[0].index].team}"]`);
+                if (row) { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); row.style.background = '#1e3a5f';
+                           setTimeout(() => { row.style.background = ''; }, 1600); }
+            },
+        },
+        plugins: [labels],
+    });
+}
+
+function _rmTable(sub, list) {
+    const cols = RM_COLS[sub], sort = _rmSort[sub];
+    const head = document.getElementById('routeMetricsHead'), body = document.getElementById('routeMetricsBody');
+    head.innerHTML = cols.map(c => `<th data-k="${c.k}" title="${(c.tip || '').replace(/"/g, '&quot;')}"
+        style="cursor:pointer;white-space:nowrap;">${c.l} ↕</th>`).join('');
+    head.querySelectorAll('th').forEach(th => th.onclick = () => {
+        const k = th.dataset.k;
+        _rmSort[sub] = { col: k, dir: sort.col === k ? -sort.dir : (k === 'team' ? 1 : -1) };
+        _rmTable(sub, list);
+    });
+    const v = (r, k) => k === 'team' ? Number(r.team) : (r[k] ?? -1);
+    const rows = [...list].sort((a, b) => sort.dir * (v(a, sort.col) - v(b, sort.col)));
+    const bar = (s) => `<span style="display:inline-block;width:30px;text-align:right;">${s}</span>`
+        + `<span style="display:inline-block;margin-left:6px;width:60px;height:6px;border-radius:3px;background:#1e293b;vertical-align:middle;">`
+        + `<span style="display:block;width:${s * 0.6}px;height:6px;border-radius:3px;background:hsl(${Math.round(210 - 210 * s / 100)},80%,55%);"></span></span>`;
+    const cell = (c, r) => {
+        if (c.k === 'team') return `<td style="font-weight:700;">${r.team}</td>`;
+        if (c.k === 'matches') return `<td>${r.matches}${r.matches < 3 ? ' <span style="color:#f59e0b;" title="Fewer than 3 matches: treat as indicative">●</span>' : ''}</td>`;
+        if (c.bar) return `<td>${bar(r[c.k])}</td>`;
+        return `<td>${c.f ? c.f(r[c.k], r) : r[c.k]}</td>`;
+    };
+    body.innerHTML = rows.map(r => `<tr data-team="${r.team}"${sub === 'defense' ? ' style="cursor:pointer;"' : ''}>${cols.map(c => cell(c, r)).join('')}</tr>`).join('');
+    if (sub !== 'defense') return;
+    body.querySelectorAll('tr[data-team]').forEach(tr => tr.onclick = () => {
+        const nx = tr.nextElementSibling;
+        if (nx && nx.classList.contains('df-moments')) { nx.remove(); return; }
+        const r = list.find(x => x.team === tr.dataset.team);
+        const ms = r.moments.slice(0, 12);
+        const row = document.createElement('tr');
+        row.className = 'df-moments';
+        // Sticky and viewport-wide: on a phone the table scrolls sideways, and the moments
+        // must stay on screen whichever column the row was tapped from.
+        row.innerHTML = `<td colspan="${cols.length}" style="background:#0b1220;padding:8px 12px;">
+            <div style="position:sticky;left:0;max-width:calc(100vw - 48px);">
+            ${ms.length ? `<div style="color:#94a3b8;font-size:12px;margin-bottom:6px;">Longest stretches engaged away from its own zone (goal-side of, or within ${DF_NEAR} m of, an opponent):</div>`
+                + ms.map((m, i) => `<button data-i="${i}" style="margin:2px 4px 2px 0;padding:3px 9px;font-size:12px;border-radius:6px;cursor:pointer;
+                    border:1px solid #334155;background:transparent;color:#cbd5e1;">▶ ${shortKey(m.key)} · ${Math.round(m.t)}s · ${m.dur.toFixed(0)} s${m.target ? ` on ${m.target}` : ''}</button>`).join('')
+              : '<span style="color:#64748b;font-size:12px;">No defensive stretches over ' + DF_MOMENT_S + ' s.</span>'}
+            </div></td>`;
+        tr.after(row);
+        row.querySelectorAll('button[data-i]').forEach(b => b.onclick = (e) => {
+            e.stopPropagation();
+            const m = ms[Number(b.dataset.i)];
+            const teams = new Set([r.team, ...(m.target ? [m.target] : [])]);
+            if (routeVideo(m.doc)) window.openRouteWatch(m.doc, { t: m.t, teams });
+            else window.openRoutesFull(m.doc, { teams, tNow: m.t + m.dur });
+        });
+    });
 }
 
 function zonePresence(docs, team) {
@@ -17377,16 +17508,6 @@ function renderChart(team) {
                 x: { grid: { display: false }, ticks: { color: '#aaa' } }
             }
         }
-    });
-}
-
-// Helper to generate the trendline points
-function calculateTrendLine(params, length) {
-    if (!params) return [];
-    const { A, B, k } = params;
-    return Array.from({ length }, (_, i) => {
-        const xScaled = i / (length - 1);
-        return A - B * Math.exp(-k * xScaled);
     });
 }
 

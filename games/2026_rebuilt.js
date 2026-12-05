@@ -942,6 +942,25 @@ export default {
         ],
     },
 
+    // Win / tie / loss ranking points (bonus RPs come from matchBreakdown.bonusRPFields).
+    resultRP: { win: 3, tie: 1, loss: 0 },
+
+    // Actual auto / endgame points from one alliance's TBA match breakdown, used by the
+    // local EPA updater. Endgame must match how the endgame EPA is defined (tower +
+    // endgame-window fuel, as in scoreRows above and coprComponents below).
+    periodActuals: (bd) => ({
+        auto:    bd.totalAutoPoints ?? null,
+        endgame: (bd.endGameTowerPoints || 0) + (bd.hubScore?.endgamePoints || 0),
+    }),
+
+    // TBA /coprs component names summed into each period's OPR. These are COPR names,
+    // NOT match-breakdown field names -- log Object.keys(coprData) to find them.
+    coprComponents: {
+        auto:    ['totalAutoPoints'],
+        teleop:  ['totalTeleopPoints'],
+        endgame: ['endGameTowerPoints', 'Hub Endgame Fuel Count'],
+    },
+
     // ── Watch List: RP threshold prediction ──────────────────────────────────
     // scoreComponent keys are returned by componentScores(breakdown).
     // threshold: null → binary RP, use historical achievement rate only.

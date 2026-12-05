@@ -23,6 +23,34 @@ export function getGameConfig(eventKey) {
     return GAME_REGISTRY[year] || null;
 }
 
+// Ranking points one alliance ('red' | 'blue') earned in a match. TBA's own `rp` wins
+// when present; otherwise the result RP (config.resultRP, default 3/1/0) plus one for
+// each config.matchBreakdown.bonusRPFields flag set in that alliance's breakdown.
+// The game is found from the match key's year, so callers need no config in scope.
+export function allianceRP(match, color) {
+    const bd = color === 'red' ? match.redBreakdown : match.blueBreakdown;
+    if (bd?.rp != null) return bd.rp;
+    const cfg = getGameConfig(match.key);
+    const mine   = color === 'red' ? match.redScore  : match.blueScore;
+    const theirs = color === 'red' ? match.blueScore : match.redScore;
+    const bonus = (cfg?.matchBreakdown?.bonusRPFields ?? [])
+        .reduce((s, { field }) => s + (bd?.[field] ? 1 : 0), 0);
+    return resultRP(cfg, mine, theirs) + bonus;
+}
+
+// Win/tie/loss RP for a game. FRC has used 2/1/0 and 3/1/0 in different seasons.
+export function resultRP(cfg, mine, theirs) {
+    const { win = 3, tie = 1, loss = 0 } = cfg?.resultRP ?? {};
+    return mine > theirs ? win : mine === theirs ? tie : loss;
+}
+
+// Actual auto and endgame points for one alliance breakdown, as the game defines them
+// (config.periodActuals). { auto: null, endgame: null } when the game does not say.
+export function periodActuals(eventOrMatchKey, bd) {
+    if (!bd) return { auto: null, endgame: null };
+    return getGameConfig(eventOrMatchKey)?.periodActuals?.(bd) ?? { auto: null, endgame: null };
+}
+
 // Merges a game config's defaultColumns with any per-event overrides,
 // producing the final canonical-field → column-header map used by processRow.
 export function resolveColumnMap(gameConfig, columnOverrides = {}) {
