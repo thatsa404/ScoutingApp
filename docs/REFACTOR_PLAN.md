@@ -68,6 +68,8 @@ calculations become unit-testable.
 | `npm run smoke` | **The test deployment.** Builds, serves `dist/` with `vite preview`, loads 2026necmp1 from its archive in a real browser (Edge/Chrome via `playwright-core`), and walks all 49 steps: every view, tab and sub-tab, computing the watch list, the backtest, local EPA, the route analytics, a team detail, a match and a match prep card. It fails on **new** console errors or exceptions *and* on **any change in the visible page text** at any step, compared with `tests/smoke-baseline.json` (recorded from pre-refactor code). Math.random is seeded and the clock frozen, so runs repeat exactly. Screenshots and text are written to `tools/.smoke/`. External requests are blocked. `--update` re-records the baseline: do that only for an intended visible change, and say so in the commit. |
 | `node tools/decls.mjs list [file]` | Every top-level declaration with its line range, under the file's section banners, plus top-level **statements** (load-time code) marked `stmt`. Use it to plan a package. |
 | `node tools/decls.mjs move <from> <to> <names…> [--dry-run]` | Cuts the named declarations (with their comment blocks) into `<to>`, adds `export`, and adds `import { … }` to `<from>` for names it still uses. Warns about `let`s that need the state object, and about load-time statements left behind. Refuses to write if the cut doesn't balance. |
+| `node tools/decls.mjs deps <file> [names…]` | For each top-level declaration: the names of `<file>` it **needs** and the declarations it is **used by** (scope-resolved; names already imported from modules are not listed). Run it before planning a move: a group can leave `main.js` only if everything it needs moves with it or already lives in a module. |
+| `node tools/to-state.mjs <file> --group "…" <names…>` | Moves top-level `let`s onto `state` in `src/core/state.js`, rewriting only references that resolve to them (eslint-scope), so same-named locals and properties are untouched. Use it when `move` warns that a `let` is still assigned in `main.js`. |
 
 How lint knows about globals: `eslint.config.js` scans the app sources for
 `window.name =` and treats each `name` as a global, plus browser globals, `YT`
@@ -431,10 +433,10 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 ### Phase 1 — Core (sequential; everything depends on it)
 | # | Package | Depends on | Status |
 |---|---|---|---|
-| 1.1 | `core/db.js` (with its `db.version` statements), `core/env.js`, `core/format.js`. The root `main.js` stays the entry point until 5.1. | 0 | todo |
-| 1.2 | `core/state.js`: migrate the 39 variables in section 4, one feature group per commit | 1.1 | todo |
-| 1.3 | `core/charts.js`: migrate all chart globals to `replaceChart` | 1.2 | todo |
-| 1.4 | `core/nav.js`, `core/notify.js`, `core/ui-prefs.js`, `ui/team-chips.js` | 1.2 | todo |
+| 1.1 | `core/db.js` (with its `db.version` statements), `core/env.js`, `core/format.js` | 0 | done (`9d660a0`) |
+| 1.2 | `core/state.js`: 29 shared `let`s via `tools/to-state.mjs` (the 10 chart variables went to 1.3) | 1.1 | done (`adae628`) |
+| 1.3 | `core/charts.js`: 12 chart globals → `replaceChart` / `getChart` / `destroyChart` | 1.2 | done (`ecd482a`) |
+| 1.4 | `core/nav.js`, `core/notify.js`, `core/ui-prefs.js`, `ui/team-chips.js` (+`initTeamChips()`). **Deferred** to the phase that moves the screens they render: `switchView`, `routeMatchKeys`, `routeNeighbors` (→ nav.js), `setUIMode`, `toggleQuipsEnabled` (→ ui-prefs.js) | 1.2 | done (`76b3a28`) |
 
 ### Phase 2 — Analytics (pure, with tests)
 | # | Package | Status |
