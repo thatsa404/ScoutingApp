@@ -339,6 +339,28 @@ describe('wlSimulateMatch (synthetic)', () => {
         expect(r.redProb).toBeGreaterThan(r.blueProb);
     });
 
+    // Regression: a near-zero margin used to count as a red win when positive but a tie
+    // when negative, so an even match favoured red by the tie probability.
+    it('treats an even match evenly (ties do not lean red)', () => {
+        const even = Object.fromEntries(ALL6.map(tn => [tn, { opr: 50 }]));
+        const evenTeams = Object.fromEntries(ALL6.map(tn =>
+            [tn, { currentEPA: 50, matchCount: 10, epa: { total_points: { sd: 1 } } }]));
+        // One run's 500-sample noise pool has a random median offset (about +/-0.05 in
+        // red - blue, either sign), so average over seeds: noise cancels, a bias doesn't.
+        // Old code: about +0.06 here. Fixed: about 0.
+        let lean = 0, ties = 0;
+        const SEEDS = 40;
+        for (let seed = 1; seed <= SEEDS; seed++) {
+            seedRandom(seed);
+            const r = wlSimulateMatch(STRONG, even, evenTeams, ALL6, [], [], {}, [], [], {}, 2000);
+            expect(r.redPredicted).toBe(r.bluePredicted);
+            lean += (r.redProb - r.blueProb) / SEEDS;
+            ties += r.tieProb / SEEDS;
+        }
+        expect(ties).toBeGreaterThan(0.01);                         // enough mass near 0 to matter
+        expect(Math.abs(lean)).toBeLessThan(0.02);
+    });
+
     it('is symmetric when the alliances are swapped', () => {
         seedRandom(1);
         const a = simStrong();
@@ -645,12 +667,12 @@ describe('watch list pipeline on 2026necmp1', () => {
 const PIN_NECMP = {
     redPredicted: 276.25692814439515,
     bluePredicted: 269.50024010758113,
-    redProb: 0.4960541420508862,
-    tieProb: 0.001999928002591907,
+    redProb: 0.49210856818309073,
+    tieProb: 0.003999712020734507,
     rpProbs: {
         red: { energizedAchieved: 0.98, superchargedAchieved: 0.026 },
         blue: { energizedAchieved: 0.894, superchargedAchieved: 0 },
     },
     standings125: { mean: 1.5, p10: 1, p90: 3, meanRP: 55.2 },
-    impact125: { impact: 0.010000000000000009, rankIfRedWins: 1.51, rankIfBlueWins: 1.49 },
+    impact125: { impact: 0.010000000000000009, rankIfRedWins: 1.5, rankIfBlueWins: 1.49 },
 };

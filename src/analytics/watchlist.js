@@ -242,8 +242,11 @@ export function wlSimulateMatch(match, tbaMap, teamsMap, allTeamNums, relResidua
     const diffPred = redPred - bluePred;
     for (let i = 0; i < N; i++) {
         const diffSim = diffPred + wlSample(diffPool);
-        if (diffSim > 0)                   redWins++;
-        else if (Math.abs(diffSim) < 1)    ties++;
+        // Real scores are integers: a simulated margin is a tie when it rounds to 0. (This
+        // used to test diffSim > 0 first, so (-1, 0] counted as ties and (0, 1) as red
+        // wins -- a one-point window sitting entirely on blue's side.)
+        if (Math.abs(diffSim) < 0.5)       ties++;
+        else if (diffSim > 0)              redWins++;
 
         for (const rpt of effectiveThresholds) {
             if (rpt.threshold == null) continue;
