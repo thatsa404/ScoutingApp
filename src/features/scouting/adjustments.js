@@ -1,7 +1,7 @@
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
 import { computeLocalOPR } from '../../analytics/opr.js';
-import { refreshEPADisplays } from '../../../main.js';
+import { refreshEPADisplays } from '../team-detail/epa.js';
 
 export async function buildAdjBundle(eventKey) {
     const [allTeams, allTBATeams] = await Promise.all([
