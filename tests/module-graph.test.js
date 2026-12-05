@@ -3,7 +3,7 @@
 // A module that registers window.* handlers (onclick targets, cross-screen calls) only
 // does so if something imports it. If nothing does, the bundle never loads it and the
 // handlers silently don't exist -- found in phase 4 when the route inspector moved out
-// and its button stopped working. So: every such module must be reachable from main.js.
+// and its button stopped working. So: every such module must be reachable from src/main.js.
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
@@ -46,7 +46,7 @@ const registersWindowHandlers = file => parse(file).body.some(n =>
     && n.expression.left.type === 'MemberExpression' && n.expression.left.object.name === 'window');
 
 describe('module graph', () => {
-    const reachable = reachableFrom('main.js');
+    const reachable = reachableFrom('src/main.js');
 
     it('loads every module that registers window.* handlers', () => {
         const orphans = listJs('src').filter(f => registersWindowHandlers(f) && !reachable.has(f));
@@ -55,7 +55,7 @@ describe('module graph', () => {
 
     it('resolves every relative import to an existing file', () => {
         const missing = [];
-        for (const f of ['main.js', ...listJs('src'), ...listJs('games')]) {
+        for (const f of [...listJs('src'), ...listJs('games')]) {
             for (const target of localImports(f)) if (!existsSync(target)) missing.push(`${f} -> ${target}`);
         }
         expect(missing).toEqual([]);

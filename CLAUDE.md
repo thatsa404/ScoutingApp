@@ -12,7 +12,9 @@ npm run check    # lint + test + build: run before every commit; CI runs it on e
 npm run build    # Production build into dist/
 ```
 
-`main.js` is being split into modules under `src/`: follow `docs/REFACTOR_PLAN.md` (rules, target layout, status board) and use `tools/decls.mjs` to move declarations. Never import from `main.js`.
+`npm run smoke` is the test deployment: it builds, drives the production build in Edge/Chrome through every screen for 2026necmp1 and fails on new errors or any change in page text or chart pixels vs `tests/smoke-baseline.json`. Re-record (`--update`) only for an intended visible change, and say so in the commit. `npm run smoke -- --live` runs the real syncs over the network. Do both for any change to `src/api/` or sync code.
+
+The old single-file `main.js` was split into modules (Dec 2026); `docs/REFACTOR_PLAN.md` records how, and `tools/decls.mjs` (`list`, `deps`, `move`) remains the way to move code between modules.
 
 Pushing to `main` deploys: `.github/workflows/deploy.yml` runs `npm run build` and publishes `dist/` to GitHub Pages. `vite.config.js` `base` must match the repo name.
 
@@ -22,9 +24,21 @@ Static assets (images, `sw.js`, `manifest.json`, scouting archives, tracks) live
 
 ## Architecture
 
-The web app is `index.html` (markup + most CSS), `mobile-workflow.css`, `main.js` (nearly all logic), `teamQuips.js`, and `games/` (per-season game configs). There is no component framework. Alongside it:
+The web app is `index.html` (markup + most CSS), `mobile-workflow.css`, the ES modules under `src/`, `teamQuips.js`, and `games/` (per-season game configs). There is no component framework.
 
-- `games/registry.js` + `games/<year>_<name>.js` -- everything season-specific (sheet columns, scoring, fusion, RP rules, COPR mapping). **Game knowledge belongs here, not in `main.js`.** Configs are picked by the event/match key's year via `getGameConfig()`. Adding a season: follow `games/NEW_GAME_CHECKLIST.md`.
+`src/` is layered; imports point downward only (features → analytics/api → core):
+
+- `src/main.js` -- entry point: imports every module, then runs startup in a fixed order (`init*()` calls, `bootApp`). Import order is load order.
+- `src/core/` -- `db` (Dexie), `env` (keys), `state` (mutable state shared between modules: read/write `state.x`, never destructure), `charts` (`replaceChart`/`getChart`/`destroyChart`), `format`, `nav`, `notify`, `ui-prefs`; `src/ui/team-chips.js`.
+- `src/api/` -- TBA (`fetchTBA`), Statbotics (mirrors), Sheets, Nexus, rtrack relay clients.
+- `src/analytics/` -- pure calculations (ceiling, OPR, local EPA replay, watch-list engine, backtest stats, `tracks/` route analysis). Unit-tested in `tests/`.
+- `src/features/<screen>/` -- screens: home, schedule, team-detail, scouting, event, watchlist, picks, tools, rtrack; `features/shell.js` is the view router (`switchView`).
+
+Buttons in `index.html` call `window.*` handlers that modules register at load. A module is only loaded if something imports it, so `tests/module-graph.test.js` fails if a handler-registering module is unreachable from `src/main.js`. Lint (`no-undef`) catches missing imports; the build does not.
+
+Alongside the web app:
+
+- `games/registry.js` + `games/<year>_<name>.js` -- everything season-specific (sheet columns, scoring, fusion, RP rules, COPR mapping). **Game knowledge belongs here, not in `src/`.** Configs are picked by the event/match key's year via `getGameConfig()`. Adding a season: follow `games/NEW_GAME_CHECKLIST.md`.
 - `public/rtrack/*.html` -- standalone curator/calibrator pages (deliberately not bundled).
 - `nexus-relay/`, `rtrack-relay/` -- Cloudflare Workers.
 - `robot-tracker/` -- offline Python CV pipeline (see its README) that publishes `public/tracks/`.
@@ -70,11 +84,11 @@ The match detail modal (`matchDetailView`) is a separate overlay triggered from 
 - **Ceiling projection** (`fitExponentialGrowth`): fits `y = A - B·e^(-kx)` to a team's EPA timeline, with 100-sample bootstrap for 90% confidence intervals.
 - **Local OPR** (`computeLocalOPR`, `gaussianElim`): least-squares solve over played matches, used where TBA's OPR/COPRs aren't available or a custom score component is needed.
 - **Local EPA** (`computeLocalEPA`): Statbotics-style per-match update; auto/endgame actuals come from the game config's `periodActuals(breakdown)`.
-- **Team highlighting** (`highlightTeam`, `refreshPrepHighlight`): toggling a focused team updates schedule cells, match prep cards, and the Chart.js prep chart simultaneously. Chart colors must be updated via `prepChartInstance.update()` (not `update('none')`) to force full element re-resolution.
+- **Team highlighting** (`highlightTeam`, `refreshPrepHighlight`): toggling a focused team updates schedule cells, match prep cards, and the Chart.js prep chart simultaneously. Chart colors must be updated via `getChart('prep').update()` (not `update('none')`) to force full element re-resolution.
 
 ### Chart instances
 
-Chart.js instances are module-level `let …Chart…` globals in `main.js` (e.g. `teamChartInstance`, `prepChartInstance`, `tbaChartInstance`, `performanceChart`). Always destroy before recreating. The performance chart is rendered lazily — only when the EPA/OPR detail tab is opened — because Chart.js cannot size itself against a hidden canvas.
+Long-lived Chart.js charts are registered by name in `src/core/charts.js`: create with `replaceChart(name, canvas, config)` (it destroys the previous chart of that name), read with `getChart(name)`. The performance chart is rendered lazily — only when the EPA/OPR detail tab is opened — because Chart.js cannot size itself against a hidden canvas.
 
 # Compact Instructions
 

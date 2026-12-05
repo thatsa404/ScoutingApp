@@ -478,10 +478,17 @@ Result: main.js 15,153 → 494 lines, all startup code (imports, load-time liste
 `bootApp`). Caught on the way: two moved modules were imported by nothing, so their
 `window.*` handlers never registered — `tests/module-graph.test.js` now guards that.
 
-### Phase 5 — Boot
+### Phase 5 — Boot (done)
 | # | Package | Status |
 |---|---|---|
-| 5.1 | Move what is left of root `main.js` to `src/main.js` (only imports + ordered `init()` calls + `bootApp` + DOMContentLoaded/SW), point `index.html`'s `<script type="module">` at it, delete root `main.js`, update `eslint.config.js` `APP_SOURCES` and the `CLAUDE.md` architecture section | todo |
+| 5.1 | Load-time listeners → `initNavigation`, `initConfigPanel`, `initFieldDrawing`, `initTracksTab`, `initOfflineRoutes`, called at the same points. 13 doc comments the phase-4 moves had stranded returned to their code. 219 unused import names pruned (imports whose names were all unused kept as bare imports, so load order is unchanged). Empty banners removed; `main.js` → `src/main.js` (198 lines); `index.html`, lint, tests and tools updated; `CLAUDE.md` architecture rewritten. | done |
+
+Phase 5 leaves two cleanups for whoever picks them up:
+- Most phase-4 modules have no header comment (§5.5), and in several the first
+  declaration's comment sits above the import block instead of above the declaration.
+- `src/main.js` keeps 53 bare imports to preserve load order exactly; most of those
+  modules are also imported elsewhere, so many can go once someone checks each one's
+  load-time behaviour.
 
 ### Phase 6 — Optional, each needs owner sign-off
 - Lazy-load `features/rtrack/*` and `features/tools/*` with dynamic `import()` behind

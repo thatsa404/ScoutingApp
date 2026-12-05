@@ -16,7 +16,7 @@ import { join } from 'node:path';
 // index.html's inline onclick="name()" handlers depend on that. Scanning for them here
 // (instead of keeping a hand-written list) keeps lint correct as code moves between
 // modules: a handler is known wherever it is defined.
-const APP_SOURCES = ['main.js', 'teamQuips.js', 'games', 'src'];
+const APP_SOURCES = ['teamQuips.js', 'games', 'src'];
 
 function listJs(path) {
     let st;
@@ -50,7 +50,7 @@ export default [
                   'nexus-relay/**', 'rtrack-relay/**', '**/.wrangler/**'],
     },
     {
-        files: ['main.js', 'teamQuips.js', 'games/**/*.js', 'src/**/*.js'],
+        files: ['teamQuips.js', 'games/**/*.js', 'src/**/*.js'],
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'module',

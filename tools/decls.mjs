@@ -409,7 +409,7 @@ const [cmd, ...args] = process.argv.slice(2);
 const dry = args.includes('--dry-run');
 const pos = args.filter(a => a !== '--dry-run');
 try {
-    if (cmd === 'list') list(pos[0] || 'main.js');
+    if (cmd === 'list') list(pos[0] || 'src/main.js');
     else if (cmd === 'move' && pos.length >= 3) move(pos[0], pos[1], pos.slice(2), dry);
     else if (cmd === 'deps' && pos.length >= 1) deps(pos[0], pos.slice(1).filter(a => a !== '--json'), pos.includes('--json'));
     else {
