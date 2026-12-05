@@ -41,3 +41,6 @@ robot-tracker/**/*.onnx
 
 # wrangler local dev state (local KV, build cache)
 **/.wrangler/
+
+# Smoke-test screenshots (tools/smoke.mjs)
+tools/.smoke/

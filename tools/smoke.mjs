@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+// Browser smoke test of the PRODUCTION build: the "test deployment" step for each
+// refactor phase (docs/REFACTOR_PLAN.md, section 8).
+//
+//   npm run smoke                 build, serve dist/, drive it, compare with the baseline
+//   npm run smoke -- --no-build   reuse the current dist/
+//   npm run smoke -- --update     rewrite tests/smoke-baseline.json from this run
+//   npm run smoke -- --headed     watch it happen
+//
+// What it does: serves dist/ with `vite preview`, opens it in Edge (or Chrome) via
+// playwright-core, loads the 2026necmp1 archive through the event selector, then
+// clicks every main view, tab and sub-tab, opens a team, a match and a match prep
+// card, and records what the browser reports.
+//
+// Requests leaving localhost are blocked, so the run never depends on TBA, Statbotics
+// or the relay being up. The app logs some errors when offline -- that is expected, so
+// the test compares against a BASELINE recorded from known-good code and fails only on
+// errors that are new. Uncaught exceptions (`pageerror`) are always reported.
+//
+// It also fingerprints the page's visible text after every step, so a refactor that
+// silently changes a number fails too. To make that repeatable, Math.random is seeded
+// (the watch list is a Monte Carlo simulation) and the clock is frozen.
+// Screenshots and page text go to tools/.smoke/ (git-ignored).
+
+/* global document */ // used only inside page.evaluate() callbacks, which run in the browser
+
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const BASELINE = `${ROOT}tests/smoke-baseline.json`;
+const SHOTS = `${ROOT}tools/.smoke`;
+const PORT = 4317;
+const URL_BASE = `http://localhost:${PORT}/ScoutingApp/`;
+const EVENT = '2026necmp1';
+
+const args = new Set(process.argv.slice(2));
+const VITE = `${ROOT}node_modules/vite/bin/vite.js`;   // run directly: no shell needed
+
+// ── the walk ─────────────────────────────────────────────────────────────────
+// Each step clicks the first element whose onclick contains `click`, or the first
+// element matching the CSS selector `css`, or runs `run` (a function evaluated in the
+// page). Steps are named so errors can be attributed.
+const tab = (fn, arg) => ({ name: `${fn}(${arg})`, click: `${fn}('${arg}'` });
+const css = (name, selector, settle) => ({ name, css: selector, settle });
+const STEPS = [
+    { name: 'boot', run: null },
+    { name: `select event ${EVENT}`, run: `async () => { await window.selectPresetEvent('${EVENT}'); }`, settle: 4000 },
+    tab('switchView', 'homeView'),
+    ...['overview', 'live', 'stream', 'setup'].map(t => tab('switchHomeTab', t)),
+    tab('switchView', 'scheduleView'),
+    ...['matches', 'watchlist'].map(t => tab('switchScheduleTab', t)),
+    { name: 'compute watch list', click: 'renderWatchList(', settle: 5000 },
+    tab('switchScheduleTab', 'bracket'),
+    tab('setBracketMode', 'list'), tab('setBracketMode', 'bracket'),
+    tab('switchView', 'dataView'),
+    ...['statbotics', 'tba', 'scouting', 'algorithms'].map(t => tab('switchDataTab', t)),
+    tab('switchDataTab', 'routes'),
+    ...['positioning', 'defense', 'driving'].map(s => css(`route metrics: ${s}`, `[data-sub="${s}"]`, 1500)),
+    tab('switchDataTab', 'tba'), ...['teams', 'matches'].map(t => tab('switchTBATab', t)),
+    tab('switchDataTab', 'scouting'), ...['teams', 'curation', 'notes'].map(t => tab('switchScoutingSubTab', t)),
+    { name: 'enable local EPA', click: 'toggleLocalEpa(', settle: 3000 },
+    tab('switchView', 'toolsView'),
+    ...['picklist', 'draft', 'alliances', 'field', 'tracks', 'dev'].map(t => tab('switchToolsTab', t)),
+    { name: 'run backtest (dev tab)', click: 'runBacktest(', settle: 3000 },
+    {
+        name: 'team detail (first team at the event)',
+        run: `async () => {
+            const teams = await window.db.teams.where('eventKey').equals('${EVENT}').toArray();
+            const t = teams.map(x => x.teamNumber).sort((a, b) => a - b)[0];
+            if (!t) throw new Error('no teams loaded');
+            await window.viewTeamDetail(t);
+        }`,
+    },
+    ...['overview', 'matches', 'routes', 'data'].map(t => tab('switchDetailTab', t)),
+    ...['epa', 'scouting', 'pit'].map(t => tab('switchDetailDataSubTab', t)),
+    {
+        name: 'match detail + match prep (first played qual)',
+        run: `async () => {
+            const ms = await window.db.matches.where('eventKey').equals('${EVENT}').toArray();
+            const m = ms.filter(x => (x.redScore ?? -1) >= 0).sort((a, b) => a.matchNumber - b.matchNumber)[0];
+            if (!m) throw new Error('no played matches loaded');
+            await window.viewMatchDetail(m.key);
+            window.closeMatchDetail();
+            await window.viewMatchPrep(m.key);
+            window.closePrepView();
+        }`,
+    },
+    tab('switchView', 'homeView'),
+];
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+function normalise(text) {
+    return String(text)
+        .replace(/https?:\/\/[^\s'")]+/g, '<url>')
+        .replace(/\b\d+(\.\d+)?\b/g, '<n>')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 300);
+}
+
+async function waitForServer(url, ms = 20000) {
+    const until = Date.now() + ms;
+    while (Date.now() < until) {
+        try { if ((await fetch(url)).ok) return; } catch { /* not up yet */ }
+        await new Promise(r => setTimeout(r, 250));
+    }
+    throw new Error(`server did not come up at ${url}`);
+}
+
+async function launch() {
+    const headless = !args.has('--headed');
+    for (const channel of ['msedge', 'chrome', undefined]) {
+        try { return await chromium.launch({ channel, headless }); } catch { /* try next */ }
+    }
+    throw new Error('No Chromium-based browser found (tried Edge, Chrome, Playwright chromium).');
+}
+
+// ── run ──────────────────────────────────────────────────────────────────────
+if (!args.has('--no-build')) {
+    const b = spawnSync(process.execPath, [VITE, 'build'], { cwd: ROOT, stdio: 'inherit' });
+    if (b.status !== 0) process.exit(b.status ?? 1);
+}
+mkdirSync(SHOTS, { recursive: true });
+
+const server = spawn(process.execPath, [VITE, 'preview', '--port', String(PORT), '--strictPort'],
+    { cwd: ROOT, stdio: 'ignore' });
+const observed = [];     // { step, kind, text }
+const texts = {};        // "NN step name" -> fingerprint of the visible page text
+let exitCode = 0;
+let browser;
+
+try {
+    await waitForServer(URL_BASE);
+    browser = await launch();
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const page = await context.newPage();
+
+    let current = 'boot';
+    page.on('pageerror', e => observed.push({ step: current, kind: 'pageerror', text: normalise(e.message) }));
+    page.on('console', m => {
+        if (m.type() === 'error') observed.push({ step: current, kind: 'console', text: normalise(m.text()) });
+    });
+    page.on('dialog', d => d.dismiss().catch(() => {}));
+    // Deterministic runs: seeded Math.random (mulberry32) and a frozen clock.
+    await context.addInitScript(() => {
+        let a = 0x1768;
+        Math.random = () => {
+            a |= 0; a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    });
+    await page.clock.setFixedTime(new Date('2026-12-05T12:00:00'));
+    await context.route('**/*', route => {
+        const u = new URL(route.request().url());
+        return u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? route.continue() : route.abort();
+    });
+
+    await page.goto(URL_BASE, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+
+    for (const step of STEPS) {
+        current = step.name;
+        if (step.css) {
+            const found = await page.evaluate(sel => {
+                const el = document.querySelector(sel);
+                if (!el) return false;
+                el.click();
+                return true;
+            }, step.css);
+            if (!found) observed.push({ step: current, kind: 'smoke', text: `no element matching ${step.css}` });
+        } else if (step.click) {
+            const found = await page.evaluate(sel => {
+                const el = [...document.querySelectorAll('[onclick]')].find(e => e.getAttribute('onclick').includes(sel));
+                if (!el) return false;
+                el.click();
+                return true;
+            }, step.click);
+            if (!found) observed.push({ step: current, kind: 'smoke', text: `no element with onclick containing ${step.click}` });
+        } else if (step.run) {
+            try {
+                await page.evaluate(`(${step.run})()`);
+            } catch (e) {
+                observed.push({ step: current, kind: 'pageerror', text: normalise(e.message) });
+            }
+        }
+        await page.waitForTimeout(step.settle ?? 600);
+        const file = `${SHOTS}/${String(STEPS.indexOf(step)).padStart(2, '0')}-${step.name.replace(/[^\w]+/g, '_').slice(0, 50)}.png`;
+        await page.screenshot({ path: file }).catch(() => {});
+        const text = await page.evaluate(() => document.body.innerText).catch(() => '');
+        writeFileSync(file.slice(0, -4) + '.txt', text);
+        texts[`${String(STEPS.indexOf(step)).padStart(2, '0')} ${step.name}`] =
+            createHash('sha1').update(text).digest('hex').slice(0, 12);
+    }
+} catch (e) {
+    console.error(`smoke: harness failure: ${e.message}`);
+    exitCode = 2;
+} finally {
+    await browser?.close().catch(() => {});
+    server.kill();
+}
+
+// ── compare ──────────────────────────────────────────────────────────────────
+const sig = o => `${o.step} | ${o.kind} | ${o.text}`;
+const now = [...new Set(observed.map(sig))].sort();
+
+if (exitCode === 0) {
+    if (args.has('--update') || !existsSync(BASELINE)) {
+        writeFileSync(BASELINE, JSON.stringify({ event: EVENT, recordedAt: new Date().toISOString(), errors: now, texts }, null, 2) + '\n');
+        console.log(`smoke: baseline written (${now.length} known messages) -> tests/smoke-baseline.json`);
+    } else {
+        const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
+        const base = new Set(baseline.errors);
+        const added = now.filter(s => !base.has(s));
+        const gone = [...base].filter(s => !now.includes(s));
+        console.log(`smoke: ${STEPS.length} steps, ${now.length} messages, ${added.length} new, ${gone.length} no longer seen`);
+        for (const s of gone) console.log(`  gone: ${s}`);
+        for (const s of added) console.log(`  NEW:  ${s}`);
+        const changed = Object.keys(baseline.texts ?? {}).filter(k => baseline.texts[k] !== texts[k]);
+        for (const k of changed) console.log(`  CHANGED page text after step ${k} (see tools/.smoke/*.txt)`);
+        if (added.length || changed.length) exitCode = 1;
+        else console.log('smoke: OK (no new errors; page text identical at every step). Screenshots in tools/.smoke/');
+    }
+}
+process.exit(exitCode);

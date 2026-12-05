@@ -65,6 +65,7 @@ calculations become unit-testable.
 | `npm run lint` | ESLint, but only correctness rules: `no-undef`, `no-redeclare`, `no-dupe-keys`, `no-import-assign`. **This is the safety net.** `vite build` succeeds even when a moved function lost its import; it only crashes when someone clicks that button. Lint catches it. |
 | `npm test` | Vitest via `tools/vitest.mjs`. Always use `npm test`, not bare `npx vitest`: on Windows a lowercase `c:\` working directory makes every test fail with "Cannot read properties of undefined (reading 'config')". The wrapper fixes the drive letter. |
 | `npm run check` | lint → test → build. |
+| `npm run smoke` | **The test deployment.** Builds, serves `dist/` with `vite preview`, loads 2026necmp1 from its archive in a real browser (Edge/Chrome via `playwright-core`), and walks all 49 steps: every view, tab and sub-tab, computing the watch list, the backtest, local EPA, the route analytics, a team detail, a match and a match prep card. It fails on **new** console errors or exceptions *and* on **any change in the visible page text** at any step, compared with `tests/smoke-baseline.json` (recorded from pre-refactor code). Math.random is seeded and the clock frozen, so runs repeat exactly. Screenshots and text are written to `tools/.smoke/`. External requests are blocked. `--update` re-records the baseline: do that only for an intended visible change, and say so in the commit. |
 | `node tools/decls.mjs list [file]` | Every top-level declaration with its line range, under the file's section banners, plus top-level **statements** (load-time code) marked `stmt`. Use it to plan a package. |
 | `node tools/decls.mjs move <from> <to> <names…> [--dry-run]` | Cuts the named declarations (with their comment blocks) into `<to>`, adds `export`, and adds `import { … }` to `<from>` for names it still uses. Warns about `let`s that need the state object, and about load-time statements left behind. Refuses to write if the cut doesn't balance. |
 
@@ -368,8 +369,11 @@ your branch.
    import from where that name now lives. If it still lives in `main.js`, either move it
    in this package or pass it as a parameter. **Never import from main.js.**
 5. Add the module's header comment (5.5). Update section 6 if anything differed.
-6. `npm run check`. Then `npm run dev` and do the smoke test (section 8) for the screens
-   your package touches.
+6. `npm run check`, then `npm run smoke`. A move must leave the smoke output identical:
+   no new errors and no changed page text. If the smoke test doesn't reach the screens
+   your package touches, add steps (record them on the commit *before* your move with
+   `--update`, so the baseline comes from unmoved code). The manual list in section 8
+   covers anything it can't drive.
 7. Analytics packages: add tests in `tests/` using `tests/fixtures.js` (real archives in
    `public/scouting/`). Aim for at least one real-data test per exported function.
 8. Commit with the message `refactor(<area>): move <what> to src/<path>`. In the commit
@@ -422,6 +426,7 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 | 0.3 | `tools/decls.mjs` (list/move), trial-run on `computeLocalOPR` | done (same) |
 | 0.4 | CI: `check.yml` on branch pushes; lint+test before deploy; Node 22 | done (same) |
 | 0.5 | `package.json` `"type": "module"` | done (same) |
+| 0.6 | `npm run smoke`: browser smoke test of the production build, with page-text fingerprints; baseline from pre-refactor code | done (same) |
 
 ### Phase 1 — Core (sequential; everything depends on it)
 | # | Package | Depends on | Status |
