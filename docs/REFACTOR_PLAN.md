@@ -441,11 +441,11 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
 ### Phase 2 — Analytics (pure, with tests)
 | # | Package | Status |
 |---|---|---|
-| 2.1 ∥ | `analytics/ceiling.js`, `analytics/opr.js` | todo |
-| 2.2 ∥ | `analytics/watchlist.js`, `analytics/calibration.js` | todo |
-| 2.3 ∥ | `analytics/match-influence.js` | todo |
-| 2.4 ∥ | `analytics/tracks/*` (geometry, auto-routines, zones, defense, driving, inspect) | todo |
-| 2.5 | `analytics/local-epa.js` (after 3.1: it calls the APIs/db) | todo |
+| 2.1 ∥ | `analytics/ceiling.js`, `analytics/opr.js` | done (`6e9886d`) |
+| 2.2 ∥ | `analytics/watchlist.js`, `analytics/calibration.js`, plus `analytics/ignored.js` (`getTeamIgnoredKeys`, a pure accessor the engine needs). Tests: 77. | done (`6e9886d`) |
+| 2.3 ∥ | `analytics/match-influence.js` | done (`6e9886d`) |
+| 2.4 ∥ | `analytics/tracks/*`: geometry, auto-routines, zones, defense, driving, inspect (84 declarations). `_dfMemo` and `_dfQuadrant` turned out to be UI and stay with the route-metrics screen. | done (`b1210c3`) |
+| 2.5 | `analytics/local-epa.js`: `replayLocalEPA()` is the pure replay; `computeLocalEPA` in main.js keeps loading, db writes and UI refresh. A split, not a pure move, verified identical by the smoke test. | done (`739711d`) |
 
 ### Phase 3 — API clients
 | # | Package | Status |
@@ -501,3 +501,19 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
   `postcss`/`nanoid`. Not shipped to users; fix separately with `npm audit fix`.
 - Bugs found during the refactor: list them here with file and function, then fix on
   their own branch.
+  Found so far (not fixed; each needs its own branch, and fixing it changes the smoke
+  baseline on purpose):
+  - **Archived teams have no `epa` field.** Live sync stores Statbotics data as
+    `team.epa` (`syncProjections` / `syncStatboticsLive`), but the published archives
+    (e.g. 2026necmp1) have only `eventEPA`. The watch list engine reads
+    `teamsMap[tn].epa.total_points.sd` and `.epa.breakdown[fuelEPAKey]`, so for an
+    archive-loaded event every alliance uses the fallback spread and every team counts
+    as 0 fuel for threshold RPs. Fix: map `eventEPA` → `epa` in `importArchiveBundle`.
+  - **`wlSimulateMatch` tie handling leans red**: `if (diff > 0) red; else if (|diff| < 1) tie`
+    counts +0.5 as a red win but -0.5 as a tie. Check `|diff| < 1` first.
+  - **`wlComputeImpact` ignores ties**: it only forces red-win and blue-win outcomes.
+  - **`btChi2P` is used with df = 1** by Hosmer-Lemeshow although its approximation is
+    documented for df ≥ 3 (gives 0.047 for the 0.05 critical value).
+  Follow-ups (not bugs): pass `wlCalibrationBeta` into the watch list engine instead of
+  reading `state`; `refreshLocalEPADebug` duplicates the local EPA replay with logging,
+  so make it call `replayLocalEPA` with a logging hook.
