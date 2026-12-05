@@ -10,7 +10,9 @@ export function computeLocalOPR(matches, teamNumbers) {
     const idx = Object.fromEntries(keys.map((k, i) => [k, i]));
     const rows = [], scores = [];
     for (const m of matches) {
-        if ((m.redScore ?? -1) < 0) continue;
+        // Both scores must be present: one missing blueScore used to put NaN into the
+        // normal equations and turn every team's OPR into NaN.
+        if ((m.redScore ?? -1) < 0 || (m.blueScore ?? -1) < 0) continue;
         for (const [alliance, score] of [
             [(m.red || []).map(String), m.redScore],
             [(m.blue || []).map(String), m.blueScore]
@@ -34,6 +36,12 @@ export function computeLocalOPR(matches, teamNumbers) {
     return gaussianElim(ATA, ATb);
 }
 
+// Solves A x = b by Gauss-Jordan elimination with partial pivoting.
+// Singular systems are NOT rejected: a column with no usable pivot is skipped and its
+// unknown comes back 0. That is deliberate for OPR -- a listed team that hasn't played
+// yet has an all-zero row and gets 0 while everyone else still gets a real value. The
+// other source of singularity, teams that only ever play together, has no unique answer
+// anyway; the split between them is then arbitrary.
 export function gaussianElim(A, b) {
     const n = b.length;
     const M = A.map((row, i) => [...row, b[i]]);

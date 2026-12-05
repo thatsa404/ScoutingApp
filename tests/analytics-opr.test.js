@@ -84,11 +84,12 @@ describe('computeLocalOPR on synthetic schedules', () => {
         [10, 20, 30, 40].forEach((v, i) => expect(opr[i]).toBeCloseTo(v, 9));
     });
 
-    // Only redScore is checked. A match with a red score but no blue score poisons the
-    // whole solve with NaN. Callers in main.js filter both scores first.
-    it('CURRENT BEHAVIOUR: missing blueScore with a valid redScore yields NaN', () => {
-        const opr = computeLocalOPR([{ red: ['1'], blue: ['2'], redScore: 10 }], [1, 2]);
-        expect(opr.every(Number.isNaN)).toBe(true);
+    // Regression: only redScore used to be checked, so a match with no blue score put
+    // NaN into the solve and every team's OPR came back NaN.
+    it('skips a match with a missing blueScore instead of returning NaN', () => {
+        expect(computeLocalOPR([{ red: ['1'], blue: ['2'], redScore: 10 }], [1, 2])).toBeNull();
+        const opr = computeLocalOPR([...matches, { red: ['1'], blue: ['2'], redScore: 999 }], [1, 2, 3, 4]);
+        expect(opr).toEqual(computeLocalOPR(matches, [1, 2, 3, 4]));
     });
 
     it('teams outside teamNumbers are ignored; a listed team that never plays gets 0', () => {

@@ -503,26 +503,24 @@ Packages marked **∥** can run alongside any other ∥ package in the same phas
   their own branch.
   Found so far (not fixed; each needs its own branch, and fixing it changes the smoke
   baseline on purpose):
-  - **Archived teams have no `epa` field.** Live sync stores Statbotics data as
+  - ~~**Archived teams have no `epa` field.**~~ — fixed in `importArchiveBundle` (only the
+    2026necmp1 archive was affected). Live sync stores Statbotics data as
     `team.epa` (`syncProjections` / `syncStatboticsLive`), but the published archives
     (e.g. 2026necmp1) have only `eventEPA`. The watch list engine reads
     `teamsMap[tn].epa.total_points.sd` and `.epa.breakdown[fuelEPAKey]`, so for an
     archive-loaded event every alliance uses the fallback spread and every team counts
     as 0 fuel for threshold RPs. Fix: map `eventEPA` → `epa` in `importArchiveBundle`.
-  - **`wlSimulateMatch` tie handling leans red**: `if (diff > 0) red; else if (|diff| < 1) tie`
-    counts +0.5 as a red win but -0.5 as a tie. Check `|diff| < 1` first.
+  - ~~**`wlSimulateMatch` tie handling leans red**~~ — fixed: tie when the margin rounds to 0.
   - ~~**`wlComputeImpact` ignores ties**~~ — by design, now documented in the code: ties
     are ~0.4% of outcomes, and a max-over-outcomes metric would let them dominate.
-  - **`btChi2P` is used with df = 1** by Hosmer-Lemeshow although its approximation is
-    documented for df ≥ 3 (gives 0.047 for the 0.05 critical value).
-  - **`fitExponentialGrowth([])` loops forever** (`Math.max()` is -Infinity, so A never
-    grows). Unreachable today: `getBootstrappedCeiling` refuses fewer than 5 points.
-  - **`computeLocalOPR` checks only `redScore`**: one match with no `blueScore` makes every
-    team NaN. Current callers filter first.
+  - ~~**`btChi2P` inaccurate at df 1–2**~~ — fixed: exact closed forms for whole-number df.
+  - ~~**`fitExponentialGrowth([])` loops forever**~~ — fixed: returns the fallback.
+  - ~~**`computeLocalOPR` checks only `redScore`**~~ — fixed: such matches are skipped.
   - **`computeMatchInfluences` includes playoff matches**, unlike the other OPR paths.
     Possibly intended; decide and document.
-  - Minor: perfectly flat EPA data misses the ceiling fit's flat-data fallback (k ≈ 2e-17
-    > 0); singular OPR systems return an arbitrary solution instead of null.
+  - ~~Flat EPA data misses the ceiling fallback~~ — fixed (k must exceed 1e-9).
+    Singular OPR systems: by design, now documented on `gaussianElim` (an unplayed team
+    gets 0 while the rest solve normally; returning null would lose that).
   Fixed during phase 2: `computeMatchInfluences` and `core/nav.js` used `db` without
   importing it (it worked through `window.db`). Lint now requires an import for any name
   a module exports, even if it is also mirrored onto `window`.
