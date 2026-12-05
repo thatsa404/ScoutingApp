@@ -44,17 +44,26 @@ describe('btP2 (two-sided p-value)', () => {
     });
 });
 
-describe('btChi2P (Wilson-Hilferty)', () => {
-    it('is close to 0.05 at the textbook 95% critical values', () => {
-        expect(btChi2P(7.815, 3)).toBeCloseTo(0.05, 2);
-        expect(btChi2P(18.307, 10)).toBeCloseTo(0.05, 3);
+describe('btChi2P', () => {
+    // Exact closed forms for whole-number df; 6-decimal critical values from standard tables.
+    it('is 0.05 at the textbook 95% critical values, df 1 to 30', () => {
+        const crit = { 1: 3.841459, 2: 5.991465, 3: 7.814728, 4: 9.487729, 5: 11.070498, 10: 18.307038, 30: 43.772972 };
+        for (const [df, x] of Object.entries(crit)) expect(btChi2P(x, +df)).toBeCloseTo(0.05, 6);
     });
-    it('is about 0.5 at the median', () => {
-        // Median of χ²(4) ≈ 3.357
-        expect(btChi2P(3.357, 4)).toBeCloseTo(0.5, 2);
+    it('is 0.5 at the median', () => {
+        expect(btChi2P(3.356694, 4)).toBeCloseTo(0.5, 6);   // median of chi2(4)
     });
-    it('is rougher for df = 1 (documented as good for df ≥ 3)', () => {
-        expect(btChi2P(3.841, 1)).toBeCloseTo(0.0472377, 6);
+    // Regression: Wilson-Hilferty was used for every df and gave 0.0472 here.
+    it('is exact for df = 1 and 2, which Hosmer-Lemeshow can use', () => {
+        expect(btChi2P(3.841459, 1)).toBeCloseTo(0.05, 6);
+        expect(btChi2P(2, 2)).toBeCloseTo(Math.exp(-1), 12);   // df 2: p = e^(-x/2)
+    });
+    it('underflows to 0, not NaN, for a huge statistic', () => {
+        expect(btChi2P(1e6, 7)).toBe(0);
+        expect(btChi2P(1e6, 8)).toBe(0);
+    });
+    it('falls back to Wilson-Hilferty for non-integer df', () => {
+        expect(btChi2P(7.815, 3.0001)).toBeCloseTo(0.05, 2);
     });
     it('returns 1 for a non-positive statistic or df < 1', () => {
         expect(btChi2P(0, 5)).toBe(1);
@@ -158,6 +167,6 @@ describe('btHosmerLemeshow', () => {
         // Only the last bin is used: (7-5)² / (10·0.5·0.5) = 1.6
         expect(r.C).toBeCloseTo(1.6, 12);
         expect(r.df).toBe(1);
-        expect(r.p).toBeCloseTo(0.202932, 5);
+        expect(r.p).toBeCloseTo(0.205903, 5);   // exact: 2(1 - Phi(sqrt 1.6)); was 0.2029 approximated
     });
 });
