@@ -1,3 +1,7 @@
+// Home: the next-own-match countdown banner and the Live event tab (match cards for the
+// event in progress). Writes state._bannerMatchTime (also cleared by event/clear.js).
+// Registers window.openNextOwnMatchPrep and window.renderLiveEventHome.
+
 import { state } from '../../core/state.js';
 import { db } from '../../core/db.js';
 import { OWN_TEAM, mobileTeamChip } from '../../ui/team-chips.js';

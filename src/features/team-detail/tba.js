@@ -1,3 +1,7 @@
+// Team detail Data > EPA sub-tab, TBA half: the OPR profile, the ignored-matches banner and
+// the per-match contribution table with leave-one-out OPR deltas, all computed locally.
+// Registers no window handlers.
+
 import { db } from '../../core/db.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';
 import { computeLocalOPR } from '../../analytics/opr.js';

@@ -1,3 +1,8 @@
+// YouTube helpers for match and stream video: the playback-speed bar (rate kept in
+// localStorage), click-to-load embeds and the IFrame API loader (loadYTApi). Registers
+// window.setYTPlaybackRate, window.applyYTPlaybackRate, window.loadYTEmbed and
+// window.loadYTEmbedAtTime.
+
 export function getYTPlaybackRate() {
     return parseFloat(localStorage.getItem('ytPlaybackRate') || '1');
 }

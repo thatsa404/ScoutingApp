@@ -1,3 +1,8 @@
+// Tools > Draft (alliance selection simulator, mock or real, saved in localStorage) and
+// Tools > Alliances (predicted strength of TBA or drafted alliances). Exported lets are the
+// draft settings and undo history. Registers window.draftPick, draftUndo, resetDraft,
+// setDraftMode, saveDraftConfig, saveDraftWeights, loadTBAAlliances.
+
 import { fetchTBA } from '../../api/tba.js';
 import { getGameConfig, processScoutingData, allianceRP } from '../../../games/registry.js';
 import { db } from '../../core/db.js';

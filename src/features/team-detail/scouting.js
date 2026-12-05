@@ -1,3 +1,7 @@
+// Team detail Data > Scouting sub-tab: this team's fused (scouting + TBA) or raw scouting
+// stats, stat groups and per-match table, honouring its scouting-ignore setting.
+// Registers no window handlers.
+
 import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { processScoutingData, indexObservationsByMatch, fuseScoutingWithTBA } from '../../../games/registry.js';
 import { deduplicateTeamRows } from '../scouting/fusion.js';

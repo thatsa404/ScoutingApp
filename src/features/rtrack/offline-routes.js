@@ -1,3 +1,8 @@
+// Offline route cache: saves the loaded event's routes into Dexie (matchTracks) and paints
+// the offline status line in the Tracks tab (#trkOffline). Clears state.routesRenderedFor
+// after saving new routes so the team Routes tab re-renders. Registers
+// window.syncRoutesForOffline; initOfflineRoutes() is called once from src/main.js.
+//
 // The app works offline from what it has cached, and routes were cached only when opened:
 // a scout in a venue with no signal could see the matches they happened to have looked at
 // and nothing else. So the LOADED EVENT's routes are downloaded into Dexie as soon as the
@@ -8,6 +13,7 @@
 // One event, not all of them: routes used to come with event archives, and now come with
 // the event instead (archives no longer carry them). Other events' routes still load on
 // demand when opened. Curation bundles are not cached: curating needs the relay anyway.
+
 import { loadTracksManifest, loadMatchTracks } from './tracks-data.js';
 import { state } from '../../core/state.js';
 import { relayTracksIndex } from '../../api/relay.js';

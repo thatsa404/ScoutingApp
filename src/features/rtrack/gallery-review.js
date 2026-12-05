@@ -1,5 +1,11 @@
+// Gallery review panel and queue in Tools > Tracks (Curation sub-tab): lists the event's
+// image bundles awaiting review, shows one team's images for a person to pick from, keeps
+// a draft in localStorage and submits the answers to the relay. Registers no window
+// handlers; _galleryReviewBundle and _galleryReviewQueue are module-private state.
+//
 // Gallery review is deliberately a delta workflow.  The Tracks tab shows relay
 // metadata first and fetches the bounded image bundle only when a person opens it.
+
 import { navLayerOpen } from '../../core/nav.js';
 import { galleryEsc } from '../../core/format.js';
 import { renderTracksTab } from './tracks-tab.js';

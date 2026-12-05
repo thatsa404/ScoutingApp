@@ -1,8 +1,13 @@
+// Full-screen route view (window.openRoutesFull / window.closeRoutesFull), opened from
+// the match modal's route plot and the team Routes tab. _fsRoutes holds its resize
+// handler while open; no other module reads it.
+//
 // A route plot inside the match modal is ~600 px wide on a laptop and less on a phone,
 // which is fine for "did they cross the field" and useless for anything finer -- two
 // robots working the same corner are a few pixels apart there. This opens the same
 // render at window size, reusing renderFieldRoutes rather than growing a second one,
 // so every fix (visibility shading, camera orientation, auto clipping) applies to both.
+
 import { navLayerClosed, navLayerOpen, setStepNav, attachStepSwipe, shortKey, stepTo } from '../../core/nav.js';
 import { autoSpanOf } from '../../analytics/tracks/auto-routines.js';
 import { applyFieldOrientation, _trackFlip, _trackNorm } from '../../analytics/tracks/geometry.js';

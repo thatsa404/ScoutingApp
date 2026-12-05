@@ -1,3 +1,7 @@
+// Team detail Overview tab: the EPA / OPR / scouting stat table with tier badges, the team's
+// notes, and its robot photo (from TBA media, cached offline as base64).
+// Registers no window handlers.
+
 import { db } from '../../core/db.js';
 import { epaRankTier, tierBadge } from '../../ui/team-chips.js';
 import { renderNoteSection } from '../scouting/notes.js';

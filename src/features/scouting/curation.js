@@ -1,3 +1,7 @@
+// Data > Scouting > Curation sub-tab: data-quality checks on the event's scouting sheets --
+// match and pit coverage, foul points, outlier matches, scouting vs EPA, unknown team
+// numbers, plus a game-specific section. Read-only; registers no window handlers.
+
 import { db } from '../../core/db.js';
 import { processScoutingData, detectCumulativeReportingMode } from '../../../games/registry.js';
 import { getScoutingColumnOverrides } from '../../api/sheets.js';

@@ -1,3 +1,8 @@
+// Event selection: the event picker overlay (preset events by year with archive badges, or a
+// custom key) and updateAppEventKey, which labels the app for the event and pulls its routes.
+// Picking a new event silently clears the old one and resets state.nexusMatchCache.
+// Registers window.openEventSelector, closeEventSelector, selectPresetEvent, selectCustomEvent.
+
 import { syncRoutesForOffline } from '../rtrack/offline-routes.js';
 import { EVENT_SOURCES as SCOUTING_SOURCES, getGameConfig } from '../../../games/registry.js';
 import { findArchiveUrl, updateOBEStatus } from '../scouting/archive.js';

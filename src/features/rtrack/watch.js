@@ -1,3 +1,6 @@
+// Route watch: a match's YouTube video side by side with its routes, which follow the
+// playback (window.openRouteWatch / window.closeRouteWatch). Also routeVideo, the video
+// lookup the other route views use (window.routeVideo). _watchTeardown is module-private.
 //
 // The video plays on the left; the routes on the right follow it, drawn over the
 // camera's own calibration frame so the picture beside the video is the same view. Click
@@ -11,6 +14,7 @@
 // Time comes from player.getCurrentTime(), which the player refreshes a few times a
 // second; between refreshes it is extrapolated at the playback rate. Close enough to
 // follow a robot, and "Routes off" drops the routes when buffering makes them disagree.
+
 import { _camPoints, _trackFlip, _trackNorm } from '../../analytics/tracks/geometry.js';
 import { navLayerClosed, navLayerOpen } from '../../core/nav.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';

@@ -1,3 +1,9 @@
+// Schedule screen: the match table and mobile match cards (Nexus status badges, countdowns
+// to upcoming matches), the focused-team filter and sub-tab switching, plus the Home Stream
+// tab (renderStreamsTab). Reads state.nexusMatchCache. Registers window.displaySchedule,
+// window.toggleScheduleFilter and window.switchScheduleTab, and owns the
+// window.scheduleFilterActive flag.
+
 import { escapeMobileText } from '../../core/format.js';
 import { state } from '../../core/state.js';
 import { mobileTeamChip } from '../../ui/team-chips.js';

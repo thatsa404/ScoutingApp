@@ -1,3 +1,9 @@
+// Data screen: its tab switcher (Statbotics/TBA/Scouting/Routes/Algorithms), the chart
+// show/hide toggle, the Home tab's scouting-sheet setup card (renderScoutingSection) and the
+// Scouting tab's team table, chart and sub-tabs. Exported lets are UI state; rtrack reads
+// dataChartVisible. Registers window.switchDataTab, toggleDataChart, switchScoutingSubTab,
+// displayScoutingTeams, sortScoutingBy, setScoutingTableView, setScoutingTableFormat.
+
 import { getScoutingSource, getPitSource, getScoutingColumnOverrides } from '../../api/sheets.js';
 import { getGameConfig, processScoutingData } from '../../../games/registry.js';
 import { updateOBEStatus } from './archive.js';

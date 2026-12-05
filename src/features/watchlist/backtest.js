@@ -1,4 +1,8 @@
-// Session-level cache so repeated runs don't re-fetch the same events.
+// Watch-list model backtest (panel in Tools > Dev): replays the win-probability model match by
+// match over one or more events (others fetched from TBA + Statbotics), reports calibration
+// and offers a beta for applyWLCalibration. Reads state.wlCalibrationBeta.
+// Registers window.runBacktest, toggleAlgoSection.
+
 import { fetchTBA } from '../../api/tba.js';
 import { fetchStatbotics } from '../../api/statbotics.js';
 import { db } from '../../core/db.js';
@@ -7,6 +11,7 @@ import { state } from '../../core/state.js';
 import { getGameConfig } from '../../../games/registry.js';
 import { wlCollectResiduals, wlSimulateMatch } from '../../analytics/watchlist.js';
 
+// Session-level cache so repeated runs don't re-fetch the same events.
 export const btEventCache = new Map();
 
 // --- Backtest event data fetcher ---

@@ -1,3 +1,9 @@
+// Route inspector: a full-screen overlay for stepping through one match's routes moment
+// by moment or frame by frame, with a coverage chart, curator labels, suspected-error
+// hints and follow-up flags.
+// Registers window.openRouteInspector and window.closeRouteInspector. _inspect holds the
+// open inspector's handles (module-private).
+
 import { navLayerClosed, navLayerOpen, setStepNav, attachStepSwipe, shortKey, stepTo } from '../../core/nav.js';
 import { inspectSeries, INSPECT_FAST, inspectSuspects, _alpha, INSPECT_DT, INSPECT_FIELD_S, INSPECT_FRAME_S, inspectBudget } from '../../analytics/tracks/inspect.js';
 import { galleryEsc } from '../../core/format.js';

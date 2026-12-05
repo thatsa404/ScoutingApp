@@ -1,3 +1,8 @@
+// Nexus live queuing: polls the Nexus relay and API, writes each match's queue status into
+// state.nexusMatchCache (read by the schedule), updates the status bar, schedule badges and
+// home banner, and runs the queuing-notification timer. Registers window.updateNexusStatusBar
+// and window.toggleNexus; initNexusIntegration() is called from src/main.js at boot.
+
 import { isNexusEnabled, getNexusUrl, fetchNexusLiveStatus } from '../../api/nexus.js';
 import { db } from '../../core/db.js';
 import { check1768QueueNotifications, fireNotif } from '../../core/notify.js';

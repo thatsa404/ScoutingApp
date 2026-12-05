@@ -1,4 +1,6 @@
-
+// Tools > Tracks tab: the robot tracker's work queue, with Relay and Curation sub-tabs
+// (relay control, the match table, gallery review). Registers window.toggleTracksBySpeed
+// and window.inspectMatchAt; initTracksTab() is called once from src/main.js.
 //
 // One place to see what the tracker has done and what still needs a human, so nobody
 // has to type a relay URL or a match key. Every action here is a deep link that carries
@@ -9,6 +11,7 @@
 //   public/tracks/index.json  what has been EXPORTED (finished, routes viewable)
 //   the relay's /index        what is IN FLIGHT (bundle waiting, answer returned)
 // A match can be in either, both, or neither.
+
 import { navLayerClosed } from '../../core/nav.js';
 import { relayUrl, RELAY_BAKED, _relayIndex, RELAY_KEY } from '../../api/relay.js';
 import { refreshAgentDetected, renderRelayControl, startRelayPanelRefresh, galleryScopeEvent, _agentStatusDoc, agentDetectedSet } from './relay-control.js';

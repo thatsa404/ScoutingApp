@@ -1,3 +1,7 @@
+// Data > Routes sub-tab (#routeMetricsHost): per-team route metrics for the loaded event
+// -- positioning, defense and driving tables plus a quadrant chart -- computed from cached
+// tracked matches and memoised in _dfMemo. Registers window.renderRouteMetricsTab.
+
 import { _dfPct } from '../../core/format.js';
 import { DF_NEAR, DF_GOAL_RANGE, DF_GOAL_W, defenseTeams, DF_MOMENT_S } from '../../analytics/tracks/defense.js';
 import { DV_MIN_SEEN_S, DV_MOVING, DV_TRIP_MIN, drivingTeams } from '../../analytics/tracks/driving.js';

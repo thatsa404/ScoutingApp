@@ -1,3 +1,6 @@
+// Tools > Field tab: the season's field image with a drawing canvas on top (pen colours,
+// undo, erase, fullscreen). Exported lets are the drawing state; initFieldDrawing runs once
+// at boot. Registers window.fieldToggleDraw, fieldSetColor, fieldFullscreen, fieldUndo, fieldErase.
 
 // Strokes: { pts: [{x,y}…] normalized to IMAGE rect (0–1), color }
 //

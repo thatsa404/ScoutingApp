@@ -1,3 +1,8 @@
+// Team detail, EPA side: the EPA timeline chart ('performance', coloured per event), the
+// current-EPA card, and refreshEPADisplays, which re-renders every EPA/OPR surface after a
+// change. Also per-team match ignores, which rewrite state.activeTBAData.
+// Registers window.setIgnoredMatch, setScoutingIgnore.
+
 import { state } from '../../core/state.js';
 import { db } from '../../core/db.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';

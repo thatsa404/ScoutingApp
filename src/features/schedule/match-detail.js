@@ -1,3 +1,8 @@
+// Match detail modal (#matchDetailView): score breakdown, video, the match's route plot,
+// and the follow-up flags the route inspector also mounts. Writes state._activeMatchKey
+// (read by core/nav.js). Registers window.viewMatchDetail, window.closeMatchDetail,
+// window.openLightbox and window.closeLightbox.
+
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
 import { pushCurrentRightPanel, pushNavState, setMatchNav, popRightPanel } from '../../core/nav.js';

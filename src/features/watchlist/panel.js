@@ -1,3 +1,9 @@
+// Watch List (Schedule > Watch List): match predictions, standings simulation and impact,
+// its controls (cutoff, RP thresholds, sections) and the frozen pre-event snapshot. Owns
+// state.wlDetailCache (team detail Matches reads it), wlPreEventCache, wlCalibrationBeta,
+// watchListCutoff, watchListDirty, wl*Collapsed. Registers window.renderWatchList, toggleWLSection,
+// setWatchListCutoff, saveWatchRPThreshold, resetWatchRPThresholds, resetPreEventSnapshot, applyWLCalibration.
+
 import { wlSimulateStandings, wlSimulateMatch, getEffectiveThresholds, wlCollectResiduals, wlComputeActualRP, wlComputeFuelOPR, wlComputeImpact } from '../../analytics/watchlist.js';
 import { state } from '../../core/state.js';
 import { getGameConfig } from '../../../games/registry.js';

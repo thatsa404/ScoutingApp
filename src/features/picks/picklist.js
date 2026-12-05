@@ -1,3 +1,8 @@
+// Tools > Pick List: the ranked, sortable, drag-to-reorder pick list (order in localStorage
+// pickListOrder), DNP marking and import/export. Exported lets are its sort column/direction.
+// Registers window.sortPickListBy, dnpTeam, resetPickList, exportPickList,
+// showImportPickList, closeImportPickList, confirmImportPickList.
+
 import { db } from '../../core/db.js';
 import { TIER_STYLE, ownStar } from '../../ui/team-chips.js';
 import { computeLocalOPR } from '../../analytics/opr.js';

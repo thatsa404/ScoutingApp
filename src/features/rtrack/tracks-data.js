@@ -1,21 +1,25 @@
-// Three shades per alliance so three robots of one colour stay distinguishable,
-// matching the R1-R3 / B1-B3 intent of _FC above.
-
+// Route data access: loads one match's routes (Dexie first, revalidated against the relay
+// and the published git copy) and the published tracks manifest. Writes
+// state._tracksManifest, and clears state.routesRenderedFor when a newer route is cached.
+// Registers window.trackColourFor, window.loadMatchTracks and window.loadTracksManifest.
 //
 // Produced offline by robot-tracker/ and published as public/tracks/<matchKey>.json.
 // Most matches will never have one, so every path here treats "absent" as normal and
 // silent — not an error state.
 //
-// The renderer deliberately mirrors the Field Drawing tab above: same canvas-over-image
+// The renderer (field-render.js) deliberately mirrors the Field Drawing tab (tools/field-drawing.js): same canvas-over-image
 // composition, same normalized 0-1 coordinate space keyed to the image's LIVE bounding
 // rect (see _fPt), same sizing dance around the img load/complete race (see
 // _fSizeCanvas). That tab already solved the fullscreen and resize edge cases; this
 // reuses the shape rather than rediscovering them.
+
 import { relayUrl, relayTracksIndex, OFFLINE_MANIFEST } from '../../api/relay.js';
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
 import { cmpMatch } from '../../core/nav.js';
 
+// Three shades per alliance so three robots of one colour stay distinguishable,
+// matching the R1-R3 / B1-B3 intent of _FC in tools/field-drawing.js.
 export const _TRACK_SHADES = {
     red:  ['#ef4444', '#f87171', '#b91c1c'],
     blue: ['#3b82f6', '#60a5fa', '#1d4ed8'],

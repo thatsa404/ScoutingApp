@@ -1,3 +1,9 @@
+// Scouting sheet sync: fetches the match- and pit-scouting sheets (Google Sheets CSV, or a
+// JSON archive) into localStorage, runs the scouting auto-sync timer, and saves, changes or
+// removes this device's sheet-URL overrides. Registers window.syncScoutingData, syncPitData,
+// toggleScoutingAutoSync, saveScoutingSheetUrl, savePitSheetUrl, changeScoutingSheetUrl,
+// removeScoutingSheetUrl.
+
 import { getScoutingSource, sheetsInputToCsvUrl, getPitSource } from '../../api/sheets.js';
 import { parseCSV } from '../../core/format.js';
 import { EVENT_SOURCES as SCOUTING_SOURCES } from '../../../games/registry.js';

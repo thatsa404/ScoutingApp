@@ -483,9 +483,20 @@ Result: main.js 15,153 → 494 lines, all startup code (imports, load-time liste
 |---|---|---|
 | 5.1 | Load-time listeners → `initNavigation`, `initConfigPanel`, `initFieldDrawing`, `initTracksTab`, `initOfflineRoutes`, called at the same points. 13 doc comments the phase-4 moves had stranded returned to their code. 219 unused import names pruned (imports whose names were all unused kept as bare imports, so load order is unchanged). Empty banners removed; `main.js` → `src/main.js` (198 lines); `index.html`, lint, tests and tools updated; `CLAUDE.md` architecture rewritten. | done |
 
-Phase 5 leaves two cleanups for whoever picks them up:
-- Most phase-4 modules have no header comment (§5.5), and in several the first
-  declaration's comment sits above the import block instead of above the declaration.
+Phase 5 follow-ups (found while writing the module headers; none affects behaviour):
+- ~~Module headers~~ — done: every module now has one.
+- Hidden dependencies: some cross-screen calls rely on the callee being a `window.*`
+  handler rather than importing it (e.g. `shell.js` → `displaySchedule`,
+  `renderTeamFinder`; `schedule.js` → `renderBracketTab`; `fusion.js`, `epa.js`,
+  `clear.js`, `matches.js` → `displayTeams`, `displayScoutingTeams`, `renderWatchList`).
+  Lint accepts these by design; converting them to imports makes the dependency visible.
+- Over-exported `let`s used only inside their own module (`_fsRoutes`, `_inspect`,
+  `_bracketMode`, `currentPrepMatch`, dashboard sort state, …) can become module-private.
+- Placement: `runManualAnalysis` (team ceiling fit) sits in `event/clear.js`; the backtest's
+  markup is built in `tools/dev.js` while its logic is in `watchlist/backtest.js`.
+- Readability: a local variable / parameter named `state` shadows the shared `state` name
+  in `gallery-review.js` (`renderGalleryReviewPanelV2`) and `picks/draft.js`
+  (`draftFillCaptain`).
 - `src/main.js` keeps 53 bare imports to preserve load order exactly; most of those
   modules are also imported elsewhere, so many can go once someone checks each one's
   load-time behaviour.

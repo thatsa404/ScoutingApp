@@ -1,4 +1,7 @@
-// At the top of main.js
+// App shell: top-level view switching (window.switchView), the UI layout mode
+// (window.setUIMode: desktop / mobile / split) and window.toggleQuipsEnabled. Owns
+// window.currentView and window.previousView, which core/nav.js reads.
+
 import { renderDevTab } from './tools/dev.js';
 import { currentToolsTab } from './tools/tools-tab.js';
 import { renderPickList } from './picks/picklist.js';

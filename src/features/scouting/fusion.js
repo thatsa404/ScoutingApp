@@ -1,9 +1,14 @@
-// Returns scout comments for one team at an event, sorted by match number.
-// Each entry: { matchNumber, text }
+// Scouting fusion: merges scouting-sheet rows with TBA score breakdowns per team (cached as
+// localStorage scoutingFusedStats_<event>), plus helpers that de-duplicate double-scouted
+// rows, re-average a fused result without ignored matches, and list a team's scout comments.
+// Registers window.computeScoutingFusion.
+
 import { processScoutingData, indexObservationsByMatch, fuseScoutingWithTBA } from '../../../games/registry.js';
 import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { db } from '../../core/db.js';
 
+// Returns scout comments for one team at an event, sorted by match number.
+// Each entry: { matchNumber, text }
 export function getScoutingComments(teamNumber, eventKey) {
     if (!eventKey) return [];
     const raw = localStorage.getItem(`scoutingData_${eventKey}`);

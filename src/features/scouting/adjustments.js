@@ -1,3 +1,8 @@
+// Shareable "adjustments" for one event: per-team ignored matches, scouting-ignore flags,
+// ceiling analyses and team notes, exported from the Home tab as a JSON file or an #adj=
+// link (LZString) and merged back in on import or at boot (checkAdjustmentsFromURL).
+// Registers window.exportAdjBundle, importAdjFile, shareAdjLink.
+
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
 import { computeLocalOPR } from '../../analytics/opr.js';

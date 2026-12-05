@@ -1,3 +1,6 @@
+// Team detail Data > Pit sub-tab: this team's row(s) from the event's pit-scouting sheet
+// (localStorage pitData_<event>). Registers no window handlers.
+
 export function renderPitTab(teamNumber) {
     const container = document.getElementById('tab-pit-data');
     if (!container) return;

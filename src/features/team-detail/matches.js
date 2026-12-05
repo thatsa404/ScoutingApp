@@ -1,3 +1,8 @@
+// Team detail Matches tab: the per-match residual chart (each match against the team's OPR,
+// EPA and scouting estimates, with ignore toggles), the RP timeline and the match table,
+// built from the watch list's state.wlDetailCache. Writes state.wlMatchesRenderedFor as its
+// render memo. Registers window.setMatchChartYMode.
+
 import { state } from '../../core/state.js';
 import { destroyChart, replaceChart } from '../../core/charts.js';
 import { wlSimulateMatch } from '../../analytics/watchlist.js';

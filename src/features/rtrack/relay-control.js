@@ -1,10 +1,15 @@
-// rtrack.agent beats every 10 min idle / 2 min running -- slow on purpose, because each
-// status post costs two of the relay's 1,000/day KV writes. So "stale" has to be generous
-// enough to survive one missed idle beat without crying wolf.
+// Relay control panel in Tools > Tracks (Relay sub-tab): health of the home-machine
+// agents, commands sent to them, job lists, and a live status that refreshes every 20 s.
+// Exports _agentStatusDoc (the selected agent's last status), which tracks-tab.js reads.
+// Registers window.cancelRelayJob and window.resetCuration.
+
 import { controlToken, newNonce, waitForAgentReceipt, postControl, relayUrl, relayAgents, AGENT_ID_KEY, _relayIndex, CONTROL_TOKEN_KEY, postJob } from '../../api/relay.js';
 import { galleryEsc } from '../../core/format.js';
 import { renderTracksTab } from './tracks-tab.js';
 
+// rtrack.agent beats every 10 min idle / 2 min running -- slow on purpose, because each
+// status post costs two of the relay's 1,000/day KV writes. So "stale" has to be generous
+// enough to survive one missed idle beat without crying wolf.
 export const AGENT_STALE_MS = 25 * 60 * 1000;
 
 export function agentHealth(agent) {

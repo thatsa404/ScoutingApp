@@ -1,7 +1,9 @@
-
+// Local EPA mode (Home tab toggle): writes EPA into db.teams, state.activeTeamData and
+// state._localEpaLastMs (read by the sync status line). Registers window.toggleLocalEpa.
 // Replaces live Statbotics sync with client-side EPA computation when enabled.
 // Uses Statbotics' Kalman update: per match, each team on the alliance gets
 // Δ = K × (actual − predicted_alliance) / 3  where K decays as matches played.
+
 import { db } from '../../core/db.js';
 import { replayLocalEPA } from '../../analytics/local-epa.js';
 import { state } from '../../core/state.js';

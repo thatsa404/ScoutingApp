@@ -1,3 +1,9 @@
+// Match prep view (#matchPrepView): both alliances' team cards, the prep chart, prep notes
+// and the scouting breakdown, plus focused-team highlighting across schedule and prep.
+// Writes window.currentFocusedTeam. Registers window.viewMatchPrep, closePrepView,
+// highlightTeam, refreshPrepHighlight, open/closeScoutingBreakdown, togglePrepNote,
+// togglePrepNoteView, showPrepNoteEditor, savePrepNote, cancelPrepNoteEditor, deletePrepNote.
+
 import { db } from '../../core/db.js';
 import { OWN_TEAM, epaRankTier, tierBadge, ownStar } from '../../ui/team-chips.js';
 import { pushCurrentRightPanel, pushNavState, popRightPanel } from '../../core/nav.js';

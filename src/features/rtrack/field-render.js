@@ -1,3 +1,8 @@
+// Route drawing on the top-down field image: sizes a canvas to its backing image and
+// draws a match's robot routes onto it (trails, dots, direction arrows, the camera's
+// blind area). Shared by the match modal, full-screen view, route inspector and video
+// watch view. Registers window.renderFieldRoutes. Writes no shared state.
+
 import { _trackNorm } from '../../analytics/tracks/geometry.js';
 
 // Size a track canvas against its backing image. Same guards as _fSizeCanvas: the rect

@@ -1,3 +1,9 @@
+// Team detail overlay (#teamDetailView): opens it for a team (header, quip, stat cards) and
+// switches its tabs (Overview/Matches/Data/Routes) and Data sub-tabs (EPA/Scouting/Pit).
+// Writes state.activeTeamNumber, activeTeamData, activeTBAData, lastDetailTab and
+// lastDetailDataSubTab, which the tab renderers and nav read. Registers window.viewTeamDetail,
+// switchDetailTab, switchDetailDataSubTab.
+
 import { state } from '../../core/state.js';
 import { db } from '../../core/db.js';
 import { pushNavState, setTeamNav } from '../../core/nav.js';
@@ -15,7 +21,7 @@ import { renderPitTab } from './pit.js';
 import { isLocalEpaEnabled, teamHasSbEventData } from '../event/local-epa.js';
 
 window.viewTeamDetail = async function (teamNumber, tab = 'overview') {
-    state.activeTeamNumber = teamNumber; // <--- ADD THIS LINE
+    state.activeTeamNumber = teamNumber;
     const team = await db.teams.get(teamNumber);
     if (!team) {
         if (window.openMobileTeamProfile) await window.openMobileTeamProfile(encodeURIComponent(String(teamNumber)));

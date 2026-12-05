@@ -1,3 +1,9 @@
+// Notes: per-team, per-match user notes (localStorage teamNotes), standalone event notes,
+// the Data > Scouting > Notes sub-tab, the notes block on the team Overview tab and the note
+// editor modal; match prep reuses the getters, saveTeamNote and the styles. Registers window.
+// showOverviewNoteEditor, saveOverviewNote, cancelOverviewNote, deleteOverviewNote, showNoteEditorModal,
+// _saveNoteFromModal, editNoteRow, deleteNoteRow, setNotesMode, filterNotes, collapseAllNotes, expandAllNotes.
+
 import { processScoutingData } from '../../../games/registry.js';
 import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { getScoutingComments } from './fusion.js';

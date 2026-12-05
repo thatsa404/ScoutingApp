@@ -1,3 +1,9 @@
+// Home tab data views: the Statbotics team table and chart, the TBA OPR table and chart,
+// the Overview (at-a-glance) table and chart, the match-influence list and home sub-tab
+// switching. setGloballyIgnored rewrites state.activeTBAData. Registers window.sortBy,
+// displayTeams, sortTBABy, displayTBATeams, switchHomeTab, sortGlanceBy,
+// toggleDashboardCondense, switchTBATab, renderMatchInfluenceTab and setGloballyIgnored.
+
 import { destroyChart, replaceChart } from '../../core/charts.js';
 import { db } from '../../core/db.js';
 import { TIER_STYLE, tierBadge, ownStar } from '../../ui/team-chips.js';
@@ -16,7 +22,7 @@ import { localEpaBadge, isLocalEpaEnabled, computeLocalEPA } from '../event/loca
 
 export let currentSortOrder = 1; // 1 for descending, -1 for ascending
 
-export let currentSortColumn = 'ceiling'; // Add this line
+export let currentSortColumn = 'ceiling';
 
 window.sortBy = function (column) {
     if (currentSortColumn === column) {

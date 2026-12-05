@@ -1,3 +1,8 @@
+// Team finder screen (#teamFinderView): searches the event's teams by number or name and
+// opens a team's detail view, or a quick-view card when there is no Statbotics data for it.
+// Registers window.openTeamFinder, renderTeamFinder, openMobileTeamProfile and
+// closeMobileTeamQuickView.
+
 import { db } from '../../core/db.js';
 import { escapeMobileText } from '../../core/format.js';
 import { OWN_TEAM } from '../../ui/team-chips.js';

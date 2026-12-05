@@ -1,8 +1,8 @@
-// Off by default: routes belong to the event the user selected, same as every other
-// surface in the app. The toggle exists because the opposite failure is real too -- a
-// team whose only tracked match is at another event would otherwise show "no tracked
-// matches" and look like the pipeline lost it. Scoped by default, never hidden silently:
-// the count of what is being withheld is always on screen.
+// Team detail Routes tab: the team's auto routines, zone presence and a small-multiples grid
+// of its tracked route in every match (from public/tracks/ and the relay). Writes
+// state.routesRenderedFor as its render memo; the exported lets are the tab's two toggles.
+// Registers window.toggleRoutesAllEvents, toggleRoutesAuto.
+
 import { state } from '../../core/state.js';
 import { autoRoutines, AR_MIN_OBS_S, AR_DT, autoSpanOf } from '../../analytics/tracks/auto-routines.js';
 import { galleryEsc } from '../../core/format.js';
@@ -13,6 +13,11 @@ import { loadTracksManifest, loadMatchTracks } from '../rtrack/tracks-data.js';
 import { relayTracksIndex } from '../../api/relay.js';
 import { db } from '../../core/db.js';
 
+// Off by default: routes belong to the event the user selected, same as every other
+// surface in the app. The toggle exists because the opposite failure is real too -- a
+// team whose only tracked match is at another event would otherwise show "no tracked
+// matches" and look like the pipeline lost it. Scoped by default, never hidden silently:
+// the count of what is being withheld is always on screen.
 export let routesShowAllEvents = false;
 
 window.toggleRoutesAllEvents = function () {

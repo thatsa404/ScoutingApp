@@ -1,3 +1,9 @@
+// Clearing data: the Clear cache / event / scouting buttons and _silentClearEvent (used on
+// event switch). Empties Dexie tables, track caches and event localStorage keys, and resets
+// state (wl* caches, watchListDirty, _tracksManifest, routesRenderedFor, nexusMatchCache,
+// _bannerMatchTime). Also holds the team detail ceiling fit. Registers window.clearCache,
+// clearEvent, clearScouting, runManualAnalysis.
+
 import { db } from '../../core/db.js';
 import { updateAppEventKey } from './selector.js';
 import { updateOBEStatus } from '../scouting/archive.js';

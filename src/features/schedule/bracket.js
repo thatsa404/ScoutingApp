@@ -1,3 +1,7 @@
+// Schedule > Bracket sub-tab: the playoff bracket (visual or list mode) built from TBA
+// matches and marked up with Nexus queuing status when available. Registers
+// window.renderBracketTab, window.setBracketMode and window.saveNexusEventKeyOverride.
+
 import { getNexusEventKey, fetchNexusLiveStatus } from '../../api/nexus.js';
 import { db } from '../../core/db.js';
 import { NEXUS_KEY } from '../../core/env.js';

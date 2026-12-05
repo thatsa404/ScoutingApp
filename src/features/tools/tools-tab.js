@@ -1,3 +1,6 @@
+// Tools screen tab switcher (Field/Pick List/Draft/Alliances/Tracks/Dev): shows the chosen
+// pane and renders it. currentToolsTab is read by shell.js. Registers window.switchToolsTab.
+
 import { navLayerClosed } from '../../core/nav.js';
 import { initFieldTab } from './field-drawing.js';
 import { renderTracksTab } from '../rtrack/tracks-tab.js';

@@ -1,5 +1,9 @@
-// teamEventData: the full record from team_events?event= (passed in from syncProjections).
-// Keeps component EPAs event-specific without an extra per-team network call.
+// Home tab data sync: Statbotics (team histories, live EPA) and TBA (schedule, OPR/COPRs,
+// match results, webcasts), sync timestamps and status line, and the jittered auto-sync loop
+// (timers on state._autoSync* / _statboticsJitter*). Sets state.watchListDirty on new scores.
+// Registers window.syncProjections, syncStatboticsLive, syncSchedule, syncTBAOPR,
+// syncTBAMatches, toggleAutoSync.
+
 import { db } from '../../core/db.js';
 import { fetchStatbotics, getMatchHistory, statboticsSourceNote } from '../../api/statbotics.js';
 import { fetchTBA } from '../../api/tba.js';
@@ -13,6 +17,8 @@ import { check1768QueueNotifications, _firedNotifIds, fireNotif } from '../../co
 import { isLocalEpaEnabled, computeLocalEPA } from './local-epa.js';
 import { _setSnapshotStale } from '../watchlist/panel.js';
 
+// teamEventData: the full record from team_events?event= (passed in from syncProjections).
+// Keeps component EPAs event-specific without an extra per-team network call.
 export async function processTeamPerformance(teamNumber, eventKey, force = false, teamEventData = null) {
     const year = eventKey.slice(0, 4);
 

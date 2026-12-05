@@ -1,3 +1,9 @@
+// Tools > Dev tab: data-source inspector, local EPA and fusion debug tables, the backtest
+// panel's markup, and test hooks (notifications, stream seek, and a time machine that rolls
+// the event back to a match number, resetting the state.wl* caches and watchListDirty).
+// Registers window.refreshLocalEPADebug, refreshFusionDebug, devTestNotif,
+// devApplyStreamSeekTest, devResetStreamSeekTest, applyTimeMachineSnapshot.
+
 import { db } from '../../core/db.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';
 import { periodActuals, getGameConfig } from '../../../games/registry.js';

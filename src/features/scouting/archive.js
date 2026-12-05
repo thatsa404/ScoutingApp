@@ -1,5 +1,9 @@
-// Imports a parsed archive bundle into localStorage + IndexedDB.
-// Returns a summary string.
+// Event archives: save the event as a JSON bundle (full or config-only), find and load
+// published archives (public/scouting/), import a bundle into localStorage + Dexie, the
+// summary modal, and the OBE dimming of Home sync buttons an archive already covered.
+// Importing routes clears state._tracksManifest and state.routesRenderedFor.
+// Registers window.saveArchiveBundle, loadEventArchive.
+
 import { db } from '../../core/db.js';
 import { normaliseArchiveTeam } from '../../core/archive-compat.js';
 import { state } from '../../core/state.js';
@@ -15,6 +19,8 @@ import { updateLocalEpaUI } from '../event/local-epa.js';
 import { renderPickList } from '../picks/picklist.js';
 import { renderDraft } from '../picks/draft.js';
 
+// Imports a parsed archive bundle into localStorage + IndexedDB.
+// Returns a summary string.
 export async function importArchiveBundle(data, eventKey) {
     localStorage.removeItem(`scoutingFusedStats_${eventKey}`);
     // Detect a structured archive bundle by eventKey presence (not by scoutingRows, which may be empty)
