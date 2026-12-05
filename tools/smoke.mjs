@@ -120,6 +120,19 @@ const STEPS = [
             window.closePrepView();
         }`,
     },
+    // Route screens, each opened on qm1's published track and closed again.
+    ...[
+        ['route inspector', `window.openRouteInspector(doc, '${EVENT}_qm1', {})`, 'window.closeRouteInspector()'],
+        ['full-screen routes', 'window.openRoutesFull(doc, {})', 'window.closeRoutesFull()'],
+        ['watch routes with video', 'window.openRouteWatch(doc, { t: 30 })', 'window.closeRouteWatch()'],
+    ].flatMap(([label, open, close]) => [
+        { name: `${label} (qm1)`, settle: 2000, run: `async () => {
+            const doc = await window.loadMatchTracks('${EVENT}_qm1');
+            if (!doc) throw new Error('no track for qm1');
+            ${open};
+        }` },
+        { name: `close ${label}`, run: `async () => { ${close}; }` },
+    ]),
     tab('switchView', 'homeView'),
 ];
 

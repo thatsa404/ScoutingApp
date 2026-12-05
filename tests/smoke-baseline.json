@@ -1,9 +1,10 @@
 {
   "event": "2026necmp1",
-  "recordedAt": "2026-12-05T19:18:52.685Z",
+  "recordedAt": "2026-12-05T21:00:43.800Z",
   "errors": [
     "boot | console | Failed to load resource: net::ERR_FAILED",
     "boot | console | Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "full-screen routes (qm1) | console | Failed to load resource: net::ERR_FAILED",
     "match detail + match prep (first played qual) | console | Failed to load resource: net::ERR_FAILED",
     "run backtest (dev tab) | console | Failed to load resource: net::ERR_FAILED",
     "select event 2026necmp1 | console | Failed to load resource: net::ERR_FAILED",
@@ -11,7 +12,8 @@
     "switchDetailTab(routes) | console | Failed to load resource: net::ERR_FAILED",
     "switchHomeTab(stream) | console | Failed to load resource: net::ERR_FAILED",
     "switchToolsTab(tracks) | console | Failed to load resource: net::ERR_FAILED",
-    "team detail (first team at the event) | console | Failed to load resource: net::ERR_FAILED"
+    "team detail (first team at the event) | console | Failed to load resource: net::ERR_FAILED",
+    "watch routes with video (qm1) | console | Failed to load resource: net::ERR_FAILED"
   ],
   "texts": {
     "00 boot": "0dd0c43e73f0",
@@ -62,6 +64,12 @@
     "45 switchDetailDataSubTab(scouting)": "a14e36d9da84",
     "46 switchDetailDataSubTab(pit)": "28cdc08788ee",
     "47 match detail + match prep (first played qual)": "f7a5c03e5027",
-    "48 switchView(homeView)": "f71d9ba00f84"
+    "48 route inspector (qm1)": "82827051e339 +3 canvas 8ec96e769833",
+    "49 close route inspector": "f7a5c03e5027",
+    "50 full-screen routes (qm1)": "7e1696287bd0 +1 canvas aac23c8344f0",
+    "51 close full-screen routes": "f7a5c03e5027",
+    "52 watch routes with video (qm1)": "8ceb08f39124 +1 canvas 7ed47cdf6092",
+    "53 close watch routes with video": "f7a5c03e5027",
+    "54 switchView(homeView)": "f71d9ba00f84"
   }
 }
