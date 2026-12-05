@@ -5,8 +5,8 @@ import { destroyChart, replaceChart } from '../../core/charts.js';
 import { db } from '../../core/db.js';
 import { shortKey } from '../../core/nav.js';
 import { routeVideo } from './watch.js';
-import { dataChartVisible } from '../../../main.js';
 import { _loadedEventKey } from './offline-routes.js';
+import { dataChartVisible } from '../scouting/data-tab.js';
 
 export let _rmSub = (() => { try { return localStorage.getItem('rtrackRouteSub') || 'positioning'; } catch { return 'positioning'; } })();
 
