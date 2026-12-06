@@ -21,8 +21,9 @@ import { INSPECT_FAST } from '../../analytics/tracks/inspect.js';
 import { db } from '../../core/db.js';
 import { loadMatchTracks, loadTracksManifest } from './tracks-data.js';
 import { paintOfflineRoutes } from './offline-routes.js';
+import { openRouteInspector } from './inspector.js';
 
-export let _tracksBySpeed = false;
+let _tracksBySpeed = false;
 
 window.toggleTracksBySpeed = () => { _tracksBySpeed = !_tracksBySpeed; renderTracksTab(); };
 
@@ -31,12 +32,12 @@ window.toggleTracksBySpeed = () => { _tracksBySpeed = !_tracksBySpeed; renderTra
 window.inspectMatchAt = async (matchKey, t) => {
     const doc = await loadMatchTracks(matchKey);
     if (!doc) return;
-    window.openRouteInspector(doc, matchKey, { tNow: t });
+    openRouteInspector(doc, matchKey, { tNow: t });
 };
 
 // Match-table filters live at module scope: Refresh, Save and the speed ranking all
 // re-render the whole tab, and a filter that reset each time would be a filter nobody uses.
-export let _trkFilter = { state: 'all', team: '' };
+let _trkFilter = { state: 'all', team: '' };
 
 // v2: the first version saved the tab on EVERY render, so every device already holds
 // 'relay' and would never see the new Curation default.

@@ -9,17 +9,17 @@ import { check1768QueueNotifications, fireNotif } from '../../core/notify.js';
 import { state } from '../../core/state.js';
 import { NEXUS_KEY } from '../../core/env.js';
 import { updateScheduleCountdowns } from './schedule.js';
-import { updateHomeBanner } from '../home/banner.js';
+import { updateHomeBanner, renderLiveEventHome } from '../home/banner.js';
 
-export let _nexusInterval       = null;
+let _nexusInterval       = null;
 
-export let _nexusDirectInterval = null; // direct API polling — runs independently of relay toggle
+let _nexusDirectInterval = null; // direct API polling — runs independently of relay toggle
 
-export let _queueNotifInterval  = null; // periodic fallback for time-based queueing notifications
+let _queueNotifInterval  = null; // periodic fallback for time-based queueing notifications
 
-export let _nexusLastKey        = sessionStorage.getItem('nexusLastKey') || null; // "label|status" dedup key
+let _nexusLastKey        = sessionStorage.getItem('nexusLastKey') || null; // "label|status" dedup key
 
-export let _nexusStatusBarKey   = null; // db match key currently shown in the status bar
+let _nexusStatusBarKey   = null; // db match key currently shown in the status bar
 
 export async function maybeAutoActivateNexus() {
     if (isNexusEnabled()) return;

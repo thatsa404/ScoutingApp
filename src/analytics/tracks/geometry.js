@@ -1,5 +1,5 @@
 // Field geometry for robot tracks: orientation flips, normalisation, camera points, and
-// when autonomous ends in a track file. Pure.
+// when autonomous ends in a track file, and the colour each robot is drawn in. Pure.
 
 // Field metres -> normalized 0-1 on the field image. The mapping ships INSIDE the track
 // file (fieldRectPx / pxPerMeter / imageSize) precisely so the app never needs anything
@@ -73,4 +73,17 @@ export function autoEndOf(doc) {
     // the wrong shape is orphaned.
     const v = doc?.phases?.autoEndT ?? doc?.sampling?.phases?.autoEndT;
     return (typeof v === 'number' && v > 0) ? v : AUTO_END_DEFAULT;
+}
+
+// Three shades per alliance so three robots of one colour stay distinguishable,
+// matching the R1-R3 / B1-B3 intent of _FC in features/tools/field-drawing.js.
+const _TRACK_SHADES = {
+    red:  ['#ef4444', '#f87171', '#b91c1c'],
+    blue: ['#3b82f6', '#60a5fa', '#1d4ed8'],
+};
+
+// One colour per robot: its station's shade, or its index when the station is unknown.
+export function trackColourFor(robot, i) {
+    const set = _TRACK_SHADES[robot.alliance] || ['#9aa0a6'];
+    return set[((robot.station ? robot.station - 1 : i) % set.length + set.length) % set.length];
 }

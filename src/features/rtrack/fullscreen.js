@@ -10,12 +10,12 @@
 
 import { navLayerClosed, navLayerOpen, setStepNav, attachStepSwipe, shortKey, stepTo } from '../../core/nav.js';
 import { autoSpanOf } from '../../analytics/tracks/auto-routines.js';
-import { applyFieldOrientation, _trackFlip, _trackNorm } from '../../analytics/tracks/geometry.js';
-import { routeVideo } from './watch.js';
+import { applyFieldOrientation, _trackFlip, _trackNorm, trackColourFor } from '../../analytics/tracks/geometry.js';
+import { routeVideo, openRouteWatch } from './watch.js';
 import { loadMatchTracks, routeNeighbors } from './tracks-data.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';
 
-export let _fsRoutes = null;
+let _fsRoutes = null;
 
 export function _closeRoutesFullDom() {
     const el = document.getElementById('routesFull');
@@ -32,7 +32,7 @@ export function closeRoutesFull() {
 
 window.closeRoutesFull = closeRoutesFull;
 
-window.openRoutesFull = function (doc, opts = {}) {
+export function openRoutesFull(doc, opts = {}) {
     if (!doc) return;
     _closeRoutesFullDom();      // replacing an open one keeps its history entry
     const title = doc.match?.key || doc.key || 'routes';
@@ -123,7 +123,7 @@ window.openRoutesFull = function (doc, opts = {}) {
     };
 
     el.querySelector('#rfTeams').innerHTML = (doc.robots || []).map((r, k) => {
-        const t = String(r.team), c = window.trackColourFor(r, k);
+        const t = String(r.team), c = trackColourFor(r, k);
         return '<button data-team="' + t + '" style="padding:4px 10px; font-size:12px;'
              + ' border-radius:999px; cursor:pointer; border:1px solid ' + c
              + '; background:transparent; color:' + c + ';">' + t + '</button>';
@@ -179,7 +179,7 @@ window.openRoutesFull = function (doc, opts = {}) {
     // footage. Only points currently drawn count, so a hidden team cannot be hit.
     if (routeVideo(doc)) {
         const inner = el.querySelector('#rfInner');
-        el.querySelector('#rfWatch').onclick = () => window.openRouteWatch(doc, {
+        el.querySelector('#rfWatch').onclick = () => openRouteWatch(doc, {
             t: tNow < tMax ? tNow : null, teams: shown });
         const hitAt = (e) => {
             const r = cv.getBoundingClientRect();
@@ -202,7 +202,7 @@ window.openRoutesFull = function (doc, opts = {}) {
         };
         inner.addEventListener('click', (e) => {
             const h = hitAt(e);
-            if (h) window.openRouteWatch(doc, { t: h.t, teams: shown });
+            if (h) openRouteWatch(doc, { t: h.t, teams: shown });
         });
         inner.addEventListener('mousemove', (e) => {
             const h = hitAt(e);
@@ -243,4 +243,5 @@ window.openRoutesFull = function (doc, opts = {}) {
     };
     document.addEventListener('keydown', onKey);
     navLayerOpen('routesFull', closeRoutesFull, () => !!document.getElementById('routesFull'));
-};
+}
+window.openRoutesFull = openRoutesFull;

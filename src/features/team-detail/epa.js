@@ -1,21 +1,24 @@
 // Team detail, EPA side: the EPA timeline chart ('performance', coloured per event), the
 // current-EPA card, and refreshEPADisplays, which re-renders every EPA/OPR surface after a
 // change. Also per-team match ignores, which rewrite state.activeTBAData.
-// Registers window.setIgnoredMatch, setScoutingIgnore.
+// Also the manual ceiling fit (runManualAnalysis).
+// Registers window.setIgnoredMatch, setScoutingIgnore, runManualAnalysis.
 
 import { state } from '../../core/state.js';
 import { db } from '../../core/db.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';
 import { computeLocalOPR } from '../../analytics/opr.js';
+import { fitExponentialGrowth, getBootstrappedCeiling } from '../../analytics/ceiling.js';
 import { destroyChart, replaceChart } from '../../core/charts.js';
 import { renderMatchesTab } from './matches.js';
 import { renderOverview } from './overview.js';
 import { renderScoutingTab } from './scouting.js';
 import { renderTBADetail } from './tba.js';
-import { renderAtAGlance } from '../home/dashboard.js';
+import { renderAtAGlance, displayTBATeams, displayTeams } from '../home/dashboard.js';
 import { isLocalEpaEnabled, teamHasSbEventData, computeLocalEPA } from '../event/local-epa.js';
 import { renderPickList } from '../picks/picklist.js';
 import { renderDraft } from '../picks/draft.js';
+import { displayScoutingTeams } from '../scouting/data-tab.js';
 
 export function refreshDetailEpaCard(team) {
     const card = document.getElementById('detailEpaCard');
@@ -242,3 +245,79 @@ export function getEventColor(eventKey) {
     }
     return eventColorCache[eventKey];
 }
+
+// The team detail's "Calculate Ceiling" button: fits the ceiling over a chosen match range
+// of the team's EPA timeline, stores it on the team and redraws.
+export async function runManualAnalysis() {
+    if (!state.activeTeamNumber) {
+        console.error("No active team selected.");
+        return;
+    }
+
+    // --- FIX: The Bulletproof Fetch ---
+    // Try it exactly as stored first, then fallback to Integer just in case
+    let team = await db.teams.get(state.activeTeamNumber);
+    if (!team) {
+        team = await db.teams.get(parseInt(state.activeTeamNumber));
+    }
+
+    if (!team) {
+        alert("Error: Could not load team data from database.");
+        return;
+    }
+
+    const startInput = parseInt(document.getElementById('mathStart').value);
+    const endInput = parseInt(document.getElementById('mathEnd').value);
+
+    // Get only the completed matches with EPA
+    const playedMatches = team.rawStatboticsData.filter(m => m.epa?.post);
+
+    // Slice based on match index (1-based for user friendliness)
+    const selection = playedMatches.slice(startInput - 1, endInput);
+    const epaTimeline = selection.map(m => m.epa.post);
+
+    if (epaTimeline.length < 5) {
+        document.getElementById('analysisFeedback').innerText = "❌ Need at least 5 matches in range.";
+        return;
+    }
+
+    document.getElementById('analysisFeedback').innerText = "Calculating...";
+
+    // Run the Math
+    const fitParams = fitExponentialGrowth(epaTimeline);
+    const analysis = getBootstrappedCeiling(epaTimeline);
+
+    // Temporarily store it on the object so the chart can see it
+    team.analysis = analysis;
+    team.analysis.rawParams = fitParams;
+    team.analysis.startIndex = startInput - 1; // Used for chart alignment
+
+    // Update UI Stats
+    document.getElementById('detailStats').innerHTML = `
+        <div style="background:#333; padding:15px; border-radius:8px;">
+            <label style="color:#888; font-size:0.8em;">RANGE CURRENT</label>
+            <div style="font-size:1.5em; font-weight:bold;">${epaTimeline[epaTimeline.length - 1]}</div>
+        </div>
+        <div style="background:#333; padding:15px; border-radius:8px;">
+            <label style="color:#888; font-size:0.8em;">PROJECTED CEILING</label>
+            <div style="font-size:1.5em; font-weight:bold; color:#4ade80;">${analysis.ceiling}</div>
+        </div>
+        <div style="background:#333; padding:15px; border-radius:8px;">
+            <label style="color:#888; font-size:0.8em;">CONFIDENCE</label>
+            <div>${analysis.lowerBound} - ${analysis.upperBound}</div>
+        </div>
+    `;
+
+    // SAVE THE ANALYSIS: This makes the result show up in the main table permanently
+    await db.teams.update(team.teamNumber, {
+        analysis: team.analysis
+    });
+
+    refreshEPADisplays();
+
+    document.getElementById('analysisFeedback').innerText = `✅ Analysis complete for matches ${startInput} to ${Math.min(endInput, playedMatches.length)}.`;
+
+    // Re-draw the chart with the new trendline
+    renderChart(team);
+}
+window.runManualAnalysis = runManualAnalysis;

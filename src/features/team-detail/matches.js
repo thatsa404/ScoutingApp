@@ -9,6 +9,7 @@ import { wlSimulateMatch } from '../../analytics/watchlist.js';
 import { db } from '../../core/db.js';
 import { getGameConfig } from '../../../games/registry.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';
+import { renderWatchList } from '../watchlist/panel.js';
 
 export async function renderWLMatchesTab(teamNumber) {
     if (state.wlMatchesRenderedFor === teamNumber) return;

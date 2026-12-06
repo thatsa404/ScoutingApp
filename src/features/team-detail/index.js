@@ -19,12 +19,14 @@ import { renderTBADetail } from './tba.js';
 import { renderScoutingTab } from './scouting.js';
 import { renderPitTab } from './pit.js';
 import { isLocalEpaEnabled, teamHasSbEventData } from '../event/local-epa.js';
+import { switchView } from '../shell.js';
+import { openMobileTeamProfile } from '../home/team-finder.js';
 
-window.viewTeamDetail = async function (teamNumber, tab = 'overview') {
+export async function viewTeamDetail(teamNumber, tab = 'overview') {
     state.activeTeamNumber = teamNumber;
     const team = await db.teams.get(teamNumber);
     if (!team) {
-        if (window.openMobileTeamProfile) await window.openMobileTeamProfile(encodeURIComponent(String(teamNumber)));
+        await openMobileTeamProfile(encodeURIComponent(String(teamNumber)));
         return;
     }
 
@@ -117,11 +119,12 @@ window.viewTeamDetail = async function (teamNumber, tab = 'overview') {
     }
     switchDetailTab(tab);
 
-    window.switchView('teamDetailView');
+    switchView('teamDetailView');
     pushNavState('teamDetail');
     fitDetailLabel();
     setTeamNav(team).catch(() => {});
-};
+}
+window.viewTeamDetail = viewTeamDetail;
 
 export function fitDetailLabel() {
     const el = document.getElementById('detailTeamLabel');

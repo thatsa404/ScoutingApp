@@ -1,5 +1,5 @@
 // Tools > Dev tab: data-source inspector, local EPA and fusion debug tables, the backtest
-// panel's markup, and test hooks (notifications, stream seek, and a time machine that rolls
+// panel (built by watchlist/backtest.js), and test hooks (notifications, stream seek, and a time machine that rolls
 // the event back to a match number, resetting the state.wl* caches and watchListDirty).
 // Registers window.refreshLocalEPADebug, refreshFusionDebug, devTestNotif,
 // devApplyStreamSeekTest, devResetStreamSeekTest, applyTimeMachineSnapshot.
@@ -11,6 +11,8 @@ import { wlCollectResiduals, wlStd, wlTeamFusionStats } from '../../analytics/wa
 import { state } from '../../core/state.js';
 import { QUIP_TIERS, logFractionToTier } from '../../../teamQuips.js';
 import { buildWLControlsHTML } from '../watchlist/panel.js';
+import { displaySchedule } from '../schedule/schedule.js';
+import { buildBacktestPanelHTML } from '../watchlist/backtest.js';
 
 window.refreshLocalEPADebug = async function () {
     const el = document.getElementById('local-epa-debug-content');
@@ -414,32 +416,7 @@ export async function renderDevTab() {
             </div>
         </details>`;
 
-    const calibrationHtml = `
-        <details style="margin-bottom:16px;border:1px solid #1e293b;border-radius:8px;overflow:hidden;">
-            <summary style="cursor:pointer;color:#e2e8f0;font-weight:700;padding:10px 14px;background:#0f172a;font-size:1em;letter-spacing:0.02em;">
-                Watch List — Model Calibration
-            </summary>
-            <div style="padding:14px;">
-                <p style="color:#94a3b8;font-size:0.85em;line-height:1.6;margin:0 0 14px;">
-                    Tests the simulation model against the current event's played matches.
-                    Each match is predicted using only data from preceding matches — exactly as the model sees it live.
-                    Results show how well the predicted probabilities are calibrated against actual outcomes.
-                </p>
-                <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-                    <label style="color:#94a3b8;font-size:0.84em;white-space:nowrap;font-weight:600;">Event keys</label>
-                    <input id="bt-event-keys" type="text" value="${eventKey}"
-                        placeholder="e.g. 2026necmp1, 2026mane"
-                        style="flex:1;min-width:180px;background:#0f172a;border:1px solid #334155;border-radius:5px;color:#f1f5f9;padding:6px 10px;font-size:0.83em;">
-                    <button onclick="runBacktest()" style="background:#1e3a5f;color:#93c5fd;border:1px solid #2563eb;border-radius:6px;padding:6px 16px;font-size:0.85em;font-weight:600;cursor:pointer;white-space:nowrap;">
-                        Run Backtest
-                    </button>
-                </div>
-                <p style="color:#475569;font-size:0.79em;margin:-2px 0 12px;line-height:1.5;">
-                    Comma-separated. Other events are fetched from TBA + Statbotics and cached for the session.
-                </p>
-                <div id="algo-backtest-results"></div>
-            </div>
-        </details>`;
+    const calibrationHtml = buildBacktestPanelHTML(eventKey);
 
     // ── Quip Tier Breakdown ─────────────────────────────────────────────────
     const quipsEnabled = localStorage.getItem('quipsEnabled') === 'true';
@@ -800,5 +777,5 @@ window.applyTimeMachineSnapshot = async function () {
         `Re-sync OPR, TBA Matches, and Statbotics to restore live data.</span>`;
 
     // Re-render the schedule so data-predicted-time attributes reflect the new timestamps
-    await window.displaySchedule();
+    await displaySchedule();
 };

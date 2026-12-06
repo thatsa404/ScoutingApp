@@ -10,14 +10,16 @@ import { state } from '../../core/state.js';
 import { getGameConfig } from '../../../games/registry.js';
 import { getEffectiveThresholds } from '../../analytics/watchlist.js';
 import { getScoutingSource, getPitSource } from '../../api/sheets.js';
-import { renderScoutingSection } from './data-tab.js';
+import { renderScoutingSection, displayScoutingTeams } from './data-tab.js';
 import { updateNexusUI, maybeAutoActivateNexus, startNexusDirectPolling } from '../schedule/nexus-live.js';
-import { renderAtAGlance } from '../home/dashboard.js';
+import { renderAtAGlance, displayTBATeams, displayTeams } from '../home/dashboard.js';
 import { updateAppEventKey } from '../event/selector.js';
 import { _fetchAndStoreWebcasts } from '../event/sync.js';
 import { updateLocalEpaUI } from '../event/local-epa.js';
 import { renderPickList } from '../picks/picklist.js';
 import { renderDraft } from '../picks/draft.js';
+import { displaySchedule } from '../schedule/schedule.js';
+import { computeScoutingFusion } from './fusion.js';
 
 // Imports a parsed archive bundle into localStorage + IndexedDB.
 // Returns a summary string.
@@ -149,7 +151,7 @@ export async function checkEventArchive(eventKey) {
     }
 }
 
-window.loadEventArchive = async function (eventKey) {
+export async function loadEventArchive(eventKey) {
     if (!eventKey) eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
     if (!eventKey) { alert('No event key — type one in the Event Key field first.'); return; }
 
@@ -220,7 +222,8 @@ window.loadEventArchive = async function (eventKey) {
     } catch (err) {
         if (hint) hint.innerHTML = `<span style="color:#ef4444;font-size:0.82em;">Error: ${err.message}</span>`;
     }
-};
+}
+window.loadEventArchive = loadEventArchive;
 
 export function _recordLocalArchive(eventKey, archiveType) {
     const reg = JSON.parse(localStorage.getItem('localArchiveRegistry') || '{}');

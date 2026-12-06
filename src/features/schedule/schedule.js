@@ -9,8 +9,10 @@ import { state } from '../../core/state.js';
 import { mobileTeamChip } from '../../ui/team-chips.js';
 import { db } from '../../core/db.js';
 import { _nexusStatusBadge } from './nexus-live.js';
-import { updateHomeBanner } from '../home/banner.js';
+import { updateHomeBanner, renderLiveEventHome } from '../home/banner.js';
 import { showWatchListStale } from '../watchlist/panel.js';
+import { viewMatchDetail } from './match-detail.js';
+import { renderBracketTab } from './bracket.js';
 
 export function renderMobileScheduleCards(matches) {
     const host = document.getElementById('mobileScheduleCards');
@@ -59,7 +61,7 @@ export function renderMobileScheduleCards(matches) {
     }).join('');
 }
 
-window.displaySchedule = async function () {
+export async function displaySchedule() {
     const body = document.getElementById('scheduleBody');
     if (!body) return;
 
@@ -187,9 +189,10 @@ window.displaySchedule = async function () {
     _scheduleCountdownInterval = setInterval(updateScheduleCountdowns, 1_000);
     updateHomeBanner();
     if (document.getElementById('home-tab-live')?.style.display !== 'none') renderLiveEventHome();
-};
+}
+window.displaySchedule = displaySchedule;
 
-export let _scheduleCountdownInterval = null;
+let _scheduleCountdownInterval = null;
 
 export function updateScheduleCountdowns() {
     const now = Math.floor(Date.now() / 1000);
@@ -218,7 +221,7 @@ export function updateScheduleCountdowns() {
             td.removeAttribute('data-unscored-time');
             td.style.cssText += ';cursor:pointer;text-align:center;color:#64748b;font-style:normal;';
             td.textContent = '⏩';
-            td.onclick = () => window.viewMatchDetail(key);
+            td.onclick = () => viewMatchDetail(key);
         }
     });
 }

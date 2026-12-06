@@ -83,7 +83,7 @@ export function findStreamForMatch(match, webcasts) {
 
 export const _YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
-export let _ytApi = null;
+let _ytApi = null;
 
 export function loadYTApi() {
     if (window.YT?.Player) return Promise.resolve(window.YT);

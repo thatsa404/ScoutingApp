@@ -220,13 +220,13 @@ export function renderJobLines(jobs) {
 // The detected-match set the agent last reported, as suffixes per event. Cached at module
 // scope because the match table and the control panel are rendered by different functions
 // from the same /index pass, and the table must not re-fetch the status document per row.
-export let _agentDetected = {};
+let _agentDetected = {};
 
 // The event the auto-tracker is actually processing, from the agent's heartbeat. Used to
 // scope the gallery queue when nobody has typed an event key -- which is the normal state
 // of a phone picked up at an event, and the state in which listing every event the season
 // ever produced a bundle for is least useful.
-export let _agentEvent = null;
+let _agentEvent = null;
 
 // The whole status document from the last fetch. The /index metadata that drives the
 // heartbeat strip carries only a handful of summary fields -- the worker never copies
@@ -329,7 +329,7 @@ export function relayLiveParts(agent, eventKey) {
 // were ever scarce.
 export const RELAY_PANEL_REFRESH_MS = 20000;
 
-export let _relayPanelTimer = null;
+let _relayPanelTimer = null;
 
 export function startRelayPanelRefresh(relay) {
     clearInterval(_relayPanelTimer);

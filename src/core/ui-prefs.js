@@ -1,6 +1,6 @@
 // Per-device UI preferences: split/standard mode, light/dark colour mode, config panel,
-// team quips, and positioning of the mobile tab bars. setUIMode and
-// toggleQuipsEnabled stay in main.js until the screens they refresh move.
+// team quips, and positioning of the mobile tab bars. setUIMode and switchHomeTab are
+// called through window.* on purpose: core must not import features.
 
 import { getTeamQuip } from '../../teamQuips.js';
 

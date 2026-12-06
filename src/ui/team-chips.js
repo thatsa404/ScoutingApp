@@ -1,6 +1,7 @@
 // Team presentation shared by many screens: tier badges and colours, our-team star,
 // EPA rank tiers, and mobile team chips with long-press (initTeamChips registers the
-// listeners once at startup).
+// listeners once at startup). Long-press calls window.highlightTeam (schedule/match-prep)
+// through window on purpose: shared UI must not import features.
 
 import { escapeMobileText } from '../core/format.js';
 
@@ -51,7 +52,7 @@ export const CHIP_LONG_PRESS_MS = 500;
 
 export const CHIP_MOVE_CANCEL_PX = 10;
 
-export let _chipPressTimer = null, _chipPressXY = null, _chipSuppressClick = false;
+let _chipPressTimer = null, _chipPressXY = null, _chipSuppressClick = false;
 
 export function _chipPressStart(e) {
     const chip = e.target.closest('.mobile-team-chip');

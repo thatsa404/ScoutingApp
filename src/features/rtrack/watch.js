@@ -15,7 +15,7 @@
 // second; between refreshes it is extrapolated at the playback rate. Close enough to
 // follow a robot, and "Routes off" drops the routes when buffering makes them disagree.
 
-import { _camPoints, _trackFlip, _trackNorm } from '../../analytics/tracks/geometry.js';
+import { _camPoints, _trackFlip, _trackNorm, trackColourFor } from '../../analytics/tracks/geometry.js';
 import { navLayerClosed, navLayerOpen } from '../../core/nav.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';
 import { _YT_ID_RE, loadYTApi } from '../schedule/video.js';
@@ -59,7 +59,7 @@ export function renderCameraRoutes(canvas, doc, opts = {}) {
     const labels = [];
     doc.robots.forEach((r, i) => {
         if (opts.teams && !opts.teams.has(String(r.team))) return;
-        const col = window.trackColourFor(r, i);
+        const col = trackColourFor(r, i);
         const gaps = r.gaps || [];
         const pts = _camPoints(r).filter(s => s.t >= lo && s.t <= hi);
         if (!pts.length) return;
@@ -96,7 +96,7 @@ export function renderCameraRoutes(canvas, doc, opts = {}) {
     return hits;
 }
 
-export let _watchTeardown = null;
+let _watchTeardown = null;
 
 export function _closeRouteWatchDom() {
     if (_watchTeardown) { try { _watchTeardown(); } catch {} _watchTeardown = null; }
@@ -117,7 +117,7 @@ window.closeRouteWatch = closeRouteWatch;
  * The video beside its routes. opts: { t: match time to open at (null = just before
  * auto), teams: Set of teams to show }.
  */
-window.openRouteWatch = function (doc, opts = {}) {
+export function openRouteWatch(doc, opts = {}) {
     const vid = routeVideo(doc);
     if (!doc || !vid) return;
     _closeRouteWatchDom();
@@ -223,7 +223,7 @@ window.openRouteWatch = function (doc, opts = {}) {
     el.querySelector('#rwClose').onclick = closeRouteWatch;
 
     el.querySelector('#rwTeams').innerHTML = (doc.robots || []).map((r, k) => {
-        const t = String(r.team), c = window.trackColourFor(r, k);
+        const t = String(r.team), c = trackColourFor(r, k);
         return `<button data-team="${t}" style="padding:4px 10px; font-size:12px; border-radius:999px;
                 cursor:pointer; border:1px solid ${c}; background:transparent; color:${c};">${t}</button>`;
     }).join('');
@@ -311,4 +311,5 @@ window.openRouteWatch = function (doc, opts = {}) {
     };
     setView(view);
     navLayerOpen('routeWatch', closeRouteWatch, () => !!document.getElementById('routeWatch'));
-};
+}
+window.openRouteWatch = openRouteWatch;

@@ -5,10 +5,12 @@
 
 import { syncRoutesForOffline } from '../rtrack/offline-routes.js';
 import { EVENT_SOURCES as SCOUTING_SOURCES, getGameConfig } from '../../../games/registry.js';
-import { findArchiveUrl, updateOBEStatus } from '../scouting/archive.js';
+import { findArchiveUrl, updateOBEStatus, loadEventArchive } from '../scouting/archive.js';
 import { renderScoutingSection } from '../scouting/data-tab.js';
 import { state } from '../../core/state.js';
 import { _silentClearEvent } from './clear.js';
+import { renderTeamFinder } from '../home/team-finder.js';
+import { renderLiveEventHome } from '../home/banner.js';
 
 export function updateAppEventKey(eventKey) {
     const subtitle = document.getElementById('headerSubtitle');
@@ -153,7 +155,7 @@ window.selectPresetEvent = async function (key) {
     // Auto-load archive if one exists for this event
     const hint = document.getElementById('archiveHint');
     if (hint) hint.innerHTML = `<span style="color:#64748b;font-size:0.82em;">Checking for archive…</span>`;
-    await window.loadEventArchive(key);
+    await loadEventArchive(key);
 };
 
 window.selectCustomEvent = function () {

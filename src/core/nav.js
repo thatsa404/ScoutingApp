@@ -1,6 +1,8 @@
 // Navigation helpers: match ordering, previous/next steppers in the team, match and
 // route headers, back-button layers (history.pushState), and the split-view right
-// panel stack. switchView itself stays in main.js until the screens it renders move.
+// panel stack.
+// Calls up into screens (switchView, viewTeamDetail, viewMatchDetail, the match-detail
+// and lightbox closers) go through window.* on purpose: core must not import features.
 // Window handlers: goBack, pushNavState and friends as defined below.
 
 import { db } from './db.js';
@@ -92,7 +94,7 @@ export function attachStepSwipe(el, getNav) {
 }
 
 // A second tap while one step is still loading is ignored, not queued.
-export let _stepBusy = false;
+let _stepBusy = false;
 
 export async function stepTo(fn) {
     if (_stepBusy) return;
@@ -100,9 +102,9 @@ export async function stepTo(fn) {
     try { await fn(); } finally { _stepBusy = false; }
 }
 
-export let _teamNav = null;
+let _teamNav = null;
 
-export let _matchNav = null;
+let _matchNav = null;
 
 export async function setTeamNav(team) {
     const host = document.getElementById('detailNav');
@@ -154,7 +156,7 @@ export async function setMatchNav(match) {
 //          entry so Back is not wasted
 export const _navLayers = [];       // [{ id, close, isOpen, viaBack }], oldest first
 
-export let _navExpectPop = false;   // the next popstate is OUR history.back(), not the user's
+let _navExpectPop = false;   // the next popstate is OUR history.back(), not the user's
 
 export function navLayerOpen(id, close, isOpen = () => true) {
     const have = _navLayers.find(l => l.id === id);
@@ -189,7 +191,7 @@ export function navLayerBack() {
     return false;
 }
 
-window.updateDetailBackButton = function () {
+export function updateDetailBackButton() {
     const btn = document.getElementById('detailBackBtn');
     if (!btn) return;
 
@@ -201,7 +203,8 @@ window.updateDetailBackButton = function () {
     } else {
         btn.innerText = '← Back';
     }
-};
+}
+window.updateDetailBackButton = updateDetailBackButton;
 
 window.goBack = function () {
     if (document.body.classList.contains('split-ui')) {

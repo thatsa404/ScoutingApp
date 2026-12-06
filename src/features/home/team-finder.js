@@ -6,12 +6,14 @@
 import { db } from '../../core/db.js';
 import { escapeMobileText } from '../../core/format.js';
 import { OWN_TEAM } from '../../ui/team-chips.js';
+import { viewTeamDetail } from '../team-detail/index.js';
+import { switchView } from '../shell.js';
 
 window.openTeamFinder = function () {
-    window.switchView('teamFinderView');
+    switchView('teamFinderView');
 };
 
-window.renderTeamFinder = async function (query = '') {
+export async function renderTeamFinder(query = '') {
     const host = document.getElementById('teamFinderResults');
     if (!host) return;
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase() || '';
@@ -52,13 +54,14 @@ window.renderTeamFinder = async function (query = '') {
             <span class="team-finder-metric">${escapeMobileText(metric)}</span>
         </button>`;
     }).join('');
-};
+}
+window.renderTeamFinder = renderTeamFinder;
 
-window.openMobileTeamProfile = async function (encodedTeamNumber) {
+export async function openMobileTeamProfile(encodedTeamNumber) {
     const teamNumber = decodeURIComponent(String(encodedTeamNumber));
     const team = await db.teams.get(parseInt(teamNumber, 10));
     if (team) {
-        await window.viewTeamDetail(parseInt(teamNumber, 10), 'overview');
+        await viewTeamDetail(parseInt(teamNumber, 10), 'overview');
         return;
     }
     const [tba, matches] = await Promise.all([
@@ -86,7 +89,8 @@ window.openMobileTeamProfile = async function (encodedTeamNumber) {
         <h3 style="margin:18px 0 8px;">Recent matches</h3>${history || '<p style="color:#94a3b8;">No matches for this team are cached.</p>'}
         <a href="https://www.thebluealliance.com/team/${encodeURIComponent(teamNumber)}" target="_blank" rel="noopener" style="display:inline-flex;margin-top:14px;color:#93c5fd;">Team details on TBA ↗</a>`;
     overlay.style.display = 'flex';
-};
+}
+window.openMobileTeamProfile = openMobileTeamProfile;
 
 window.closeMobileTeamQuickView = function () {
     const overlay = document.getElementById('mobileTeamQuickView');

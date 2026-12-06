@@ -12,6 +12,7 @@ import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { deduplicateTeamRows, refilteredFusedStats } from '../scouting/fusion.js';
 import { fetchTBA } from '../../api/tba.js';
 import { isLocalEpaEnabled, teamHasSbEventData, localEpaBadge } from '../event/local-epa.js';
+import { openLightbox } from '../schedule/match-detail.js';
 
 export const PHOTO_STYLE = 'width:220px; min-width:220px; height:auto; max-height:320px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a; display:block;';
 
@@ -241,7 +242,7 @@ export async function fetchAndCacheTeamPhoto(teamNumber, photoElId, year) {
             img.src = dataUrl;
             img.alt = `Team ${teamNumber}`;
             img.style.cssText = PHOTO_STYLE + ' cursor:zoom-in; flex-shrink:0;';
-            img.onclick = () => window.openLightbox(dataUrl);
+            img.onclick = () => openLightbox(dataUrl);
             img.onerror = () => img.style.display = 'none';
             el.replaceWith(img);
         }

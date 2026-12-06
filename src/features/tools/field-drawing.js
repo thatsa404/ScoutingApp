@@ -8,21 +8,21 @@
 // event. The canvas fills the wrapper via CSS (inset:0 100%/100%) and its buffer
 // is sized to the image rendered dimensions. Coordinate mapping is always fresh —
 // no timing-sensitive JS positioning that can fail mid-fullscreen-transition.
-export let fieldStrokes       = [];
+let fieldStrokes       = [];
 
-export let fieldDrawing       = false;
+let fieldDrawing       = false;
 
-export let fieldCurrentStroke = [];
+let fieldCurrentStroke = [];
 
-export let fieldCanvas        = null;
+let fieldCanvas        = null;
 
-export let fieldCtx           = null;
+let fieldCtx           = null;
 
-export let fieldActiveYear    = null;
+let fieldActiveYear    = null;
 
-export let fieldDrawMode      = false;
+let fieldDrawMode      = false;
 
-export let fieldColor         = '#f8fafc'; // white default
+let fieldColor         = '#f8fafc'; // white default
 
 // Match prep radar palette (R1-R3 red shades, B1-B3 blue shades) + white
 export const _FC = [

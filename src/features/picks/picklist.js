@@ -12,9 +12,9 @@ import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { deduplicateTeamRows, refilteredFusedStats } from '../scouting/fusion.js';
 import { localEpaBadge } from '../event/local-epa.js';
 
-export let pickListSortCol = 'composite';
+let pickListSortCol = 'composite';
 
-export let pickListSortDir = 1; // 1 = descending (default for all columns)
+let pickListSortDir = 1; // 1 = descending (default for all columns)
 
 window.sortPickListBy = function (col) {
     if (pickListSortCol === col) {

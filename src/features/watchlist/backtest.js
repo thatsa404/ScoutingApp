@@ -1,6 +1,7 @@
 // Watch-list model backtest (panel in Tools > Dev): replays the win-probability model match by
 // match over one or more events (others fetched from TBA + Statbotics), reports calibration
-// and offers a beta for applyWLCalibration. Reads state.wlCalibrationBeta.
+// and offers a beta for applyWLCalibration. Also builds the panel's markup.
+// Reads state.wlCalibrationBeta.
 // Registers window.runBacktest, toggleAlgoSection.
 
 import { fetchTBA } from '../../api/tba.js';
@@ -61,10 +62,41 @@ export async function btFetchEventData(eventKey) {
     return result;
 }
 
+// The backtest panel shown in Tools > Dev: event-key input, Run button, and the
+// #algo-backtest-results host that runBacktest fills.
+export function buildBacktestPanelHTML(eventKey) {
+    return `
+        <details style="margin-bottom:16px;border:1px solid #1e293b;border-radius:8px;overflow:hidden;">
+            <summary style="cursor:pointer;color:#e2e8f0;font-weight:700;padding:10px 14px;background:#0f172a;font-size:1em;letter-spacing:0.02em;">
+                Watch List — Model Calibration
+            </summary>
+            <div style="padding:14px;">
+                <p style="color:#94a3b8;font-size:0.85em;line-height:1.6;margin:0 0 14px;">
+                    Tests the simulation model against the current event's played matches.
+                    Each match is predicted using only data from preceding matches — exactly as the model sees it live.
+                    Results show how well the predicted probabilities are calibrated against actual outcomes.
+                </p>
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+                    <label style="color:#94a3b8;font-size:0.84em;white-space:nowrap;font-weight:600;">Event keys</label>
+                    <input id="bt-event-keys" type="text" value="${eventKey}"
+                        placeholder="e.g. 2026necmp1, 2026mane"
+                        style="flex:1;min-width:180px;background:#0f172a;border:1px solid #334155;border-radius:5px;color:#f1f5f9;padding:6px 10px;font-size:0.83em;">
+                    <button onclick="runBacktest()" style="background:#1e3a5f;color:#93c5fd;border:1px solid #2563eb;border-radius:6px;padding:6px 16px;font-size:0.85em;font-weight:600;cursor:pointer;white-space:nowrap;">
+                        Run Backtest
+                    </button>
+                </div>
+                <p style="color:#475569;font-size:0.79em;margin:-2px 0 12px;line-height:1.5;">
+                    Comma-separated. Other events are fetched from TBA + Statbotics and cached for the session.
+                </p>
+                <div id="algo-backtest-results"></div>
+            </div>
+        </details>`;
+}
+
 // Backtest the win-probability model across one or more event keys.
 // For each match i within an event, predicts using only matches 0..i-1 (forward simulation).
 // The current event is read from IndexedDB; all others are fetched from TBA + Statbotics.
-window.runBacktest = async function () {
+export async function runBacktest() {
     const resultsEl = document.getElementById('algo-backtest-results');
     if (!resultsEl) return;
 
@@ -299,7 +331,8 @@ window.runBacktest = async function () {
             The bar shows a 95% Wilson CI (shaded) with the actual win rate (solid tick) and expected midpoint (gray tick).
             ✓ = the expected midpoint falls inside the CI. Spiegelhalter Z and β are invariant to this folding.
         </p>`;
-};
+}
+window.runBacktest = runBacktest;
 
 window.toggleAlgoSection = function (id) {
     const body  = document.getElementById(id);

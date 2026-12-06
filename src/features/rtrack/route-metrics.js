@@ -8,11 +8,12 @@ import { DV_MIN_SEEN_S, DV_MOVING, DV_TRIP_MIN, drivingTeams } from '../../analy
 import { destroyChart, replaceChart } from '../../core/charts.js';
 import { db } from '../../core/db.js';
 import { shortKey } from '../../core/nav.js';
-import { routeVideo } from './watch.js';
+import { routeVideo, openRouteWatch } from './watch.js';
 import { _loadedEventKey } from './offline-routes.js';
 import { dataChartVisible } from '../scouting/data-tab.js';
+import { openRoutesFull } from './fullscreen.js';
 
-export let _rmSub = (() => { try { return localStorage.getItem('rtrackRouteSub') || 'positioning'; } catch { return 'positioning'; } })();
+let _rmSub = (() => { try { return localStorage.getItem('rtrackRouteSub') || 'positioning'; } catch { return 'positioning'; } })();
 
 export const _rmSort = { positioning: { col: 'nearOpp', dir: -1 }, defense: { col: 'score', dir: -1 }, driving: { col: 'top', dir: -1 } };
 
@@ -60,7 +61,7 @@ export const RM_INTRO = {
 
 export const RM_CAVEAT = `All numbers come from tracked routes: a robot misidentified for a stretch carries its numbers to the wrong team (about 4% of route time on curated matches), and anything the camera cannot see is left out. Treat teams with fewer than 3 matches (amber dot) as indicative.`;
 
-export let _dfMemo = { key: null, list: null, drive: null, docs: 0, ev: null };
+let _dfMemo = { key: null, list: null, drive: null, docs: 0, ev: null };
 
 export async function renderRouteMetricsTab() {
     const host = document.getElementById('routeMetricsHost');
@@ -220,8 +221,8 @@ export function _rmTable(sub, list) {
             e.stopPropagation();
             const m = ms[Number(b.dataset.i)];
             const teams = new Set([r.team, ...(m.target ? [m.target] : [])]);
-            if (routeVideo(m.doc)) window.openRouteWatch(m.doc, { t: m.t, teams });
-            else window.openRoutesFull(m.doc, { teams, tNow: m.t + m.dur });
+            if (routeVideo(m.doc)) openRouteWatch(m.doc, { t: m.t, teams });
+            else openRoutesFull(m.doc, { teams, tNow: m.t + m.dur });
         });
     });
 }

@@ -12,7 +12,7 @@ window.saveNexusEventKeyOverride = function () {
     else localStorage.removeItem('nexusEventKeyOverride');
 };
 
-export let _bracketMode = localStorage.getItem('bracketMode') || 'bracket';
+let _bracketMode = localStorage.getItem('bracketMode') || 'bracket';
 
 window.setBracketMode = function (mode) {
     _bracketMode = mode;
@@ -22,7 +22,7 @@ window.setBracketMode = function (mode) {
     window.renderBracketTab();
 };
 
-window.renderBracketTab = async function () {
+export async function renderBracketTab() {
     const container = document.getElementById('bracket-content');
     if (!container) return;
 
@@ -169,7 +169,8 @@ window.renderBracketTab = async function () {
     } else {
         _renderBracketVisual(container, matchMap, nowQueuing, nexusKeyNote, dataSource);
     }
-};
+}
+window.renderBracketTab = renderBracketTab;
 
 export function _renderBracketList(container, entries, nowQueuing, nexusKeyNote, dataSource, isNonStandard) {
     const ROUND_LABEL = {

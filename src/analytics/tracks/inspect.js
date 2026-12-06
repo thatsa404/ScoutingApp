@@ -1,6 +1,8 @@
 // Route inspection: per-robot motion series and suspect segments (jumps, too-fast moves)
 // for the route inspector. Pure.
 
+import { trackColourFor } from './geometry.js';
+
 //
 // Where to look before asking for follow-up curation. An identity swap is usually a
 // place where a route does something no robot can: the 1 s average speed spikes past
@@ -88,7 +90,7 @@ export function inspectSeries(doc) {
                 jumps.push({ t0: a.t, t1: b.t, d, mps: d / dt });
         }
         const labels = (doc.curatorLabels || []).filter(m => String(m.team) === String(r.team));
-        return { team: String(r.team), colour: window.trackColourFor(r, i), speed, interp, seen,
+        return { team: String(r.team), colour: trackColourFor(r, i), speed, interp, seen,
                  breaks: (r.gaps || []).filter(g => g.reason && g.reason !== 'unobserved'),
                  jumps, labels };
     });

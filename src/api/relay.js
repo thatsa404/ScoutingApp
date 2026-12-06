@@ -22,7 +22,7 @@ export function relayUrl() {
 // Routes tab loads a whole event at a time -- 25 matches would be 25 identical
 // requests. Memoised for a few seconds, which is long enough to cover one render and
 // short enough that a freshly published match shows up on the next interaction.
-export let _relayIdx = null, _relayIdxAt = 0;
+let _relayIdx = null, _relayIdxAt = 0;
 
 export const OFFLINE_RELAY_IDX = 'rtrackRelayIdxCache';
 

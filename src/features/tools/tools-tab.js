@@ -10,7 +10,7 @@ import { renderDraft, renderAlliancesTab } from '../picks/draft.js';
 
 export let currentToolsTab = 'picklist';
 
-window.switchToolsTab = function (tab) {
+export function switchToolsTab(tab) {
     currentToolsTab = tab;
     if (tab !== 'tracks') navLayerClosed('galleryReview');
     // Order must match the buttons in #toolsTabs — the .active toggle below is by index.
@@ -27,4 +27,5 @@ window.switchToolsTab = function (tab) {
     if (tab === 'alliances') renderAlliancesTab();
     if (tab === 'tracks') renderTracksTab();
     if (tab === 'dev') renderDevTab();
-};
+}
+window.switchToolsTab = switchToolsTab;

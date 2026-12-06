@@ -25,11 +25,11 @@ export const DRAFT_ALLIANCE_COLORS = [
     { solid: '#ec4899', bg: 'rgba(236,72,153,0.10)' },
 ];
 
-export let draftRPRankedTeams = [];
+let draftRPRankedTeams = [];
 
-export let draftHistory = [];
+let draftHistory = [];
 
-export let draftMode = localStorage.getItem('draftMode') || 'mock';
+let draftMode = localStorage.getItem('draftMode') || 'mock';
 
 export function loadDraftWeights() {
     try {
@@ -39,11 +39,11 @@ export function loadDraftWeights() {
     return { scout: 50, statbotics: 25, opr: 25 };
 }
 
-export let draftWeights = loadDraftWeights();
+let draftWeights = loadDraftWeights();
 
-export let draftNumAlliances = Math.max(2, parseInt(localStorage.getItem('draftNumAlliances')) || 8);
+let draftNumAlliances = Math.max(2, parseInt(localStorage.getItem('draftNumAlliances')) || 8);
 
-export let draftPicksPerAlliance = Math.max(1, parseInt(localStorage.getItem('draftPicksPerAlliance')) || 2);
+let draftPicksPerAlliance = Math.max(1, parseInt(localStorage.getItem('draftPicksPerAlliance')) || 2);
 
 window.saveDraftConfig = function () {
     draftNumAlliances = Math.max(2, Math.min(16, parseInt(document.getElementById('draftNumAlliances')?.value) || 8));
@@ -131,11 +131,11 @@ export function buildDraftPickedSet(alliances) {
     return s;
 }
 
-export function draftFillCaptain(state) {
-    if (state.currentRound !== 1 || state.currentAlliance >= draftNumAlliances) return;
-    const a = state.alliances[state.currentAlliance];
+export function draftFillCaptain(draft) {
+    if (draft.currentRound !== 1 || draft.currentAlliance >= draftNumAlliances) return;
+    const a = draft.alliances[draft.currentAlliance];
     if (a.captain !== null) return;
-    const picked = buildDraftPickedSet(state.alliances);
+    const picked = buildDraftPickedSet(draft.alliances);
     const next = draftRPRankedTeams.find(tn => !picked.has(String(tn)));
     if (next != null) a.captain = String(next);
 }
@@ -185,43 +185,43 @@ window.draftUndo = function () {
 
 window.draftPick = function (teamNumber) {
     const tn = String(teamNumber);
-    const state = loadDraftState() || freshDraftState();
+    const draft = loadDraftState() || freshDraftState();
     const N = draftNumAlliances;
     const P = draftPicksPerAlliance;
-    if (state.currentAlliance >= N || state.currentAlliance < 0) return;
-    if (buildDraftPickedSet(state.alliances).has(tn)) return;
-    draftHistory.push(JSON.stringify(state));
-    const a = state.alliances[state.currentAlliance];
-    const pickIdx = state.currentRound - 1;
+    if (draft.currentAlliance >= N || draft.currentAlliance < 0) return;
+    if (buildDraftPickedSet(draft.alliances).has(tn)) return;
+    draftHistory.push(JSON.stringify(draft));
+    const a = draft.alliances[draft.currentAlliance];
+    const pickIdx = draft.currentRound - 1;
     if (!a.captain || a.picks[pickIdx] !== null) return;
     a.picks[pickIdx] = tn;
 
-    const forward = (state.currentRound % 2 === 1);
+    const forward = (draft.currentRound % 2 === 1);
     if (forward) {
-        state.currentAlliance++;
-        if (state.currentAlliance >= N) {
-            if (state.currentRound >= P) {
-                state.currentAlliance = N; // done
+        draft.currentAlliance++;
+        if (draft.currentAlliance >= N) {
+            if (draft.currentRound >= P) {
+                draft.currentAlliance = N; // done
             } else {
-                state.currentRound++;
-                state.currentAlliance = N - 1; // start backward
+                draft.currentRound++;
+                draft.currentAlliance = N - 1; // start backward
             }
-        } else if (state.currentRound === 1) {
-            draftFillCaptain(state);
+        } else if (draft.currentRound === 1) {
+            draftFillCaptain(draft);
         }
     } else {
-        state.currentAlliance--;
-        if (state.currentAlliance < 0) {
-            if (state.currentRound >= P) {
-                state.currentAlliance = -1; // done
+        draft.currentAlliance--;
+        if (draft.currentAlliance < 0) {
+            if (draft.currentRound >= P) {
+                draft.currentAlliance = -1; // done
             } else {
-                state.currentRound++;
-                state.currentAlliance = 0; // start forward
-                draftFillCaptain(state);
+                draft.currentRound++;
+                draft.currentAlliance = 0; // start forward
+                draftFillCaptain(draft);
             }
         }
     }
-    saveDraftState(state);
+    saveDraftState(draft);
     renderDraft();
 };
 
@@ -463,14 +463,14 @@ export async function renderDraft() {
     const TIER_CLR = { S: '#f59e0b', A: '#4ade80', B: '#a855f7', C: '#64748b' };
 
     // Load/init state; auto-fill first captain
-    let state = loadDraftState() || freshDraftState();
-    draftFillCaptain(state);
-    saveDraftState(state);
+    let draft = loadDraftState() || freshDraftState();
+    draftFillCaptain(draft);
+    saveDraftState(draft);
 
-    const picked = buildDraftPickedSet(state.alliances);
+    const picked = buildDraftPickedSet(draft.alliances);
     const isReal = draftMode === 'real';
-    const isDone = isReal || state.currentAlliance >= draftNumAlliances || state.currentAlliance < 0;
-    const isUser = !isDone && state.alliances[state.currentAlliance]?.captain !== null;
+    const isDone = isReal || draft.currentAlliance >= draftNumAlliances || draft.currentAlliance < 0;
+    const isUser = !isDone && draft.alliances[draft.currentAlliance]?.captain !== null;
 
     // Sync mode toggle appearance and control visibility
     const mockBtn = document.getElementById('draftModeMockBtn');
@@ -491,8 +491,8 @@ export async function renderDraft() {
             statusEl.textContent = 'Draft complete.';
         } else if (isUser) {
             const ordinals = ['1st','2nd','3rd','4th','5th'];
-            const which = (ordinals[state.currentRound - 1] || `${state.currentRound}th`) + ' pick';
-            statusEl.textContent = `Alliance ${state.currentAlliance + 1} selecting ${which} — click a team →`;
+            const which = (ordinals[draft.currentRound - 1] || `${draft.currentRound}th`) + ' pick';
+            statusEl.textContent = `Alliance ${draft.currentAlliance + 1} selecting ${which} — click a team →`;
         } else {
             statusEl.textContent = 'Filling captain…';
         }
@@ -524,12 +524,12 @@ export async function renderDraft() {
         </tr>`;
     }
 
-    allianceBody.innerHTML = state.alliances.map((a, i) => {
+    allianceBody.innerHTML = draft.alliances.map((a, i) => {
         const { solid, bg } = DRAFT_ALLIANCE_COLORS[i % DRAFT_ALLIANCE_COLORS.length];
-        const isActive = !isDone && state.currentAlliance === i;
+        const isActive = !isDone && draft.currentAlliance === i;
         const rowBg = isActive ? bg : (i % 2 ? '#080d16' : '#0f172a');
         const leftBorder = isActive ? `box-shadow:inset 3px 0 0 ${solid};` : '';
-        const activePickIdx = isActive ? state.currentRound - 1 : -1;
+        const activePickIdx = isActive ? draft.currentRound - 1 : -1;
         const cell = (content, active) =>
             `<td style="padding:11px 10px;border-bottom:1px solid #1e293b;text-align:center;` +
             (active ? `outline:1px dashed ${solid};outline-offset:-3px;` : '') + `">${content}</td>`;

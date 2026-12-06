@@ -9,15 +9,17 @@ import { pushCurrentRightPanel, pushNavState, setMatchNav, popRightPanel } from 
 import { getGameConfig, resultRP } from '../../../games/registry.js';
 import { findStreamForMatch, ytSpeedBar } from './video.js';
 import { loadMatchTracks } from '../rtrack/tracks-data.js';
-import { routeVideo } from '../rtrack/watch.js';
-import { applyFieldOrientation } from '../../analytics/tracks/geometry.js';
+import { routeVideo, openRouteWatch } from '../rtrack/watch.js';
+import { applyFieldOrientation, trackColourFor } from '../../analytics/tracks/geometry.js';
 import { autoSpanOf } from '../../analytics/tracks/auto-routines.js';
 import { renderFieldRoutes, _trackSizeCanvas } from '../rtrack/field-render.js';
 import { galleryEsc } from '../../core/format.js';
 import { INSPECT_FRAME_S } from '../../analytics/tracks/inspect.js';
 import { relayUrl, relayAgents, _relayIndex, controlToken, postJob } from '../../api/relay.js';
+import { openRouteInspector } from '../rtrack/inspector.js';
+import { openRoutesFull } from '../rtrack/fullscreen.js';
 
-window.viewMatchDetail = async function (matchKey) {
+export async function viewMatchDetail(matchKey) {
     const match = await db.matches.get(matchKey);
     if (!match) return;
 
@@ -157,7 +159,8 @@ window.viewMatchDetail = async function (matchKey) {
     // slow/absent tracks file never delays the modal.
     renderMatchTracks(matchKey);
     setMatchNav(match).catch(() => {});
-};
+}
+window.viewMatchDetail = viewMatchDetail;
 
 // Populates #matchTracksSection. Silent no-op when the match has no tracks, which is
 // the normal case for almost every match.
@@ -240,7 +243,7 @@ export async function renderMatchTracks(matchKey) {
     document.getElementById('mtTeams').innerHTML = doc.robots.map((r, i) => `
         <button class="mt-team" data-team="${r.team}" style="padding:4px 9px; font-size:12px;
                 border:1px solid #334155; border-radius:6px; cursor:pointer;
-                background:transparent; color:${window.trackColourFor(r, i)};
+                background:transparent; color:${trackColourFor(r, i)};
                 font-weight:700;">${r.team}</button>`).join('')
         // Scheduled teams the curator never saw on the field (rtrack corrections.absent_teams):
         // named, struck through, so a five-robot plot reads as a no-show, not a lost route.
@@ -278,14 +281,14 @@ export async function renderMatchTracks(matchKey) {
     });
 
     const fullBtn = document.getElementById('mtFull');
-    if (fullBtn) fullBtn.onclick = () => window.openRoutesFull(doc, {
+    if (fullBtn) fullBtn.onclick = () => openRoutesFull(doc, {
         // Hand over the CURRENT view, not a default one: whatever teams are shown and
         // whether auto-only is on should survive the jump to full screen.
         teams: shown, tNow, trailOnly: tNow < tMax, dots: tNow < tMax,
         tMin: autoOnly ? span.t0 : null, tMax: autoOnly ? autoEnd : null,
     });
     const inspectBtn = document.getElementById('mtInspect');
-    if (inspectBtn) inspectBtn.onclick = () => window.openRouteInspector(doc, matchKey, {
+    if (inspectBtn) inspectBtn.onclick = () => openRouteInspector(doc, matchKey, {
         teams: shown, tNow: tNow >= tMax ? null : tNow,
     });
     const autoBtn = document.getElementById('mtAuto');
@@ -337,7 +340,7 @@ export async function renderMatchTracks(matchKey) {
     // THE ROUTE'S OWN VIDEO, not whatever the match section shows. That is TBA's
     // per-match upload, while a route cut from the livestream is timed against the
     // stream -- seeking one with the other's clock lands minutes away.
-    if (seek) seek.onclick = () => window.openRouteWatch(doc, {
+    if (seek) seek.onclick = () => openRouteWatch(doc, {
         t: tNow >= tMax ? null : tNow, teams: shown,
     });
 
@@ -453,12 +456,13 @@ export function mountFollowupFlags(host, matchKey, currentT, seekTo, focusTeams 
     return { addFrames };
 }
 
-window.openLightbox = function (url) {
+export function openLightbox(url) {
     const lb = document.getElementById('photoLightbox');
     document.getElementById('lightboxImg').src = url;
     lb.style.display = 'flex';
     pushNavState('lightbox');
-};
+}
+window.openLightbox = openLightbox;
 
 window.closeLightbox = function () {
     document.getElementById('photoLightbox').style.display = 'none';

@@ -7,7 +7,9 @@ import { currentToolsTab } from './tools/tools-tab.js';
 import { renderPickList } from './picks/picklist.js';
 import { renderDraft } from './picks/draft.js';
 import { positionMobileTabBars } from '../core/ui-prefs.js';
-import { pushCurrentRightPanel, popRightPanel } from '../core/nav.js';
+import { pushCurrentRightPanel, popRightPanel, updateDetailBackButton } from '../core/nav.js';
+import { renderTeamFinder } from './home/team-finder.js';
+import { displaySchedule } from './schedule/schedule.js';
 
 window.currentView = 'scheduleView';
 
@@ -34,7 +36,7 @@ window.toggleQuipsEnabled = function () {
     renderDevTab();
 };
 
-window.switchView = function (viewId, btn) {
+export function switchView(viewId, btn) {
     // In split mode, showing the team detail uses pushCurrentRightPanel to save
     // whatever is open (including matchPrepView) — handle it first, before the
     // prep-close block below would interfere.
@@ -92,4 +94,5 @@ window.switchView = function (viewId, btn) {
 
     // 7. Re-anchor tab bars flush against nav in mobile layout
     positionMobileTabBars();
-};
+}
+window.switchView = switchView;

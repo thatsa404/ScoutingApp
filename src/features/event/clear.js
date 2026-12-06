@@ -1,20 +1,18 @@
 // Clearing data: the Clear cache / event / scouting buttons and _silentClearEvent (used on
 // event switch). Empties Dexie tables, track caches and event localStorage keys, and resets
 // state (wl* caches, watchListDirty, _tracksManifest, routesRenderedFor, nexusMatchCache,
-// _bannerMatchTime). Also holds the team detail ceiling fit. Registers window.clearCache,
-// clearEvent, clearScouting, runManualAnalysis.
+// _bannerMatchTime). Registers window.clearCache, clearEvent, clearScouting.
 
 import { db } from '../../core/db.js';
 import { updateAppEventKey } from './selector.js';
 import { updateOBEStatus } from '../scouting/archive.js';
 import { state } from '../../core/state.js';
 import { destroyChart } from '../../core/charts.js';
-import { renderAtAGlance } from '../home/dashboard.js';
-import { renderScoutingSection } from '../scouting/data-tab.js';
+import { renderAtAGlance, displayTBATeams, displayTeams } from '../home/dashboard.js';
+import { renderScoutingSection, displayScoutingTeams } from '../scouting/data-tab.js';
 import { updateNexusUI } from '../schedule/nexus-live.js';
-import { fitExponentialGrowth, getBootstrappedCeiling } from '../../analytics/ceiling.js';
-import { refreshEPADisplays, renderChart } from '../team-detail/epa.js';
 import { renderPickList } from '../picks/picklist.js';
+import { displaySchedule } from '../schedule/schedule.js';
 
 window.clearCache = async function () {
     if (!confirm("Clear all API data (Statbotics + TBA)? This cannot be undone.")) {
@@ -159,77 +157,4 @@ window.clearScouting = function () {
     localStorage.removeItem('lastSync_pitData');
     renderScoutingSection();
     displayScoutingTeams();
-};
-
-window.runManualAnalysis = async function () {
-    if (!state.activeTeamNumber) {
-        console.error("No active team selected.");
-        return;
-    }
-
-    // --- FIX: The Bulletproof Fetch ---
-    // Try it exactly as stored first, then fallback to Integer just in case
-    let team = await db.teams.get(state.activeTeamNumber);
-    if (!team) {
-        team = await db.teams.get(parseInt(state.activeTeamNumber));
-    }
-
-    if (!team) {
-        alert("Error: Could not load team data from database.");
-        return;
-    }
-
-    const startInput = parseInt(document.getElementById('mathStart').value);
-    const endInput = parseInt(document.getElementById('mathEnd').value);
-
-    // Get only the completed matches with EPA
-    const playedMatches = team.rawStatboticsData.filter(m => m.epa?.post);
-
-    // Slice based on match index (1-based for user friendliness)
-    const selection = playedMatches.slice(startInput - 1, endInput);
-    const epaTimeline = selection.map(m => m.epa.post);
-
-    if (epaTimeline.length < 5) {
-        document.getElementById('analysisFeedback').innerText = "❌ Need at least 5 matches in range.";
-        return;
-    }
-
-    document.getElementById('analysisFeedback').innerText = "Calculating...";
-
-    // Run the Math
-    const fitParams = fitExponentialGrowth(epaTimeline);
-    const analysis = getBootstrappedCeiling(epaTimeline);
-
-    // Temporarily store it on the object so the chart can see it
-    team.analysis = analysis;
-    team.analysis.rawParams = fitParams;
-    team.analysis.startIndex = startInput - 1; // Used for chart alignment
-
-    // Update UI Stats
-    document.getElementById('detailStats').innerHTML = `
-        <div style="background:#333; padding:15px; border-radius:8px;">
-            <label style="color:#888; font-size:0.8em;">RANGE CURRENT</label>
-            <div style="font-size:1.5em; font-weight:bold;">${epaTimeline[epaTimeline.length - 1]}</div>
-        </div>
-        <div style="background:#333; padding:15px; border-radius:8px;">
-            <label style="color:#888; font-size:0.8em;">PROJECTED CEILING</label>
-            <div style="font-size:1.5em; font-weight:bold; color:#4ade80;">${analysis.ceiling}</div>
-        </div>
-        <div style="background:#333; padding:15px; border-radius:8px;">
-            <label style="color:#888; font-size:0.8em;">CONFIDENCE</label>
-            <div>${analysis.lowerBound} - ${analysis.upperBound}</div>
-        </div>
-    `;
-
-    // SAVE THE ANALYSIS: This makes the result show up in the main table permanently
-    await db.teams.update(team.teamNumber, {
-        analysis: team.analysis
-    });
-
-    refreshEPADisplays();
-
-    document.getElementById('analysisFeedback').innerText = `✅ Analysis complete for matches ${startInput} to ${Math.min(endInput, playedMatches.length)}.`;
-
-    // Re-draw the chart with the new trendline
-    renderChart(team);
 };

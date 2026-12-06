@@ -483,23 +483,25 @@ Result: main.js 15,153 → 494 lines, all startup code (imports, load-time liste
 |---|---|---|
 | 5.1 | Load-time listeners → `initNavigation`, `initConfigPanel`, `initFieldDrawing`, `initTracksTab`, `initOfflineRoutes`, called at the same points. 13 doc comments the phase-4 moves had stranded returned to their code. 219 unused import names pruned (imports whose names were all unused kept as bare imports, so load order is unchanged). Empty banners removed; `main.js` → `src/main.js` (198 lines); `index.html`, lint, tests and tools updated; `CLAUDE.md` architecture rewritten. | done |
 
-Phase 5 follow-ups (found while writing the module headers; none affects behaviour):
-- ~~Module headers~~ — done: every module now has one.
-- Hidden dependencies: some cross-screen calls rely on the callee being a `window.*`
-  handler rather than importing it (e.g. `shell.js` → `displaySchedule`,
-  `renderTeamFinder`; `schedule.js` → `renderBracketTab`; `fusion.js`, `epa.js`,
-  `clear.js`, `matches.js` → `displayTeams`, `displayScoutingTeams`, `renderWatchList`).
-  Lint accepts these by design; converting them to imports makes the dependency visible.
-- Over-exported `let`s used only inside their own module (`_fsRoutes`, `_inspect`,
-  `_bracketMode`, `currentPrepMatch`, dashboard sort state, …) can become module-private.
-- Placement: `runManualAnalysis` (team ceiling fit) sits in `event/clear.js`; the backtest's
-  markup is built in `tools/dev.js` while its logic is in `watchlist/backtest.js`.
-- Readability: a local variable / parameter named `state` shadows the shared `state` name
-  in `gallery-review.js` (`renderGalleryReviewPanelV2`) and `picks/draft.js`
-  (`draftFillCaptain`).
-- `src/main.js` keeps 53 bare imports to preserve load order exactly; most of those
-  modules are also imported elsewhere, so many can go once someone checks each one's
-  load-time behaviour.
+Phase 5 follow-ups (found while writing the module headers): **all done** on
+`refactor/phase-5-followups`. None changed behaviour: the smoke test was identical at all 55 steps.
+- ~~Module headers~~: every module now has one.
+- ~~Hidden dependencies~~: 72 screen-to-screen calls that went through `window.*` are now
+  imports. The callees became exported named functions that still register on `window`.
+  `trackColourFor` (pure) moved to `analytics/tracks/geometry.js`, and its `window` copy
+  was dropped. The 10 calls left are from `core/nav.js`, `core/ui-prefs.js` and
+  `ui/team-chips.js` up into screens, and they stay on `window` on purpose.
+  `tests/module-graph.test.js` now fails on any new feature-to-feature `window.*` call.
+- ~~Over-exported `let`s~~: 68 that no other module imports are now module-private.
+- ~~Placement~~: `runManualAnalysis` moved to `team-detail/epa.js`. The backtest panel's
+  markup is now `buildBacktestPanelHTML` in `watchlist/backtest.js`.
+- ~~Readability~~: locals named `state` were renamed: `draft` in `picks/draft.js`, and
+  `teamStateRow`/`teamState`/`label`/`rowStatus` in `gallery-review.js`.
+- ~~Bare imports~~: 58 removed from `src/main.js`, which drops it from 198 lines to 141.
+  The one kept is `features/scouting/sync.js`, which nothing else imports. Removing them
+  was safe because no module does order-dependent work at load. A new test enforces that:
+  top-level code may only declare, assign `window.*`, or (in `db.js`) define the schema.
+  Follow-ups (not bugs) listed under §10 remain open.
 
 ### Phase 6 — Optional, each needs owner sign-off
 - Lazy-load `features/rtrack/*` and `features/tools/*` with dynamic `import()` behind

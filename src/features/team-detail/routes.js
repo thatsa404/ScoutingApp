@@ -12,13 +12,14 @@ import { ZN_COLOURS, ZN_NAMES, ZN_LONG_GAP, zonePresence, _znShares, ZN_BIN_M, Z
 import { loadTracksManifest, loadMatchTracks } from '../rtrack/tracks-data.js';
 import { relayTracksIndex } from '../../api/relay.js';
 import { db } from '../../core/db.js';
+import { openRoutesFull } from '../rtrack/fullscreen.js';
 
 // Off by default: routes belong to the event the user selected, same as every other
 // surface in the app. The toggle exists because the opposite failure is real too -- a
 // team whose only tracked match is at another event would otherwise show "no tracked
 // matches" and look like the pipeline lost it. Scoped by default, never hidden silently:
 // the count of what is being withheld is always on screen.
-export let routesShowAllEvents = false;
+let routesShowAllEvents = false;
 
 window.toggleRoutesAllEvents = function () {
     routesShowAllEvents = !routesShowAllEvents;
@@ -33,7 +34,7 @@ window.toggleRoutesAllEvents = function () {
 //
 // Per-tab state rather than shared with the match view, because the two are looked at
 // for different reasons and a toggle that follows you between them is a surprise.
-export let routesAutoOnly = false;
+let routesAutoOnly = false;
 
 window.toggleRoutesAuto = function () {
     routesAutoOnly = !routesAutoOnly;
@@ -141,7 +142,7 @@ export function renderAutoRoutines(host, docs, team, paints = [], explain = true
         };
         if (img.complete && img.naturalWidth) paint(); else img.addEventListener('load', paint, { once: true });
         paints.push(paint);
-        host.querySelector(`.arBox[data-i="${i}"]`).onclick = () => window.openRoutesFull(rt.medoid.doc, {
+        host.querySelector(`.arBox[data-i="${i}"]`).onclick = () => openRoutesFull(rt.medoid.doc, {
             teams: new Set([String(team)]), tNow: null, dots: false, tMax: autoSpanOf(rt.medoid.doc).t1,
             navKeys: docs.map(d => d.match?.key || d.key) });
     });
@@ -451,7 +452,7 @@ export async function renderTeamRoutesTab(teamNumber) {
         // The whole tile opens full screen. A small multiple is for spotting which
         // match is worth a closer look; this is the closer look.
         const box = host.querySelector(`.trBox[data-i="${i}"]`);
-        if (box) box.onclick = () => window.openRoutesFull(mine[i], {
+        if (box) box.onclick = () => openRoutesFull(mine[i], {
             teams: only, tNow: null, dots: false, navKeys: mine.map(d => d.match?.key || d.key),
             tMin: routesAutoOnly ? autoSpanOf(mine[i]).t0 : null, tMax: routesAutoOnly ? autoSpanOf(mine[i]).t1 : null,
         });

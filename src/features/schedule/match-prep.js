@@ -15,10 +15,12 @@ import { destroyChart, replaceChart, getChart } from '../../core/charts.js';
 import { deduplicateTeamRows } from '../scouting/fusion.js';
 import { applyScheduleFilter } from './schedule.js';
 import { localEpaBadge } from '../event/local-epa.js';
+import { switchView } from '../shell.js';
+import { renderWatchList } from '../watchlist/panel.js';
 
-export let currentPrepMatch = null;
+let currentPrepMatch = null;
 
-window.viewMatchPrep = async function (matchKey) {
+export async function viewMatchPrep(matchKey) {
     const match = await db.matches.get(matchKey);
     if (!match) return;
     currentPrepMatch = match;
@@ -38,7 +40,7 @@ window.viewMatchPrep = async function (matchKey) {
         document.getElementById('splitRightPanel').style.display = 'none';
         document.getElementById('matchPrepView').style.display = 'block';
     } else {
-        window.switchView('matchPrepView');
+        switchView('matchPrepView');
         pushNavState('matchPrep');
     }
 
@@ -139,7 +141,8 @@ window.viewMatchPrep = async function (matchKey) {
 
     document.getElementById('redPrepList').innerHTML = redCards.join('');
     document.getElementById('bluePrepList').innerHTML = blueCards.join('');
-};
+}
+window.viewMatchPrep = viewMatchPrep;
 
 window.openScoutingBreakdown = async function () {
     if (!currentPrepMatch) return;
@@ -400,7 +403,7 @@ window.closePrepView = function () {
             document.getElementById('splitRightPanel').style.display = 'flex';
         }
     } else {
-        window.switchView('scheduleView');
+        switchView('scheduleView');
     }
 };
 

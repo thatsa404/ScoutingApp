@@ -19,10 +19,12 @@ import { renderTBADetail } from '../team-detail/tba.js';
 import { renderOverview } from '../team-detail/overview.js';
 import { renderMatchesTab } from '../team-detail/matches.js';
 import { localEpaBadge, isLocalEpaEnabled, computeLocalEPA } from '../event/local-epa.js';
+import { renderLiveEventHome } from './banner.js';
+import { viewTeamDetail } from '../team-detail/index.js';
 
-export let currentSortOrder = 1; // 1 for descending, -1 for ascending
+let currentSortOrder = 1; // 1 for descending, -1 for ascending
 
-export let currentSortColumn = 'ceiling';
+let currentSortColumn = 'ceiling';
 
 window.sortBy = function (column) {
     if (currentSortColumn === column) {
@@ -139,7 +141,7 @@ export function renderTeamChart(sortedTeams) {
     });
 }
 
-window.displayTeams = async function () {
+export async function displayTeams() {
     const allTeams = await db.teams.toArray();
     const tableBody = document.getElementById('teamBody');
     //const searchVal = document.getElementById('teamSearch')?.value || '';
@@ -230,12 +232,13 @@ window.displayTeams = async function () {
         tableBody.appendChild(row);
     });
 }
+window.displayTeams = displayTeams;
 
-export let tbaSortColumn = 'opr';
+let tbaSortColumn = 'opr';
 
-export let tbaSortOrder = 1;
+let tbaSortOrder = 1;
 
-export let currentTBATab = 'teams';
+let currentTBATab = 'teams';
 
 window.sortTBABy = function (column) {
     if (tbaSortColumn === column) {
@@ -294,7 +297,7 @@ export function renderTBAChart(teams, effOPR) {
     });
 }
 
-window.displayTBATeams = async function () {
+export async function displayTBATeams() {
     const allTeams = await db.tbaTeams.toArray();
     const allMatches = await db.matches.toArray();
     const tableBody = document.getElementById('tbaBody');
@@ -376,11 +379,12 @@ window.displayTBATeams = async function () {
         `;
         tableBody.appendChild(row);
     });
-};
+}
+window.displayTBATeams = displayTBATeams;
 
-export let glanceSortColumn = 'rp';
+let glanceSortColumn = 'rp';
 
-export let glanceSortOrder = 1; // 1 = descending
+let glanceSortOrder = 1; // 1 = descending
 
 window.switchHomeTab = function (tab) {
     ['live', 'setup', 'overview', 'stream'].forEach(t => {
@@ -405,9 +409,9 @@ window.sortGlanceBy = function (col) {
     renderAtAGlance();
 };
 
-export let dashboardChartCondensed = true;
+let dashboardChartCondensed = true;
 
-export let lastDashboardRows       = null;
+let lastDashboardRows       = null;
 
 window.toggleDashboardCondense = function () {
     dashboardChartCondensed = !dashboardChartCondensed;

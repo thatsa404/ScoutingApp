@@ -7,7 +7,7 @@
 import { db } from '../../core/db.js';
 import { fetchStatbotics, getMatchHistory, statboticsSourceNote } from '../../api/statbotics.js';
 import { fetchTBA } from '../../api/tba.js';
-import { renderAtAGlance } from '../home/dashboard.js';
+import { renderAtAGlance, displayTBATeams, displayTeams } from '../home/dashboard.js';
 import { YT_KEY, TBA_KEY } from '../../core/env.js';
 import { maybeAutoActivateNexus, startNexusDirectPolling } from '../schedule/nexus-live.js';
 import { state } from '../../core/state.js';
@@ -16,6 +16,8 @@ import { getGameConfig } from '../../../games/registry.js';
 import { check1768QueueNotifications, _firedNotifIds, fireNotif } from '../../core/notify.js';
 import { isLocalEpaEnabled, computeLocalEPA } from './local-epa.js';
 import { _setSnapshotStale } from '../watchlist/panel.js';
+import { renderLiveEventHome } from '../home/banner.js';
+import { displaySchedule } from '../schedule/schedule.js';
 
 // teamEventData: the full record from team_events?event= (passed in from syncProjections).
 // Keeps component EPAs event-specific without an extra per-team network call.

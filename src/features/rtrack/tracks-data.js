@@ -1,7 +1,7 @@
 // Route data access: loads one match's routes (Dexie first, revalidated against the relay
 // and the published git copy) and the published tracks manifest. Writes
 // state._tracksManifest, and clears state.routesRenderedFor when a newer route is cached.
-// Registers window.trackColourFor, window.loadMatchTracks and window.loadTracksManifest.
+// Registers window.loadMatchTracks and window.loadTracksManifest.
 //
 // Produced offline by robot-tracker/ and published as public/tracks/<matchKey>.json.
 // Most matches will never have one, so every path here treats "absent" as normal and
@@ -17,18 +17,6 @@ import { relayUrl, relayTracksIndex, OFFLINE_MANIFEST } from '../../api/relay.js
 import { db } from '../../core/db.js';
 import { state } from '../../core/state.js';
 import { cmpMatch } from '../../core/nav.js';
-
-// Three shades per alliance so three robots of one colour stay distinguishable,
-// matching the R1-R3 / B1-B3 intent of _FC in tools/field-drawing.js.
-export const _TRACK_SHADES = {
-    red:  ['#ef4444', '#f87171', '#b91c1c'],
-    blue: ['#3b82f6', '#60a5fa', '#1d4ed8'],
-};
-
-window.trackColourFor = function (robot, i) {
-    const set = _TRACK_SHADES[robot.alliance] || ['#9aa0a6'];
-    return set[((robot.station ? robot.station - 1 : i) % set.length + set.length) % set.length];
-};
 
 // Dexie first, network second. A miss is quiet and returns null.
 // Pull one match's routes from the relay and cache them. Same validation as the git
@@ -125,7 +113,7 @@ export async function loadMatchTracks(matchKey) {
 
 window.loadMatchTracks = loadMatchTracks;
 
-export let _tracksManifestAt = 0;
+let _tracksManifestAt = 0;
 
 // The manifest is the freshness signal for every cached track doc (see
 // loadMatchTracks), so caching it for the whole session would defeat the revalidation

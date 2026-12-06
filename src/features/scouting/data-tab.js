@@ -12,7 +12,7 @@ import { renderRouteMetricsTab } from '../rtrack/route-metrics.js';
 import { destroyChart, replaceChart } from '../../core/charts.js';
 import { db } from '../../core/db.js';
 import { getTeamIgnoredKeys } from '../../analytics/ignored.js';
-import { deduplicateTeamRows, refilteredFusedStats } from './fusion.js';
+import { deduplicateTeamRows, refilteredFusedStats, computeScoutingFusion } from './fusion.js';
 import { TIER_STYLE, tierBadge, ownStar } from '../../ui/team-chips.js';
 import { renderCurationTab } from './curation.js';
 import { renderNotesTab } from './notes.js';
@@ -142,7 +142,7 @@ export function renderScoutingSection() {
     updateOBEStatus(eventKey);
 }
 
-export let currentDataTab = 'statbotics';
+let currentDataTab = 'statbotics';
 
 export let dataChartVisible = true;
 
@@ -174,13 +174,13 @@ window.switchDataTab = function (tab) {
     }
 };
 
-export let scoutingSortCol = 'total';
+let scoutingSortCol = 'total';
 
-export let scoutingSortDir = 1;
+let scoutingSortDir = 1;
 
-export let scoutingTableView   = 'epa';    // 'epa' | 'functional'
+let scoutingTableView   = 'epa';    // 'epa' | 'functional'
 
-export let scoutingTableFormat = 'tiered'; // 'tiered' | 'gradient'
+let scoutingTableFormat = 'tiered'; // 'tiered' | 'gradient'
 
 window.sortScoutingBy = function (col) {
     if (scoutingSortCol === col) scoutingSortDir *= -1;
@@ -229,7 +229,7 @@ export function renderScoutingChart(rows) {
     });
 }
 
-window.displayScoutingTeams = async function () {
+export async function displayScoutingTeams() {
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
     const table = document.getElementById('scoutingTeamTable');
     const body  = document.getElementById('scoutingTeamBody');
@@ -426,9 +426,10 @@ window.displayScoutingTeams = async function () {
             <td style="color:#64748b;">${r.matches}</td>
         </tr>`;
     }).join('');
-};
+}
+window.displayScoutingTeams = displayScoutingTeams;
 
-export let currentScoutingSubTab = 'teams';
+let currentScoutingSubTab = 'teams';
 
 window.switchScoutingSubTab = function (tab) {
     currentScoutingSubTab = tab;

@@ -6,10 +6,12 @@ import { state } from '../../core/state.js';
 import { db } from '../../core/db.js';
 import { OWN_TEAM, mobileTeamChip } from '../../ui/team-chips.js';
 import { escapeMobileText } from '../../core/format.js';
+import { switchView } from '../shell.js';
+import { viewMatchPrep } from '../schedule/match-prep.js';
 
-export let _bannerMatchNum  = null;
+let _bannerMatchNum  = null;
 
-export let _bannerAlliance  = null; // 'red' | 'blue'
+let _bannerAlliance  = null; // 'red' | 'blue'
 
 export function updateBannerTick() {
     const textEl = document.getElementById('match-countdown-text');
@@ -95,8 +97,8 @@ window.openNextOwnMatchPrep = async function () {
     const active = matches.find(m => (m.redScore ?? -1) < 0 && ['on field', 'on deck', 'now queuing'].includes(String(state.nexusMatchCache[m.key]?.status || '').toLowerCase()));
     const next = active || matches.find(m => (m.redScore ?? -1) < 0 && m.predictedTime && m.predictedTime > now)
         || matches.find(m => (m.redScore ?? -1) < 0);
-    if (next) await window.viewMatchPrep(next.key);
-    else window.switchView('scheduleView');
+    if (next) await viewMatchPrep(next.key);
+    else switchView('scheduleView');
 };
 
 export function mobileAllianceMarkup(teams, alliance) {
@@ -128,7 +130,7 @@ export function mobileLiveMatchCard(match, label, highlightOwn = false) {
     </section>`;
 }
 
-window.renderLiveEventHome = async function () {
+export async function renderLiveEventHome() {
     const content = document.getElementById('liveEventContent');
     if (!content) return;
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase() || '';
@@ -174,4 +176,5 @@ window.renderLiveEventHome = async function () {
             <button class="secondary-action" style="margin-left:8px;min-height:38px;" onclick="viewMatchDetail('${encodeURIComponent(String(latestOwnResult.key))}')">Details</button></div>`
         : '';
     content.innerHTML = `${currentBlock}${nextBlock}<div class="live-latest-result">${totalPlayed} of ${matches.length} qualification matches have results.</div>${latestBlock}`;
-};
+}
+window.renderLiveEventHome = renderLiveEventHome;

@@ -6,6 +6,7 @@
 import { processScoutingData, indexObservationsByMatch, fuseScoutingWithTBA } from '../../../games/registry.js';
 import { getScoutingColumnOverrides } from '../../api/sheets.js';
 import { db } from '../../core/db.js';
+import { displayScoutingTeams } from './data-tab.js';
 
 // Returns scout comments for one team at an event, sorted by match number.
 // Each entry: { matchNumber, text }
@@ -21,7 +22,7 @@ export function getScoutingComments(teamNumber, eventKey) {
         .sort((a, b) => a.matchNumber - b.matchNumber);
 }
 
-window.computeScoutingFusion = async function () {
+export async function computeScoutingFusion() {
     const eventKey = document.getElementById('eventKeyInput')?.value.trim().toLowerCase();
     if (!eventKey) return;
     const statusEl = document.getElementById('scouting-fusion-status');
@@ -54,7 +55,8 @@ window.computeScoutingFusion = async function () {
     localStorage.setItem(`scoutingFusedStats_${eventKey}`, JSON.stringify({ computed: now, teams }));
     if (statusEl) statusEl.textContent = `${fusedCount}/${Object.keys(teams).length} teams fused · ${now}`;
     displayScoutingTeams();
-};
+}
+window.computeScoutingFusion = computeScoutingFusion;
 
 // Merge same-matchNumber rows for one team into averaged/ORed single rows.
 // Returns { rows: deduped[], duplicated: Set<matchNumber> }

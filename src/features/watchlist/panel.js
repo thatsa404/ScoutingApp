@@ -9,6 +9,7 @@ import { state } from '../../core/state.js';
 import { getGameConfig } from '../../../games/registry.js';
 import { db } from '../../core/db.js';
 import { OWN_TEAM, ownStar } from '../../ui/team-chips.js';
+import { runBacktest } from './backtest.js';
 
 export function computePreEventSnapshot(eventKey, allMatches, teamsMap, tbaMap, allTeamNums, gameConfig, effectiveThresholds) {
     const matchPredictions = {};
@@ -104,7 +105,7 @@ export function showWatchListStale() {
         </div>`;
 }
 
-window.renderWatchList = async function renderWatchList() {
+export async function renderWatchList() {
     state.watchListDirty = false;
     const container = document.getElementById('schedule-sub-watchlist');
     if (!container) return;
@@ -486,6 +487,7 @@ window.renderWatchList = async function renderWatchList() {
     };
     sched(processNext);
 }
+window.renderWatchList = renderWatchList;
 
 window.saveWatchRPThreshold = function (rpField, value, eventKey) {
     let saved = {};

@@ -28,13 +28,13 @@ The web app is `index.html` (markup + most CSS), `mobile-workflow.css`, the ES m
 
 `src/` is layered; imports point downward only (features → analytics/api → core):
 
-- `src/main.js` -- entry point: imports every module, then runs startup in a fixed order (`init*()` calls, `bootApp`). Import order is load order.
+- `src/main.js` -- entry point: imports what startup needs, then runs startup in a fixed order (`init*()` calls, `bootApp`). Module load order doesn't matter: at load, modules only declare things and register `window.*` handlers (a test enforces it). Real startup work goes in an `init*()` called from `src/main.js`.
 - `src/core/` -- `db` (Dexie), `env` (keys), `state` (mutable state shared between modules: read/write `state.x`, never destructure), `charts` (`replaceChart`/`getChart`/`destroyChart`), `format`, `nav`, `notify`, `ui-prefs`; `src/ui/team-chips.js`.
 - `src/api/` -- TBA (`fetchTBA`), Statbotics (mirrors), Sheets, Nexus, rtrack relay clients.
 - `src/analytics/` -- pure calculations (ceiling, OPR, local EPA replay, watch-list engine, backtest stats, `tracks/` route analysis). Unit-tested in `tests/`.
 - `src/features/<screen>/` -- screens: home, schedule, team-detail, scouting, event, watchlist, picks, tools, rtrack; `features/shell.js` is the view router (`switchView`).
 
-Buttons in `index.html` call `window.*` handlers that modules register at load. A module is only loaded if something imports it, so `tests/module-graph.test.js` fails if a handler-registering module is unreachable from `src/main.js`. Lint (`no-undef`) catches missing imports; the build does not.
+Buttons in `index.html` call `window.*` handlers that modules register at load. A module is only loaded if something imports it, so `tests/module-graph.test.js` fails if a handler-registering module is unreachable from `src/main.js`. Lint (`no-undef`) catches missing imports; the build does not. Screens call each other by import, never through `window.*` (also tested); only `core/`, `ui/` and `analytics/` reach up into a screen, through `window.*`, because they can't import features.
 
 Alongside the web app:
 

@@ -23,7 +23,7 @@ export const ROUTE_SYNC_EVERY_MS = 10 * 60 * 1000;
 
 export const ROUTE_SYNC_STATUS = 'rtrackRouteSync';
 
-export let _routeSyncBusy = false, _routeSyncAgain = false;
+let _routeSyncBusy = false, _routeSyncAgain = false;
 
 export function _loadedEventKey() {
     return (document.getElementById('eventKeyInput')?.value || localStorage.getItem('lastEventKey') || '')

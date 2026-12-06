@@ -10,11 +10,11 @@ import { EVENT_SOURCES as SCOUTING_SOURCES } from '../../../games/registry.js';
 import { importArchiveBundle } from './archive.js';
 import { renderScoutingSection } from './data-tab.js';
 
-export let _scoutingAutoSyncTimer = null;
+let _scoutingAutoSyncTimer = null;
 
-export let _scoutingAutoSyncTick  = null;
+let _scoutingAutoSyncTick  = null;
 
-export let _scoutingAutoSyncCountdown = 0;
+let _scoutingAutoSyncCountdown = 0;
 
 export function _updateScoutingAutoSyncStatus() {
     const el = document.getElementById('scoutingAutoSyncStatus');

@@ -52,7 +52,7 @@ export const STATBOTICS_COOLDOWN_MS = 10 * 60 * 1000;
 export const _sbDownUntil = new Map();
 
 // Which base served the most recent successful request, for the sync status line.
-export let lastStatboticsSource = null;
+let lastStatboticsSource = null;
 
 export function statboticsSourceLabel(base) {
     if (!base) return null;

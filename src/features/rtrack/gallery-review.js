@@ -10,9 +10,9 @@ import { navLayerOpen } from '../../core/nav.js';
 import { galleryEsc } from '../../core/format.js';
 import { renderTracksTab } from './tracks-tab.js';
 
-export let _galleryReviewBundle = null;
+let _galleryReviewBundle = null;
 
-export let _galleryReviewQueue = [];
+let _galleryReviewQueue = [];
 
 export function galleryNextTarget(reviewId, team) {
     const current = _galleryReviewQueue.findIndex(item =>
@@ -289,11 +289,11 @@ export function renderGalleryReviewPanelV2(host, relay, bundle, selectedTeam) {
         }));
     });
     shell.appendChild(candidates);
-    const state = document.createElement('div');
-    state.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.8em;color:#94a3b8;';
-    state.innerHTML = `<span>Team state</span><select id="galleryTeamState" style="background:#0f172a;color:#cbd5e1;border:1px solid #334155;border-radius:4px;padding:4px;"><option value="">unchanged</option><option value="needs-more">needs more</option><option value="sufficient">sufficient</option><option value="robot-changed">robot changed</option></select>`;
-    shell.appendChild(state);
-    const stateSelect = state.querySelector('select');
+    const teamStateRow = document.createElement('div');
+    teamStateRow.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.8em;color:#94a3b8;';
+    teamStateRow.innerHTML = `<span>Team state</span><select id="galleryTeamState" style="background:#0f172a;color:#cbd5e1;border:1px solid #334155;border-radius:4px;padding:4px;"><option value="">unchanged</option><option value="needs-more">needs more</option><option value="sufficient">sufficient</option><option value="robot-changed">robot changed</option></select>`;
+    shell.appendChild(teamStateRow);
+    const stateSelect = teamStateRow.querySelector('select');
     stateSelect.value = draft.teamStates?.[team] || '';
     stateSelect.onchange = () => { if (stateSelect.value) draft.teamStates[team] = stateSelect.value; else delete draft.teamStates[team]; draft.touched[team] = true; saveGalleryDraft(bundle, draft); };
     const actions = document.createElement('div');
@@ -319,7 +319,7 @@ export function renderGalleryReviewPanelV2(host, relay, bundle, selectedTeam) {
         const payload = { kind: 'galleryReviewAnswer', schemaVersion: 2, reviewId: bundle.reviewId,
             bundleHash: bundle.bundleHash, baseGalleryVersion: bundle.galleryVersion,
             submittedAt: new Date().toISOString(), selections,
-            teamStates: Object.entries(draft.teamStates || {}).filter(([t]) => draft.touched?.[t]).map(([t, state]) => ({ team: t, state })) };
+            teamStates: Object.entries(draft.teamStates || {}).filter(([t]) => draft.touched?.[t]).map(([t, teamState]) => ({ team: t, state: teamState })) };
         const token = localStorage.getItem('rtrackToken') || '';
         try {
             const response = await fetch(`${relay}/gallery-answer/${encodeURIComponent(bundle.reviewId)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Rtrack-Token': token }, body: JSON.stringify(payload) });
@@ -382,7 +382,7 @@ export async function renderGalleryReviewQueueV2(host, relay, items, matches, hy
     block.innerHTML = `<summary style="cursor:pointer;color:#e2e8f0;font-size:.9em;font-weight:700;">Gallery review by team</summary><p style="margin:8px 0;font-size:.76em;color:#64748b;">Compare reviewed examples with larger, context-padded track detections. Reviewed-match counts are split by the alliance color providing the appearance evidence.</p>`;
     if (replayItems.length) {
         const counts = {}; for (const item of replayItems) counts[item.state || 'unknown'] = (counts[item.state || 'unknown'] || 0) + 1;
-        block.innerHTML += `<p style="margin:5px 0 8px;color:#94a3b8;font-size:.78em;">Replay: ${Object.entries(counts).map(([state, count]) => `${galleryEsc(state)} ${count}`).join(' · ')}</p>`;
+        block.innerHTML += `<p style="margin:5px 0 8px;color:#94a3b8;font-size:.78em;">Replay: ${Object.entries(counts).map(([label, count]) => `${galleryEsc(label)} ${count}`).join(' · ')}</p>`;
     }
     if (!relay) { block.innerHTML += '<p style="margin:0;color:#f59e0b;font-size:.82em;">Configure the relay above to review gallery candidates.</p>'; host.append(block); return; }
     const rowsByTeam = new Map();
@@ -436,10 +436,10 @@ export async function renderGalleryReviewQueueV2(host, relay, items, matches, hy
         const submitted = !!row.submitted;
         const batchNote = row.batchCount > 1
             ? ` · ${row.pendingCount || 0}/${row.batchCount} batches pending` : '';
-        const state = row.disabled ? 'outdated' : submitted ? 'submitted' : `ready${batchNote}`;
+        const rowStatus = row.disabled ? 'outdated' : submitted ? 'submitted' : `ready${batchNote}`;
         const reviewed = allianceStats.get(String(row.team)) || { red: new Set(), blue: new Set() };
         const count = (color, set) => `<span style="color:${set.size ? (color === 'red' ? '#f87171' : '#60a5fa') : '#fbbf24'};font-weight:${set.size ? 600 : 800};${set.size ? '' : 'background:#78350f;padding:2px 5px;border-radius:4px;'}">${color[0].toUpperCase()} ${set.size}</span>`;
-        tr.innerHTML = `<td style="padding:7px 4px;font-weight:600;">${galleryEsc(row.team)}</td><td style="padding:7px 4px;white-space:nowrap;">${count('red', reviewed.red)} · ${count('blue', reviewed.blue)}</td><td style="padding:7px 4px;">${galleryEsc(row.current)}</td><td style="padding:7px 4px;">${galleryEsc(row.candidates)}</td><td style="padding:7px 4px;color:${submitted ? '#22c55e' : '#f59e0b'};">${galleryEsc(state)}</td><td style="padding:7px 4px;text-align:right;"><button class="galleryOpen" ${row.disabled ? 'disabled' : ''} style="padding:5px 10px;background:#2563eb;color:#fff;border:0;border-radius:5px;cursor:pointer;">Review</button></td>`;
+        tr.innerHTML = `<td style="padding:7px 4px;font-weight:600;">${galleryEsc(row.team)}</td><td style="padding:7px 4px;white-space:nowrap;">${count('red', reviewed.red)} · ${count('blue', reviewed.blue)}</td><td style="padding:7px 4px;">${galleryEsc(row.current)}</td><td style="padding:7px 4px;">${galleryEsc(row.candidates)}</td><td style="padding:7px 4px;color:${submitted ? '#22c55e' : '#f59e0b'};">${galleryEsc(rowStatus)}</td><td style="padding:7px 4px;text-align:right;"><button class="galleryOpen" ${row.disabled ? 'disabled' : ''} style="padding:5px 10px;background:#2563eb;color:#fff;border:0;border-radius:5px;cursor:pointer;">Review</button></td>`;
         tr.querySelector('.galleryOpen').onclick = async () => { const loaded = await loadGalleryReviewBundleV2(relay, row.review.id); if (loaded) renderGalleryReviewPanelV2(host, relay, loaded, row.team); };
         table.appendChild(tr);
     });

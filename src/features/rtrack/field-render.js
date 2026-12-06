@@ -3,7 +3,7 @@
 // blind area). Shared by the match modal, full-screen view, route inspector and video
 // watch view. Registers window.renderFieldRoutes. Writes no shared state.
 
-import { _trackNorm } from '../../analytics/tracks/geometry.js';
+import { _trackNorm, trackColourFor } from '../../analytics/tracks/geometry.js';
 
 // Size a track canvas against its backing image. Same guards as _fSizeCanvas: the rect
 // can be zero while hidden, and the image may or may not have loaded yet.
@@ -168,7 +168,7 @@ export function renderFieldRoutes(canvas, doc, opts = {}) {
         if (tMax !== null) pts = pts.filter(s => s.t <= tMax);
         if (tMin !== null) pts = pts.filter(s => s.t >= tMin);
         if (!pts.length) return;
-        const col = window.trackColourFor(r, i);
+        const col = trackColourFor(r, i);
         const gaps = r.gaps || [];
         // Break the line across recorded gaps. Drawing straight through a stretch
         // nobody observed invents a route that reads as real.

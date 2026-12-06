@@ -14,7 +14,7 @@ import { loadMatchTracks, routeNeighbors } from './tracks-data.js';
 import { _trackSizeCanvas, renderFieldRoutes } from './field-render.js';
 import { mountFollowupFlags } from '../schedule/match-detail.js';
 
-export let _inspect = null;
+let _inspect = null;
 
 export function _closeInspectorDom() {
     if (!_inspect) return;
@@ -34,7 +34,7 @@ export function closeRouteInspector() {
 
 window.closeRouteInspector = closeRouteInspector;
 
-window.openRouteInspector = function (doc, matchKey, opts = {}) {
+export function openRouteInspector(doc, matchKey, opts = {}) {
     _closeInspectorDom();       // replacing an open one keeps its history entry
     const series = inspectSeries(doc);
     if (!series) return;
@@ -513,4 +513,5 @@ window.openRouteInspector = function (doc, matchKey, opts = {}) {
     if (img.complete && img.naturalWidth) setT(tNow);
     else img.addEventListener('load', () => setT(tNow), { once: true });
     requestAnimationFrame(() => setT(tNow));
-};
+}
+window.openRouteInspector = openRouteInspector;
