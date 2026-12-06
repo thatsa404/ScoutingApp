@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Manual trigger for retrying a failed deploy. Use this, not "Re-run jobs": a re-run
+  # uploads a second github-pages artifact into the same run and deploy-pages then fails.
+  workflow_dispatch:
 
 permissions:
   contents: read
