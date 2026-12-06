@@ -75,6 +75,11 @@ export function autoEndOf(doc) {
     return (typeof v === 'number' && v > 0) ? v : AUTO_END_DEFAULT;
 }
 
+// A robot whose route is its own pose log (rtrack.logtracks), not the video tracker.
+export function isLogRoute(robot) {
+    return robot?.source === 'wpilog';
+}
+
 // Three shades per alliance so three robots of one colour stay distinguishable,
 // matching the R1-R3 / B1-B3 intent of _FC in features/tools/field-drawing.js.
 const _TRACK_SHADES = {

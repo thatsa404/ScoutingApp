@@ -10,7 +10,7 @@ import { getGameConfig, resultRP } from '../../../games/registry.js';
 import { findStreamForMatch, ytSpeedBar } from './video.js';
 import { loadMatchTracks } from '../rtrack/tracks-data.js';
 import { routeVideo, openRouteWatch } from '../rtrack/watch.js';
-import { applyFieldOrientation, trackColourFor } from '../../analytics/tracks/geometry.js';
+import { applyFieldOrientation, isLogRoute, trackColourFor } from '../../analytics/tracks/geometry.js';
 import { autoSpanOf } from '../../analytics/tracks/auto-routines.js';
 import { renderFieldRoutes, _trackSizeCanvas } from '../rtrack/field-render.js';
 import { galleryEsc } from '../../core/format.js';
@@ -177,14 +177,20 @@ export async function renderMatchTracks(matchKey) {
 
     const q = doc.quality || {};
     const vid = routeVideo(doc);
+    // Robot-log routes (rtrack.logtracks): a team's own pose log replaces what the video
+    // saw. A file with no video at all has no custody or curation to report.
+    const logTeams = doc.robots.filter(isLogRoute).map(r => r.team);
+    const logOnly = doc.source?.provider === 'wpilog';
     host.innerHTML = `
         <h3 style="margin:18px 0 8px; font-size:15px;">Robot Routes</h3>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:baseline;
                     color:#94a3b8; font-size:12px; margin-bottom:8px;">
             <span>${q.samplesOut ?? 0} samples @ ${doc.sampling?.outputHz ?? '?'} Hz</span>
+            ${logOnly ? `<span style="color:#a78bfa;">${logTeams.join(', ')} robot log only</span>` : `
             <span>custody ${Math.round(100 * (q.meanCustody || 0))}%</span>
             ${q.curated ? '<span style="color:#22c55e;">curated</span>'
                         : '<span style="color:#f59e0b;">auto-labelled</span>'}
+            ${logTeams.length ? `<span style="color:#a78bfa;" title="This robot's route is its own pose log (odometry + vision), and the match clock is aligned to it">${logTeams.join(', ')} from robot log</span>` : ''}`}
         </div>
         <div id="mtWrap" style="position:relative; width:100%; border-radius:8px; overflow:hidden;">
             <img id="mtImg" src="${import.meta.env.BASE_URL}${doc.field.imageRef}"
@@ -242,9 +248,9 @@ export async function renderMatchTracks(matchKey) {
 
     document.getElementById('mtTeams').innerHTML = doc.robots.map((r, i) => `
         <button class="mt-team" data-team="${r.team}" style="padding:4px 9px; font-size:12px;
-                border:1px solid #334155; border-radius:6px; cursor:pointer;
+                border:1px solid ${isLogRoute(r) ? '#a78bfa' : '#334155'}; border-radius:6px; cursor:pointer;
                 background:transparent; color:${trackColourFor(r, i)};
-                font-weight:700;">${r.team}</button>`).join('')
+                font-weight:700;"${isLogRoute(r) ? ' title="From the robot\'s own log"' : ''}>${r.team}${isLogRoute(r) ? ' <span style="font-weight:400;color:#a78bfa;">log</span>' : ''}</button>`).join('')
         // Scheduled teams the curator never saw on the field (rtrack corrections.absent_teams):
         // named, struck through, so a five-robot plot reads as a no-show, not a lost route.
         + (doc.absent || []).map(t => `

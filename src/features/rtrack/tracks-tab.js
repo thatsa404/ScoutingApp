@@ -50,6 +50,7 @@ export const TRK_STATES = [
     ['rerun', 'Curated · awaiting rerun'],
     ['curated', 'Published · curated'],
     ['auto', 'Published · auto'],
+    ['log', 'Published · robot log'],
     ['live', 'Published · live, uncommitted'],
     ['detected', 'Detected · awaiting bundle'],
     ['none', 'No tracks'],
@@ -188,6 +189,8 @@ export async function renderTracksTab() {
                 key: k, teams,
                 published: !!p || !!rt,
                 curated: !!p?.curated,
+                // A route from our robot's own log, with no video to curate.
+                logOnly: !!p?.logOnly,
                 // Live = on the relay but not in the committed manifest. Worth saying
                 // out loud rather than smoothing over: it is the difference between
                 // "viewable now" and "will survive a cache clear on someone else's
@@ -359,6 +362,7 @@ export async function renderTracksTab() {
             : outstanding ? (r.published ? ['bundle', pill('bundle waiting · re-curate', '#f59e0b')]
                                          : ['needs', pill('NEEDS CURATION', '#f59e0b')])
             : r.live ? ['live', pill('published · live, uncommitted', '#2dd4bf')]
+            : r.logOnly ? ['log', pill('published · robot log', '#a78bfa')]
             : r.published ? (r.curated ? ['curated', pill('published · curated', '#22c55e')]
                                        : ['auto', pill('published · auto', '#60a5fa')])
             // Below published, above nothing: detection is real progress but it
@@ -507,8 +511,8 @@ export async function renderTracksTab() {
 // Called once at startup (src/main.js), where main.js used to run this inline.
 // The curator's Back closes its tab and tells this one; the Tracks list may now be stale.
 export function initTracksTab() {
-    window.addEventListener('message', e => {
-        if (e.origin !== location.origin || e.data?.type !== 'rtrack-curator-back') return;
-        if (document.getElementById('tools-tab-tracks')) renderTracksTab();
+    window.addEventListener('message', e => {
+        if (e.origin !== location.origin || e.data?.type !== 'rtrack-curator-back') return;
+        if (document.getElementById('tools-tab-tracks')) renderTracksTab();
     });
 }

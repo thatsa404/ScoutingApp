@@ -7,7 +7,7 @@ import { state } from '../../core/state.js';
 import { autoRoutines, AR_MIN_OBS_S, AR_DT, autoSpanOf } from '../../analytics/tracks/auto-routines.js';
 import { galleryEsc } from '../../core/format.js';
 import { _trackSizeCanvas, renderFieldRoutes } from '../rtrack/field-render.js';
-import { _trackNorm, applyFieldOrientation } from '../../analytics/tracks/geometry.js';
+import { _trackNorm, applyFieldOrientation, isLogRoute } from '../../analytics/tracks/geometry.js';
 import { ZN_COLOURS, ZN_NAMES, ZN_LONG_GAP, zonePresence, _znShares, ZN_BIN_M, ZN_HUB_LO, ZN_HUB_HI } from '../../analytics/tracks/zones.js';
 import { loadTracksManifest, loadMatchTracks } from '../rtrack/tracks-data.js';
 import { relayTracksIndex } from '../../api/relay.js';
@@ -400,7 +400,9 @@ export async function renderTeamRoutesTab(teamNumber) {
                 <b style="font-size:13px;">${d.match?.key || d.key}</b>
                 <span style="font-size:11px; color:#94a3b8;">
                   ${(d.robots.find(r => String(r.team) === team)?.alliance) || ''}
-                  · custody ${Math.round(100 * (d.robots.find(r => String(r.team) === team)?.custody || 0))}%
+                  · ${isLogRoute(d.robots.find(r => String(r.team) === team))
+                      ? '<span style="color:#a78bfa;">robot log</span>'
+                      : `custody ${Math.round(100 * (d.robots.find(r => String(r.team) === team)?.custody || 0))}%`}
                   ${routesAutoOnly ? `· <span style="color:#60a5fa;">auto ${autoSpanOf(d).t0.toFixed(1)}–${autoSpanOf(d).t1.toFixed(1)} s</span>` : ''}
                 </span>
               </div>

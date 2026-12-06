@@ -133,6 +133,30 @@ const STEPS = [
         }` },
         { name: `close ${label}`, run: `async () => { ${close}; }` },
     ]),
+    // Robot-log routes (rtrack.logtracks): qm17 is a video route whose 1768 is the robot's
+    // own log; qm59 is a log-only file (no video, one robot).
+    ...['qm17', 'qm59'].flatMap(m => [
+        { name: `match detail with robot-log route (${m})`, settle: 2000, run: `async () => {
+            await window.viewMatchDetail('${EVENT}_${m}');
+        }` },
+        // A step of its own: routes render after the modal settles, and the page clock
+        // is paused (a setTimeout inside a step never fires).
+        { name: `scroll to routes (${m})`, run: `async () => {
+            document.getElementById('matchTracksSection')?.scrollIntoView();
+        }` },
+        { name: `close match detail (${m})`, run: 'async () => { window.closeMatchDetail(); }' },
+    ]),
+    ...[
+        ['route inspector', `window.openRouteInspector(doc, '${EVENT}_qm59', {})`, 'window.closeRouteInspector()'],
+        ['full-screen routes', 'window.openRoutesFull(doc, {})', 'window.closeRoutesFull()'],
+    ].flatMap(([label, open, close]) => [
+        { name: `${label} (qm59, robot log only)`, settle: 2000, run: `async () => {
+            const doc = await window.loadMatchTracks('${EVENT}_qm59');
+            if (!doc) throw new Error('no track for qm59');
+            ${open};
+        }` },
+        { name: `close ${label} (qm59)`, run: `async () => { ${close}; }` },
+    ]),
     tab('switchView', 'homeView'),
 ];
 

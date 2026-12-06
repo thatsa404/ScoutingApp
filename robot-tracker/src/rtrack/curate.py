@@ -217,6 +217,54 @@ def match_window(rows, span_s: float | None = None) -> tuple[float, float] | Non
     # pad cannot smuggle extra seconds past the rulebook at either end.
     t_end = min(t_end, t_start + (C.MATCH_SPAN_S if span_s is None else span_s))
     return (max(0.0, t_start - WINDOW_PAD_S), t_end + WINDOW_PAD_S)
+
+
+# ---- fine motion onset ---------------------------------------------------------------
+# match_window is right for CUSTODY and wrong for the CLOCK: 2 s bins, a 4 s hold and a
+# 3 s pad. Its padded start was exported as auto start for months, which put every
+# route 1.25-3.63 s early -- measured against 1768's own robot logs on ten matches
+# (rtrack.logtracks). This re-reads the same detections at 0.25 s around that coarse
+# start. Speed is in BOX WIDTHS / s (scale-free, as auto_start_px argues) and uses the
+# same p75-of-detections "several robots at once" statistic as match_window.
+#
+# Against the logs: onset - truth = +0.06..+0.50 s on 8 of 10 matches (the robots'
+# reaction to enable), and +1.0 / +1.6 s on the two whose clips open after auto had
+# already begun -- there is no earlier frame to find. Threshold 0.3 beat 0.5 and 0.8.
+ONSET_BIN_S = 0.25
+ONSET_SPEED_BW = 0.3    # p75 per-detection speed, box widths per second
+ONSET_HOLD_S = 1.0
+ONSET_SEARCH_S = (-4.0, 2.0)   # around the coarse (unpadded) start
+
+
+def motion_onset(rows, near: float) -> float | None:
+    """First sustained fine-grained motion within ONSET_SEARCH_S of `near` (clip s)."""
+    prev: dict[int, tuple[float, tuple[float, float]]] = {}
+    bins: dict[float, list[float]] = defaultdict(list)
+    lo, hi = near + ONSET_SEARCH_S[0], near + ONSET_SEARCH_S[1] + ONSET_HOLD_S
+    for r in sorted(rows, key=lambda z: z["f"]):
+        if not (lo - 0.5 <= r["t"] <= hi + 0.5):
+            continue
+        for d in r["dets"]:
+            if d["tid"] < 0:
+                continue
+            x1, y1, x2, y2 = d["xyxy"]
+            c, w = ((x1 + x2) / 2.0, (y1 + y2) / 2.0), max(x2 - x1, 1.0)
+            p = prev.get(d["tid"])
+            if p and 0 < r["t"] - p[0] < 0.3:
+                v = float(np.hypot(c[0] - p[1][0], c[1] - p[1][1])) / (r["t"] - p[0]) / w
+                bins[round(r["t"] / ONSET_BIN_S) * ONSET_BIN_S].append(v)
+            prev[d["tid"]] = (r["t"], c)
+    if not bins:
+        return None
+    ts = np.array(sorted(bins))
+    sp = np.array([np.percentile(bins[t], MOTION_PCTL) for t in ts])
+    need = max(1, int(round(ONSET_HOLD_S / ONSET_BIN_S)))
+    for i in range(len(ts) - need + 1):
+        if near + ONSET_SEARCH_S[0] <= ts[i] <= near + ONSET_SEARCH_S[1] \
+                and (sp[i:i + need] > ONSET_SPEED_BW).all() \
+                and ts[i + need - 1] - ts[i] <= ONSET_HOLD_S:   # contiguous bins only
+            return float(ts[i])
+    return None
 CONFUSABLE_FRAMES = 25  # two tracks sharing this many frames can be given one team
 PAIR_BONUS = 400.0      # worth of settling one confusable pair, in 'detections'
 

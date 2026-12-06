@@ -146,6 +146,53 @@ def _source_block(stem: str, t0: float) -> dict:
             "sourceMethod": vs.get("method")}
 
 
+# AUTO START, MEASURED AGAINST GROUND TRUTH. Robots move a little after FMS enables
+# them, so a motion detector reads late by their reaction time. Both lags below are the
+# median (detected - true) over ten matches where 1768's robot log gives the true start
+# (rtrack.logtracks; 2026necmp1 qm7/17/22/34/42/49, 2026mawor qm1/10/14/26).
+#   fine onset (curate.motion_onset):     +0.06..+0.50 s on 8/10, median 0.42
+#   coarse window (curate.match_window):  -0.63..+1.75 s,        median 1.0
+# Before this, the PADDED window start was exported as t0: 1.25-3.63 s early.
+MOTION_ONSET_LAG_S = 0.42
+MOTION_WINDOW_LAG_S = 1.0
+
+
+def auto_start(stem: str, robots_doc: dict, positions: dict | None = None
+               ) -> tuple[float, str]:
+    """(auto start in clip seconds, how it was found). A robot log, where one exists,
+    then corrects this further -- see rtrack.logtracks.overlay."""
+    win = robots_doc.get("custodyWindow")
+    src = robots_doc.get("custodyWindowSource", "match")
+    if isinstance(win, (list, tuple)) and len(win) >= 2:
+        if src == "raw-motion":
+            from .curate import WINDOW_PAD_S, motion_onset
+            coarse = float(win[0]) + WINDOW_PAD_S   # undo the curation pad
+            lab = C.STAGE3_DIR / f"{stem}_labeled.jsonl"
+            onset = None
+            if lab.exists():
+                rows = [json.loads(l) for l in lab.read_text(encoding="utf-8").splitlines()
+                        if l.strip()]
+                onset = motion_onset(rows, coarse)
+            if onset is not None:
+                t0 = onset - MOTION_ONSET_LAG_S
+                print(f"[export] auto start t0={t0:.2f}s (motion onset {onset:.2f}s "
+                      f"- {MOTION_ONSET_LAG_S}s lag)")
+                return t0, "motion-onset"
+            t0 = coarse - MOTION_WINDOW_LAG_S
+            print(f"[export] auto start t0={t0:.2f}s (coarse motion window; no fine onset)")
+            return t0, "motion-window"
+        print(f"[export] using recorded {src} window start t0={float(win[0]):.2f}s")
+        return float(win[0]), src
+    try:
+        from .routes import detect_auto_window
+        t0, _t1 = detect_auto_window(positions or {"samples": []})
+        print(f"[export] using legacy projected-position window start t0={t0:.2f}s")
+        return t0, "projected-motion"
+    except (Exception, SystemExit):
+        print("[export] auto-window detection failed; using t0=0")
+        return 0.0, "none"
+
+
 CAM_IMAGE_W = 1280      # published still; samples stay in 1920x1080 video pixels
 VIDEO_WH = (1920, 1080)
 
@@ -295,19 +342,9 @@ def build(stem: str, match_key: str, hz: float = DEFAULT_HZ,
     # detector is only a fallback for older robot outputs; it can mistake a short
     # staging/calibration burst for the start, as happened on qm15 at 7 s.
     auto_end = C.AUTO_S
-    recorded_window = robots_doc.get("custodyWindow")
-    if isinstance(recorded_window, (list, tuple)) and len(recorded_window) >= 2:
-        t0 = float(recorded_window[0])
-        print(f"[export] using recorded {robots_doc.get('custodyWindowSource', 'match')} "
-              f"window start t0={t0:.2f}s")
-    else:
-        try:
-            from .routes import detect_auto_window
-            t0, _t1 = detect_auto_window(positions)
-            print(f"[export] using legacy projected-position window start t0={t0:.2f}s")
-        except Exception:
-            t0 = 0.0
-            print("[export] auto-window detection failed; using t0=0")
+    t0, t0_source = auto_start(stem, robots_doc, positions)
+    from . import logtracks
+    t0, t0_source = logtracks.refine_t0(match_key, positions["samples"], t0, t0_source)
 
     m = tba_mod.match_by_key(match_key)
     alliance_of, station_of = {}, {}
@@ -567,6 +604,9 @@ def build(stem: str, match_key: str, hz: float = DEFAULT_HZ,
         # null when motion detection could not find the window -- consumers should then
         # not draw a phase split rather than guess one.
         "phases": {"autoEndT": auto_end},
+        # How t=0 was found. rtrack.logtracks.overlay replaces it with "wpilog" (and
+        # records the shift) when 1768's robot log for this match is available.
+        "timing": {"t0Source": t0_source},
         "robots": out_robots,
         # Scheduled teams judged NOT ON THE FIELD (no curator label on a well-curated
         # match; see corrections.absent_teams). They have no entry in `robots`, and that
@@ -624,6 +664,10 @@ def build(stem: str, match_key: str, hz: float = DEFAULT_HZ,
             "identity": identity,
         },
     }
+    # OUR ROBOT'S LOG, WHEN WE HAVE IT, OUTRANKS THE VIDEO on both clock and position
+    # (~0.2 m once aligned). A no-op for every match without one.
+    from . import logtracks
+    logtracks.overlay(doc)
     return doc
 
 
@@ -813,6 +857,10 @@ def write_manifest(tracks_dir: Path) -> int:
                 # computed here when the route predates it, so no re-export is needed
                 "maxSpeed": q.get("maxSpeed") or max_speed(d.get("robots") or []),
                 "labelConflicts": q.get("labelConflicts"),
+                # Routes from our robot's own log (rtrack.logtracks): the teams whose
+                # route is the log, and whether the whole file is (no video at all).
+                "robotLog": q.get("robotLog") or [],
+                "logOnly": (d.get("source") or {}).get("provider") == "wpilog",
                 "bytes": p.stat().st_size,
                 # When this export was produced, so a consumer can tell a FINISHED
                 # match from one whose curator answers arrived after it was last built.
